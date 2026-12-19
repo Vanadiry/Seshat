@@ -158,6 +158,25 @@ html.light {
     --shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
+/* 页面滚动限制在顶栏下方，顶栏不占滚动条宽度 */
+body.app-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+body.app-shell > #topbar,
+body.app-shell > .sticky {
+    flex-shrink: 0;
+}
+#page-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
 /* 顶栏导航保持单行，宽度不足时由容器横向滚动 */
 #topbar nav,
 #topbar nav a {
@@ -172,7 +191,7 @@ html.light {
     --sticky-gap: 16px;
 }
 .sticky-below-topbar {
-    top: calc(var(--topbar-h) + var(--sticky-gap));
+    top: var(--sticky-gap);
 }
 #topbar:empty {
     min-height: var(--topbar-h);
@@ -251,7 +270,7 @@ html.light {
     }
 }
 .sticky-below-detail-header {
-    top: calc(var(--detail-header-h) + var(--sticky-gap));
+    top: var(--sticky-gap);
 }
 
 /* 键盘焦点样式 */
@@ -427,10 +446,6 @@ html {
     .cancel-hint {
         transition: none !important;
     }
-    #page-scrollbar,
-    #page-scrollbar .thumb {
-        transition: none !important;
-    }
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
@@ -483,48 +498,6 @@ html {
 }
 *::-webkit-scrollbar-button {
     display: none;
-}
-
-/* 页面总滚动条，隐藏原生滚动条后自行绘制 */
-@media (pointer: fine) {
-    html {
-        scrollbar-width: none;
-    }
-    html::-webkit-scrollbar {
-        display: none;
-    }
-}
-
-#page-scrollbar {
-    position: fixed;
-    right: 0;
-    width: 12px;
-    z-index: 10;
-    opacity: 0;
-    transition: opacity 0.18s ease;
-    pointer-events: none;
-}
-#page-scrollbar.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-#page-scrollbar .thumb {
-    position: absolute;
-    right: 4px;
-    width: 4px;
-    min-height: 24px;
-    border-radius: 2px;
-    background: var(--c-sub-dim);
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-#page-scrollbar .thumb:hover {
-    background: var(--c-sub);
-}
-@media print {
-    #page-scrollbar {
-        display: none;
-    }
 }
 
 /* 下拉箭头，深色模式 */

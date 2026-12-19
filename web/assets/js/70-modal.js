@@ -1,17 +1,24 @@
 // 通用弹窗：动态创建遮罩与卡片，统一焦点、Esc、遮罩点击和滚动锁定
 var _modalScrollLocks = 0;
-var _modalPrevBodyOverflow = "";
+var _modalPrevPageOverflow = "";
+
+function _scope() {
+    return document.getElementById("page-scroll");
+}
 
 function lockScroll() {
     if (_modalScrollLocks++ === 0) {
-        _modalPrevBodyOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
+        var page = _scope();
+        if (!page) return;
+        _modalPrevPageOverflow = page.style.overflowY;
+        page.style.overflowY = "hidden";
     }
 }
 
 function unlockScroll() {
     if (_modalScrollLocks > 0 && --_modalScrollLocks === 0) {
-        document.body.style.overflow = _modalPrevBodyOverflow;
+        var page = _scope();
+        if (page) page.style.overflowY = _modalPrevPageOverflow;
     }
 }
 

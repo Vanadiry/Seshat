@@ -112,17 +112,18 @@
     $effect(() => {
         capsReady;
         const content = document.getElementById("manage-content");
+        const page = document.getElementById("page-scroll");
         if ($taskState.visible) {
-            document.body.style.overflow = "hidden";
+            if (page) page.style.overflowY = "hidden";
             document.body.classList.add("task-overlay-active");
             if (content) content.inert = true;
         } else {
-            document.body.style.overflow = "";
+            if (page) page.style.overflowY = "";
             document.body.classList.remove("task-overlay-active");
             if (content) content.inert = false;
         }
         return function () {
-            document.body.style.overflow = "";
+            if (page) page.style.overflowY = "";
             document.body.classList.remove("task-overlay-active");
             if (content) content.inert = false;
         };

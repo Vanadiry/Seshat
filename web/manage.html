@@ -59,9 +59,13 @@
             }
         </style>
     </head>
-    <body class="text-text font-[system-ui] min-h-screen">
-        <div id="topbar"></div>
-        <main id="view" class="relative max-w-[1200px] mx-auto p-6"></main>
+    <body class="app-shell text-text font-[system-ui]">
+        <div class="sticky top-0 z-50">
+            <div id="topbar"></div>
+        </div>
+        <div id="page-scroll">
+            <main id="view" class="relative max-w-[1200px] mx-auto p-6"></main>
+        </div>
 
         <script src="assets/app.min.js"></script>
         <script type="module" src="assets/manage.js"></script>
