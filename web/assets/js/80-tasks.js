@@ -31,6 +31,30 @@ function startProgress(taskId, label) {
     cancelBtn.className =
         "cursor-pointer text-white opacity-60 hover:opacity-100 text-xs font-normal leading-none shrink-0 -my-1 flex items-center justify-center border-0 bg-transparent p-0";
     cancelBtn.textContent = "中止";
+    var detail = t.el.querySelector("#pb-detail");
+    var evt = null;
+
+    // 统一处理任务成功、失败、中止后的 Toast 状态与倒计时
+    function finishTask(level, detailText, onDone) {
+        if (t.closed()) return;
+        var head = "bg-toast-success";
+        var body = "bg-toast-success/80";
+        if (level === "error") {
+            head = "bg-toast-error";
+            body = "bg-toast-error/80";
+        } else if (level === "cancelled") {
+            head = "bg-toast-warning";
+            body = "bg-toast-warning/80";
+        }
+        t.setProgress(100);
+        if (detail) detail.textContent = detailText;
+        t.update(taskLabel, null, head, body);
+        t.addClose();
+        cancelBtn.remove();
+        if (evt) evt.close();
+        t.startCountdown(5, onDone);
+    }
+
     cancelBtn.onclick = function (e) {
         e.stopPropagation();
         confirmDialog(
@@ -43,17 +67,7 @@ function startProgress(taskId, label) {
                     id: taskId,
                     data: { step: "cancelled" }
                 });
-                t.setProgress(100);
-                if (detail) detail.textContent = "任务已中止";
-                t.update(
-                    taskLabel,
-                    null,
-                    "bg-toast-warning",
-                    "bg-toast-warning/80"
-                );
-                t.addClose();
-                cancelBtn.remove();
-                evt.close();
+                finishTask("cancelled", "任务已中止");
             },
             { title: "中止任务", okText: "中止", danger: true }
         );
@@ -61,9 +75,7 @@ function startProgress(taskId, label) {
     // 本地和远端后端都允许中止任务
     titleBar.appendChild(cancelBtn);
 
-    var detail = t.el.querySelector("#pb-detail");
-
-    var evt = new EventSource(API + "/v0/task/" + taskId);
+    evt = new EventSource(API + "/v0/task/" + taskId);
     evt.onmessage = function (e) {
         var d = JSON.parse(e.data);
         _dispatchTaskEvent("seshat:task-progress", { id: taskId, data: d });
@@ -71,42 +83,15 @@ function startProgress(taskId, label) {
             taskLabel = d.label;
         }
         if (d.step === "error") {
-            t.setProgress(100);
-            if (detail) detail.textContent = d.status || "任务失败";
-            t.update(taskLabel, null, "bg-toast-error", "bg-toast-error/80");
-            t.addClose();
-            cancelBtn.remove();
-            evt.close();
-            t.startCountdown(5);
+            finishTask("error", d.status || "任务失败");
             return;
         }
         if (d.step === "cancelled") {
-            t.setProgress(100);
-            if (detail) detail.textContent = "任务已中止";
-            t.update(
-                taskLabel,
-                null,
-                "bg-toast-warning",
-                "bg-toast-warning/80"
-            );
-            t.addClose();
-            cancelBtn.remove();
-            evt.close();
-            t.startCountdown(5);
+            finishTask("cancelled", "任务已中止");
             return;
         }
         if (d.step === "complete" || d.step === "done") {
-            if (detail) detail.textContent = MSG.progressDone;
-            t.update(
-                taskLabel,
-                null,
-                "bg-toast-success",
-                "bg-toast-success/80"
-            );
-            t.addClose();
-            cancelBtn.remove();
-            evt.close();
-            t.startCountdown(5, function () {
+            finishTask("complete", MSG.progressDone, function () {
                 if (typeof onFetchDone === "function") onFetchDone();
             });
             return;

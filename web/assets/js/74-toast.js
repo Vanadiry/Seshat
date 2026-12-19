@@ -176,8 +176,8 @@ function _makeToast(
     el.className =
         "shrink-0 min-w-[240px] max-w-full rounded-control overflow-hidden shadow-overlay text-sm" +
         (reduceMotion ? "" : " transition-all duration-300");
-    el.style.opacity = "0";
-    el.style.transform = "translateY(8px)";
+    el.style.opacity = reduceMotion ? "1" : "0";
+    el.style.transform = reduceMotion ? "translateY(0)" : "translateY(8px)";
     var countHTML = merge
         ? '<span class="toast-count text-xs font-semibold opacity-80 shrink-0" style="display:none"></span>'
         : "";
@@ -212,28 +212,35 @@ function _makeToast(
               "</div>"
             : "");
     _toastStackEl.appendChild(el);
-    requestAnimationFrame(function () {
-        el.style.opacity = "1";
-        el.style.transform = "translateY(0)";
-    });
+    if (!reduceMotion) {
+        requestAnimationFrame(function () {
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+        });
+    }
 
     var timer = null,
         closed = false,
         barMode = "";
+    function cleanup() {
+        el.remove();
+        _toastStack = _toastStack.filter(function (t) {
+            return !t.closed();
+        });
+        if (_currentToast && _currentToast.el === el) _currentToast = null;
+        _refreshToastLayout();
+    }
     function close() {
         if (closed) return;
         closed = true;
         if (timer) clearTimeout(timer);
+        if (prefersReducedMotion()) {
+            cleanup();
+            return;
+        }
         _toastAnimateOut(el);
         _scheduleToastScrollable();
-        setTimeout(function () {
-            el.remove();
-            _toastStack = _toastStack.filter(function (t) {
-                return !t.closed();
-            });
-            if (_currentToast && _currentToast.el === el) _currentToast = null;
-            _refreshToastLayout();
-        }, 300);
+        setTimeout(cleanup, 300);
     }
     var closeBtn = el.querySelector("[data-toast-close]");
     if (closeBtn) closeBtn.onclick = close;
@@ -246,10 +253,9 @@ function _makeToast(
     function startBarShrink(secs) {
         barFill.style.transition = "none";
         barFill.style.transform = "scaleX(1)";
+        if (prefersReducedMotion()) return;
         void barFill.offsetWidth;
-        barFill.style.transition = reduceMotion
-            ? "none"
-            : "transform " + secs + "s linear";
+        barFill.style.transition = "transform " + secs + "s linear";
         barFill.style.transform = "scaleX(0)";
     }
     function setProgress(done, total) {
@@ -263,18 +269,11 @@ function _makeToast(
         if (!isFinite(pct)) pct = 0;
         pct = Math.max(0, Math.min(100, pct));
         showBar("progress");
-        barFill.style.transition = reduceMotion
+        barFill.style.transition = prefersReducedMotion()
             ? "none"
             : "transform 0.2s linear";
         barFill.style.transform = "scaleX(" + pct / 100 + ")";
         return toast;
-    }
-    function armAutoClose() {
-        if (autoCloseSec <= 0) return;
-        if (timer) clearTimeout(timer);
-        showBar("countdown");
-        startBarShrink(autoCloseSec);
-        timer = setTimeout(close, autoCloseSec * 1000 + 100);
     }
     function startCountdown(secs, onDone) {
         if (!(secs > 0)) return;
@@ -288,6 +287,9 @@ function _makeToast(
             },
             secs * 1000 + 100
         );
+    }
+    function armAutoClose() {
+        if (autoCloseSec > 0) startCountdown(autoCloseSec);
     }
     if (autoCloseSec > 0) armAutoClose();
     var count = 1;

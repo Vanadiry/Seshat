@@ -654,3 +654,10 @@ body.task-overlay-active .toast-task {
     transform-origin: left center;
     transform: scaleX(0);
 }
+@media (prefers-reduced-motion: reduce) {
+    .toast-stack > *,
+    .toast-bar,
+    .toast-bar-fill {
+        transition: none !important;
+    }
+}
