@@ -237,18 +237,15 @@
                         class="w-full object-cover bg-surface"
                         style="aspect-ratio:1/1.414"
                     />
-                    {#if s._elo || s._coll || s._my}
+                    {#if s._elo || s._coll}
                         <div
                             class="absolute top-1 right-1 flex flex-col items-end gap-0.5"
                         >
-                            {#if s._elo || s._my}
+                            {#if s._elo}
                                 <span
                                     class="bg-elo-bg text-elo-text px-1.5 py-px rounded text-[10px] font-semibold"
-                                    title="ELO / 我的 Bangumi 评分"
                                 >
-                                    {(s._elo || "") +
-                                        (s._elo && s._my ? "｜" : "") +
-                                        (s._my || "")}
+                                    ELO {s._elo}
                                 </span>
                             {/if}
                             {#if s._coll}
@@ -274,12 +271,19 @@
                     <div
                         class="text-xs text-sub mt-1 flex gap-1.5 items-center truncate"
                     >
-                        {#if s.score}
+                        {#if s._my || s.score}
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
-                                title="Bangumi 社区均分"
+                                title={s._my && s.score
+                                    ? "Bangumi 社区均分｜我的评分"
+                                    : s._my
+                                      ? "我的 Bangumi 评分"
+                                      : "Bangumi 社区均分"}
                             >
-                                评分 {s.score.toFixed(1)}
+                                {#if s._my && s.score}评分 {s.score.toFixed(
+                                        1
+                                    )}｜{s._my}{:else if s._my}评分 {s._my}{:else}评分
+                                    {s.score.toFixed(1)}{/if}
                             </span>
                         {/if}
                         {#if s.platform}
