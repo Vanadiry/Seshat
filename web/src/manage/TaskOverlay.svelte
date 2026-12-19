@@ -67,9 +67,9 @@
             aria-labelledby="task-overlay-title"
             aria-describedby="task-overlay-phase task-overlay-detail"
             tabindex="-1"
-            class="w-full max-w-[420px] bg-surface-alt border border-bord rounded-card shadow-overlay p-6 flex flex-col items-center text-center outline-none"
+            class="w-full max-w-[440px] flex flex-col items-center text-center outline-none"
         >
-            <p id="task-overlay-title" class="text-lg font-bold mb-1">
+            <p id="task-overlay-title" class="text-lg font-bold text-text mb-3">
                 {state.label}
             </p>
             <div id="task-overlay-phase" class="text-xs text-sub mb-3">
@@ -81,7 +81,7 @@
                 aria-valuemin="0"
                 aria-valuemax="100"
                 aria-valuenow={Math.round(state.percent)}
-                class="w-full h-2 rounded-pill bg-bord overflow-hidden mb-2"
+                class="w-full h-2 rounded-pill bg-bord overflow-hidden"
             >
                 <div
                     class="h-full rounded-pill"
@@ -90,7 +90,7 @@
             </div>
             <div
                 id="task-overlay-detail"
-                class="text-xs text-sub mb-5 min-h-[1em]"
+                class="text-xs text-sub mt-3 min-h-[1em]"
             >
                 {state.detail}
             </div>
@@ -98,7 +98,7 @@
                 bind:this={abortBtn}
                 type="button"
                 onclick={abortTask}
-                class="h-10 px-5 py-2 rounded-control border border-toast-error bg-transparent text-toast-error text-sm cursor-pointer hover:bg-warn-bg"
+                class="mt-5 h-10 px-5 py-2 rounded-control border border-toast-error/50 bg-transparent text-toast-error text-sm cursor-pointer hover:bg-warn-bg"
             >
                 中止任务
             </button>
