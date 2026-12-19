@@ -221,8 +221,18 @@ function _makeToast(
 
     var timer = null,
         closed = false,
-        barMode = "";
+        barMode = "",
+        countdownMs = 0,
+        remainingMs = 0,
+        startedAt = 0,
+        countdownOnDone = null,
+        barRaf = 0,
+        hovered = false,
+        focused = false,
+        currentHeadBg = titleBg,
+        closableNow = closable !== false;
     function cleanup() {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         el.remove();
         _toastStack = _toastStack.filter(function (t) {
             return !t.closed();
@@ -233,7 +243,12 @@ function _makeToast(
     function close() {
         if (closed) return;
         closed = true;
-        if (timer) clearTimeout(timer);
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        stopBarLoop();
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         if (prefersReducedMotion()) {
             cleanup();
             return;
@@ -242,21 +257,97 @@ function _makeToast(
         _scheduleToastScrollable();
         setTimeout(cleanup, 300);
     }
+    function updateSuccessClick() {
+        var on = closableNow && currentHeadBg === "bg-toast-success";
+        el.style.cursor = on ? "pointer" : "";
+        el.onclick = on ? close : null;
+    }
     var closeBtn = el.querySelector("[data-toast-close]");
-    if (closeBtn) closeBtn.onclick = close;
+    if (closeBtn) {
+        closeBtn.onclick = function (e) {
+            e.stopPropagation();
+            close();
+        };
+    }
+    updateSuccessClick();
     var bar = el.querySelector("[data-toast-bar]");
     var barFill = el.querySelector("[data-toast-bar-fill]");
     function showBar(mode) {
         bar.classList.add("is-active");
         barMode = mode;
+        barFill.style.transition =
+            mode === "progress" && !prefersReducedMotion()
+                ? "transform 0.2s linear"
+                : "none";
     }
-    function startBarShrink(secs) {
+    function stopBarLoop() {
+        if (barRaf) {
+            cancelAnimationFrame(barRaf);
+            barRaf = 0;
+        }
+    }
+    function renderCountdown() {
         barFill.style.transition = "none";
-        barFill.style.transform = "scaleX(1)";
-        if (prefersReducedMotion()) return;
-        void barFill.offsetWidth;
-        barFill.style.transition = "transform " + secs + "s linear";
-        barFill.style.transform = "scaleX(0)";
+        if (prefersReducedMotion()) {
+            barFill.style.transform = "scaleX(1)";
+            return;
+        }
+        var rem = remainingMs;
+        if (timer) {
+            rem = Math.max(0, remainingMs - (Date.now() - startedAt));
+        }
+        var ratio = countdownMs > 0 ? rem / countdownMs : 0;
+        ratio = Math.max(0, Math.min(1, ratio));
+        barFill.style.transform = "scaleX(" + ratio + ")";
+    }
+    function startBarLoop() {
+        if (prefersReducedMotion() || barRaf || barMode !== "countdown") {
+            return;
+        }
+        barRaf = requestAnimationFrame(function tick() {
+            barRaf = 0;
+            if (closed || barMode !== "countdown") return;
+            renderCountdown();
+            if (timer) barRaf = requestAnimationFrame(tick);
+        });
+    }
+    function finishCountdown() {
+        var done = countdownOnDone;
+        countdownOnDone = null;
+        close();
+        if (typeof done === "function") done();
+    }
+    function armCountdown() {
+        if (closed) return;
+        var shouldRun =
+            countdownMs > 0 &&
+            remainingMs > 0 &&
+            !hovered &&
+            !focused &&
+            document.visibilityState !== "hidden";
+        if (shouldRun) {
+            if (!timer) {
+                startedAt = Date.now();
+                timer = setTimeout(function () {
+                    timer = null;
+                    finishCountdown();
+                }, remainingMs);
+            }
+            startBarLoop();
+        } else {
+            if (timer) {
+                remainingMs -= Date.now() - startedAt;
+                if (remainingMs < 0) remainingMs = 0;
+                clearTimeout(timer);
+                timer = null;
+            }
+            stopBarLoop();
+            if (barMode === "countdown") renderCountdown();
+            if (countdownMs > 0 && remainingMs <= 0) finishCountdown();
+        }
+    }
+    function onVisibilityChange() {
+        armCountdown();
     }
     function setProgress(done, total) {
         if (closed) return toast;
@@ -268,29 +359,53 @@ function _makeToast(
                   : 0;
         if (!isFinite(pct)) pct = 0;
         pct = Math.max(0, Math.min(100, pct));
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        stopBarLoop();
+        countdownMs = 0;
+        remainingMs = 0;
+        countdownOnDone = null;
         showBar("progress");
-        barFill.style.transition = prefersReducedMotion()
-            ? "none"
-            : "transform 0.2s linear";
         barFill.style.transform = "scaleX(" + pct / 100 + ")";
         return toast;
     }
     function startCountdown(secs, onDone) {
         if (!(secs > 0)) return;
-        if (timer) clearTimeout(timer);
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        stopBarLoop();
+        countdownMs = secs * 1000;
+        remainingMs = countdownMs;
+        startedAt = 0;
+        countdownOnDone = typeof onDone === "function" ? onDone : null;
         showBar("countdown");
-        startBarShrink(secs);
-        timer = setTimeout(
-            function () {
-                close();
-                if (typeof onDone === "function") onDone();
-            },
-            secs * 1000 + 100
-        );
+        renderCountdown();
+        armCountdown();
     }
     function armAutoClose() {
         if (autoCloseSec > 0) startCountdown(autoCloseSec);
     }
+    el.addEventListener("mouseenter", function () {
+        hovered = true;
+        armCountdown();
+    });
+    el.addEventListener("mouseleave", function () {
+        hovered = false;
+        armCountdown();
+    });
+    el.addEventListener("focusin", function () {
+        focused = true;
+        armCountdown();
+    });
+    el.addEventListener("focusout", function (e) {
+        focused = el.contains(e.relatedTarget);
+        armCountdown();
+    });
+    document.addEventListener("visibilitychange", onVisibilityChange);
     if (autoCloseSec > 0) armAutoClose();
     var count = 1;
     var countEl = merge ? el.querySelector(".toast-count") : null;
@@ -324,10 +439,13 @@ function _makeToast(
             if (closed) return;
             var head = el.querySelector("[data-toast-head]");
             var bodyEl = el.querySelector("[data-toast-body]");
-            if (newTitleBg)
+            if (newTitleBg) {
                 head.className =
                     newTitleBg +
                     " relative text-white font-semibold px-4 py-2 rounded-t-control flex items-center justify-between gap-3";
+                currentHeadBg = newTitleBg;
+                updateSuccessClick();
+            }
             if (newBodyBg && bodyEl)
                 bodyEl.className =
                     newBodyBg +
@@ -349,9 +467,14 @@ function _makeToast(
                 xBtn.className =
                     "cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center";
                 xBtn.textContent = "✕";
-                xBtn.onclick = close;
+                xBtn.onclick = function (e) {
+                    e.stopPropagation();
+                    close();
+                };
                 titleBar.appendChild(xBtn);
             }
+            closableNow = true;
+            updateSuccessClick();
         },
         close: close,
         closed: function () {
