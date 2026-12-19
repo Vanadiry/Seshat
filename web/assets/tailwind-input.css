@@ -283,6 +283,20 @@ textarea,
 select {
     user-select: text;
 }
+/* 仅允许复制时展示文本光标 */
+body {
+    cursor: default;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not(
+        [type="submit"]
+    ):not([type="reset"]):not([type="file"]):not([type="range"]):not(
+        [type="color"]
+    ),
+textarea,
+.select-text,
+.select-text * {
+    cursor: text;
+}
 
 /* 高度不足时收起顶栏 */
 .header-collapse-btn {
