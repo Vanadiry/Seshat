@@ -63,8 +63,9 @@
                         class="absolute top-0.5 right-0.5 text-[9px] font-semibold {typeCls[
                             item.type
                         ]} px-1 py-px rounded"
-                        >{window.MSG.subjectTypes[item.type]}</span
                     >
+                        {window.MSG.subjectTypes[item.type]}
+                    </span>
                 {/if}
             </div>
             <div class="flex-1 min-w-0">
@@ -81,8 +82,9 @@
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
                     <span
                         class="bg-pink-solid text-white px-1.5 py-px rounded text-[11px] font-semibold"
-                        >{item.staff || ""}</span
                     >
+                        {item.staff || ""}
+                    </span>
                 </div>
             </div>
             {#if item.person_id}
@@ -97,9 +99,9 @@
                         location.href = "/person?id=" + item.person_id;
                     }}
                 >
-                    <span class="text-[14px] font-semibold hover:text-pink"
-                        >{item.person_name}</span
-                    >
+                    <span class="text-[14px] font-semibold hover:text-pink">
+                        {item.person_name}
+                    </span>
                     <img
                         alt=""
                         src={window.img("person", item.person_id, "grid")}
@@ -108,7 +110,7 @@
                             id: item.person_id,
                             size: "grid"
                         }}
-                        class="w-10 h-10 rounded-lg object-cover bg-surface"
+                        class="w-10 h-10 rounded-control object-cover bg-surface"
                     />
                 </div>
             {/if}
@@ -136,23 +138,25 @@
         {/each}
         {#if items.length > 10}
             <div class="mt-3 text-center">
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                    >共 {items.length} 个条目</span
-                >
+                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                    共 {items.length} 个条目
+                </span>
                 {#if visible.length < items.length}
                     <button
                         type="button"
                         onclick={() => (showing += 10)}
-                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                        >展开更多</button
+                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                     >
+                        展开更多
+                    </button>
                     {#if items.length - visible.length > 10}
                         <button
                             type="button"
                             onclick={() => (showing = items.length)}
-                            class="md:ml-2 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                            >展开全部</button
+                            class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
+                            展开全部
+                        </button>
                     {/if}
                 {/if}
             </div>

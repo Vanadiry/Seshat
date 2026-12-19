@@ -203,7 +203,7 @@
 
 {#snippet prefRow(d)}
     <div
-        class="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-lg transition-colors duration-200 hover:bg-active focus-within:bg-active"
+        class="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-within:bg-active"
     >
         <div class="flex-1 min-w-0">
             <div class="text-sm text-text truncate" title={d.label}>
@@ -218,7 +218,7 @@
                 id={"f-" + d.key}
                 value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
                 onchange={(e) => setPref(d.key, e.currentTarget.value)}
-                class="custom-select w-[200px] max-w-[50%] shrink-0 px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                class="custom-select w-[200px] max-w-[50%] shrink-0 px-3 py-2 rounded-control border border-bord bg-input text-sm"
             >
                 {#each d.choices as c}
                     <option value={c.k}>{c.l}</option>
@@ -229,7 +229,7 @@
                 id={"f-" + d.key}
                 value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
                 oninput={(e) => setPref(d.key, e.currentTarget.value)}
-                class="w-[200px] max-w-[50%] shrink-0 px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                class="w-[200px] max-w-[50%] shrink-0 px-3 py-2 rounded-control border border-bord bg-input text-sm"
             />
         {/if}
     </div>
@@ -260,7 +260,7 @@
                         type="button"
                         onclick={saveSettings}
                         disabled={saving}
-                        class="w-full mt-6 px-4 py-2.5 rounded-xl bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98]"
+                        class="w-full mt-6 px-4 py-2.5 rounded-card bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98]"
                     >
                         保存设置
                     </button>
@@ -290,7 +290,7 @@
                     {#each sec.keys as k}
                         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                         <div
-                            class="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-lg transition-colors duration-200 hover:bg-active focus-visible:bg-active"
+                            class="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-visible:bg-active"
                             tabindex="0"
                         >
                             <div class="flex-1 min-w-0">

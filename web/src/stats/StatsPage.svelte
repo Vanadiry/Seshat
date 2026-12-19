@@ -278,8 +278,10 @@
         onclick={() => sortBy(key)}
     >
         <span class="md:hidden">{short || label}</span><span
-            class="hidden md:inline">{label}</span
-        >{sortKey === key ? (sortDir === "asc" ? " ↑" : " ↓") : ""}
+            class="hidden md:inline"
+        >
+            {label}
+        </span>{sortKey === key ? (sortDir === "asc" ? " ↑" : " ↓") : ""}
     </div>
 {/snippet}
 
@@ -290,8 +292,10 @@
     >
         {#if rating && pct}
             <span class="flex-1 text-right font-mono">{rating}</span><span
-                class="text-sub flex-1 text-right font-mono">{pct}</span
+                class="text-sub flex-1 text-right font-mono"
             >
+                {pct}
+            </span>
         {:else if pct}
             <span class="flex-1 text-right font-mono text-sub">{pct}</span>
         {:else}
@@ -308,7 +312,7 @@
         >
             {#each cards as c}
                 <div
-                    class="w-full min-w-0 bg-surface border border-bord-light rounded-xl p-3 flex items-center"
+                    class="w-full min-w-0 bg-surface border border-bord-light rounded-card p-3 flex items-center"
                 >
                     <div class="min-w-0 flex-1">
                         <div class="text-sub truncate">{c.label}</div>
@@ -455,19 +459,23 @@
                             <span
                                 class="{myCls} {COL_MY} text-center font-mono"
                                 style="order:{colOrder.my}"
-                                >{myRates[it.id] || "-"}</span
                             >
+                                {myRates[it.id] || "-"}
+                            </span>
                             <span
                                 class="{bkgCls} {COL_BGM} text-center font-mono"
                                 style="order:{colOrder.score}"
-                                >{entry && entry.score != null
-                                    ? entry.score.toFixed(1)
-                                    : "-"}</span
                             >
+                                {entry && entry.score != null
+                                    ? entry.score.toFixed(1)
+                                    : "-"}
+                            </span>
                             <span
                                 class="text-xs text-sub {COL_ID} text-center font-mono"
-                                style="order:{colOrder.id}">#{it.id}</span
+                                style="order:{colOrder.id}"
                             >
+                                #{it.id}
+                            </span>
                         </div>
                     {:else}
                         {@const ratingVal = it.rating
@@ -515,17 +523,21 @@
                             <span
                                 class="{myCls} {COL_MY} text-center font-mono"
                                 style="order:{colOrder.my}"
-                                >{myRates[it.id] || "-"}</span
                             >
+                                {myRates[it.id] || "-"}
+                            </span>
                             <span
                                 class="{bkgCls} {COL_BGM} text-center font-mono"
                                 style="order:{colOrder.score}"
-                                >{it.score ? it.score.toFixed(1) : "-"}</span
                             >
+                                {it.score ? it.score.toFixed(1) : "-"}
+                            </span>
                             <span
                                 class="text-xs text-sub {COL_ID} text-center font-mono"
-                                style="order:{colOrder.id}">#{it.id}</span
+                                style="order:{colOrder.id}"
                             >
+                                #{it.id}
+                            </span>
                         </a>
                     {/if}
                 {/each}

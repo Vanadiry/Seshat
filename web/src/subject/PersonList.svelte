@@ -22,7 +22,7 @@
             <div class="flex-1 columns-1 md:columns-2 gap-x-6">
                 {#each groups as [key, list], i}
                     <div
-                        class="mb-4 bg-surface-alt rounded-lg p-3 scroll-mt-28"
+                        class="mb-4 bg-surface-alt rounded-control p-3 scroll-mt-28"
                         id={"g-" + i}
                         style="break-inside:avoid"
                     >
@@ -38,11 +38,13 @@
                                 <a
                                     href={"/person?id=" + p.id}
                                     class="flex items-center gap-2 py-2 md:py-1 border-b border-bord-light cursor-pointer hover:text-pink text-sm truncate no-underline"
-                                    >{p.name}{#if p.eps}<span
-                                            class="text-xs text-sub ml-1 shrink-0"
-                                            >({p.eps})</span
-                                        >{/if}</a
                                 >
+                                    {p.name}{#if p.eps}<span
+                                            class="text-xs text-sub ml-1 shrink-0"
+                                        >
+                                            ({p.eps})
+                                        </span>{/if}
+                                </a>
                             {/each}
                         </div>
                     </div>
@@ -51,7 +53,7 @@
             <div
                 class="w-[140px] shrink-0 hidden md:block sticky sticky-below-detail-header self-start"
             >
-                <div class="bg-surface-alt rounded-lg overflow-hidden">
+                <div class="bg-surface-alt rounded-control overflow-hidden">
                     <div
                         class="p-3 max-h-[calc(100vh-8rem)] overflow-y-auto thin-scroll"
                     >
@@ -59,8 +61,9 @@
                             <a
                                 href={"#g-" + i}
                                 class="text-sub text-xs no-underline block py-0.5 hover:text-text"
-                                >{key} ({list.length})</a
                             >
+                                {key} ({list.length})
+                            </a>
                         {/each}
                     </div>
                 </div>

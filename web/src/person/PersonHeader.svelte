@@ -80,17 +80,20 @@
         <a
             href="/persons"
             onclick={(e) => window.backNav(e)}
-            class="w-9 h-9 md:w-7 md:h-7 rounded-full border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-            title="返回">←</a
+            class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
+            title="返回"
         >
+            ←
+        </a>
         {#if window.isRemote("/v0/persons/" + state.id)}
             {@html window.globeIcon("w-6 h-6")}
         {/if}
         {#if state.person.nsfw}
             <span
                 class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warn-bg text-warn shrink-0"
-                >NSFW</span
             >
+                NSFW
+            </span>
         {/if}
 
         <!-- 窄屏：名称按钮，点击显示次要名称和 ID -->
@@ -102,9 +105,9 @@
             aria-expanded={infoOpen}
             aria-controls="detail-info"
         >
-            <span class="truncate text-xl font-bold"
-                >{window.primaryName(state.person.name, state.cn)}</span
-            >
+            <span class="truncate text-xl font-bold">
+                {window.primaryName(state.person.name, state.cn)}
+            </span>
             <svg
                 viewBox="0 0 24 24"
                 class="w-3.5 h-3.5 shrink-0 text-sub transition-transform"
@@ -114,22 +117,27 @@
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg
+                aria-hidden="true"
             >
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
         </button>
 
-        <span class="hidden md:inline select-text text-xl font-bold truncate"
-            >{window.primaryName(state.person.name, state.cn)}</span
-        >
+        <span class="hidden md:inline select-text text-xl font-bold truncate">
+            {window.primaryName(state.person.name, state.cn)}
+        </span>
         {#if sub()}
-            <span class="select-text text-sm text-sub truncate hidden md:inline"
-                >{sub()}</span
+            <span
+                class="select-text text-sm text-sub truncate hidden md:inline"
             >
+                {sub()}
+            </span>
         {/if}
         <span
             class="hidden md:inline select-text text-xs text-sub ml-auto shrink-0"
-            >ID: {state.person.id}</span
         >
+            ID: {state.person.id}
+        </span>
 
         {#if infoMounted}
             <div
@@ -139,15 +147,15 @@
                     : 'nav-menu-open'}"
             >
                 <div
-                    class="bg-surface-raised border border-bord rounded-xl shadow-lg px-3 py-2 text-xs"
+                    class="bg-surface-raised border border-bord rounded-card shadow-overlay px-3 py-2 text-xs"
                 >
                     {#if sub()}
                         <div class="flex gap-2">
-                            <span class="text-sub shrink-0"
-                                >{window.PREFER_LANG === "chinese"
+                            <span class="text-sub shrink-0">
+                                {window.PREFER_LANG === "chinese"
                                     ? "原名"
-                                    : "中文名"}</span
-                            >
+                                    : "中文名"}
+                            </span>
                             <span class="select-text break-all">{sub()}</span>
                         </div>
                     {/if}

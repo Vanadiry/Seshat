@@ -37,7 +37,7 @@
         <button
             type="button"
             onclick={refreshUser}
-            class="h-10 w-full px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
+            class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
         >
             刷新用户数据
         </button>
@@ -45,7 +45,7 @@
             <button
                 type="button"
                 onclick={importCollections}
-                class="h-10 w-full px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
+                class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
             >
                 同步收藏到 Tracker
             </button>

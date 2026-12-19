@@ -215,7 +215,7 @@
         {#each visible as s}
             <a
                 href={"/subject?id=" + s.id}
-                class="fade-in block no-underline bg-surface rounded-xl overflow-hidden cursor-pointer border border-bord hover:border-pink hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(254,138,149,.1)] transition-all"
+                class="fade-in block no-underline bg-surface rounded-card overflow-hidden cursor-pointer border border-bord hover:border-pink hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(254,138,149,.1)] transition-all"
             >
                 <div class="relative">
                     <img
@@ -266,14 +266,14 @@
                     >
                         {#if s.score}
                             <span
-                                class="bg-pink-solid text-white px-1.5 py-px rounded-md text-[12px] font-bold shrink-0"
+                                class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
                             >
                                 评分 {s.score.toFixed(1)}
                             </span>
                         {/if}
                         {#if s.platform}
                             <span
-                                class="bg-pink-bg text-pink px-1.5 py-px rounded-md text-[12px] shrink-0"
+                                class="bg-pink-bg text-pink px-1.5 py-px rounded-chip text-[12px] shrink-0"
                             >
                                 {s.platform}
                             </span>
@@ -301,14 +301,14 @@
                 <button
                     type="button"
                     onclick={() => (showing += 100)}
-                    class="md:ml-3 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                    class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
                     展开更多
                 </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
-                    class="md:ml-2 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                    class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
                     展开全部
                 </button>

@@ -133,9 +133,9 @@
                     class="w-9 h-9 md:w-8 md:h-8 flex items-center pl-0 font-semibold cursor-default {st.gap} {st.text} {sepCls[
                         row.type
                     ] || 'text-sub'}"
-                    ><span class="border-l border-current h-7"
-                    ></span>{row.label}</span
                 >
+                    <span class="border-l border-current h-7"></span>{row.label}
+                </span>
             {:else}
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
                 <div
@@ -167,8 +167,10 @@
                                 place(index);
                                 toggle(index);
                             }
-                        }}>{row.num}</span
+                        }}
                     >
+                        {row.num}
+                    </span>
                     <div
                         class="absolute bottom-full mb-1.5 ep-tip z-50 {isOpen(
                             index
@@ -179,7 +181,7 @@
                         style="left:{tipX}px;width:{tipW}px"
                     >
                         <div
-                            class="select-text bg-surface-raised border border-bord-strong rounded-lg px-3 py-2 text-xs shadow-lg relative"
+                            class="select-text bg-surface-raised border border-bord-strong rounded-control px-3 py-2 text-xs shadow-overlay relative"
                         >
                             <div class="text-sub">
                                 第 {row.epNum} 话，{row.typeLabel}
@@ -204,8 +206,10 @@
                                     onclick={(e) => {
                                         e.stopPropagation();
                                         pinned = null;
-                                    }}>×</button
+                                    }}
                                 >
+                                    ×
+                                </button>
                             {/if}
                         </div>
                     </div>

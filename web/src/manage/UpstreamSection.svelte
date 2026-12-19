@@ -115,7 +115,7 @@
                 bind:this={inputEl}
                 bind:value={keyword}
                 placeholder="关键词，例如 CLANNAD"
-                class="h-10 flex-1 px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 onkeydown={(e) => {
                     if (e.key === "Enter") {
                         e.preventDefault();
@@ -126,7 +126,7 @@
             <button
                 type="button"
                 onclick={() => search(false)}
-                class="h-10 shrink-0 px-4 py-2 rounded-lg bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
+                class="h-10 shrink-0 px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
             >
                 搜索
             </button>
@@ -151,7 +151,7 @@
                     .concat(item.platform ? [item.platform] : [])
                     .join("，")}
                 <div
-                    class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-bord {flashId ===
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-control border border-bord {flashId ===
                     item.id
                         ? 'upstream-flash'
                         : ''}"
@@ -160,13 +160,15 @@
                         <div class="flex items-baseline gap-1.5 min-w-0">
                             <span
                                 class="text-sm leading-tight truncate min-w-0 max-w-[60%]"
-                                >{primary}</span
                             >
+                                {primary}
+                            </span>
                             {#if secondary}
                                 <span
                                     class="text-xs leading-tight text-sub truncate min-w-0 flex-1"
-                                    >{secondary}</span
                                 >
+                                    {secondary}
+                                </span>
                             {/if}
                         </div>
                         <div
@@ -178,7 +180,7 @@
                     <button
                         type="button"
                         onclick={() => addID(item.id)}
-                        class="h-9 w-9 md:h-8 md:w-8 shrink-0 rounded-lg border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
+                        class="h-9 w-9 md:h-8 md:w-8 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
                         title="添加到拉取列表"
                         aria-label="添加到拉取列表"
                     >
@@ -190,7 +192,7 @@
                 <button
                     type="button"
                     onclick={() => search(true)}
-                    class="h-8 w-full px-4 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                    class="h-8 w-full px-4 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
                     加载更多
                 </button>

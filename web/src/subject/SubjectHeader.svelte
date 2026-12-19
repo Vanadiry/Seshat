@@ -95,8 +95,10 @@
         onclick={onExport}
         disabled={$subjectState.exporting}
         class="{TAB_CLS} shrink-0 border-0 bg-transparent text-sub hover:text-text cursor-pointer disabled:opacity-50 disabled:cursor-default {cls}"
-        title="导出数据包">导出</button
+        title="导出数据包"
     >
+        导出
+    </button>
 {/snippet}
 
 {#snippet tabItems(withId)}
@@ -109,9 +111,10 @@
             class="{TAB_CLS} {$subjectState.tab === key
                 ? 'text-text border-b-2 border-pink'
                 : 'text-sub hover:text-text'} no-underline"
-            >{label}{#if count && $subjectState.tab === key}
-                ({count}){/if}</a
         >
+            {label}{#if count && $subjectState.tab === key}
+                ({count}){/if}
+        </a>
     {/each}
 {/snippet}
 
@@ -123,17 +126,20 @@
             <a
                 href="/"
                 onclick={(e) => window.backNav(e)}
-                class="w-9 h-9 md:w-7 md:h-7 rounded-full border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-                title="返回">←</a
+                class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
+                title="返回"
             >
+                ←
+            </a>
             {#if window.isRemote("/v0/subjects/" + $subjectState.sid)}
                 {@html window.globeIcon("w-6 h-6")}
             {/if}
             {#if subject.nsfw}
                 <span
                     class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warn-bg text-warn shrink-0"
-                    >NSFW</span
                 >
+                    NSFW
+                </span>
             {/if}
 
             <!-- 窄屏：名称按钮，点击显示次要名称和 ID -->
@@ -145,9 +151,9 @@
                 aria-expanded={infoOpen}
                 aria-controls="detail-info"
             >
-                <span class="truncate text-xl font-bold"
-                    >{window.primaryName(subject.name, subject.name_cn)}</span
-                >
+                <span class="truncate text-xl font-bold">
+                    {window.primaryName(subject.name, subject.name_cn)}
+                </span>
                 <svg
                     viewBox="0 0 24 24"
                     class="w-3.5 h-3.5 shrink-0 text-sub transition-transform"
@@ -157,60 +163,62 @@
                     stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg
+                    aria-hidden="true"
                 >
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
             </button>
 
             {#if subject.platform}
-                <span class="md:hidden text-xs text-sub shrink-0"
-                    >{subject.platform}</span
-                >
+                <span class="md:hidden text-xs text-sub shrink-0">
+                    {subject.platform}
+                </span>
             {/if}
 
             <!-- 桌面：名称、次要名称、平台和 ID 保持一行 -->
             <span
                 class="hidden md:inline select-text text-xl font-bold truncate"
-                >{window.primaryName(subject.name, subject.name_cn)}</span
             >
+                {window.primaryName(subject.name, subject.name_cn)}
+            </span>
             {#if sub}
                 <span
                     class="select-text text-sm text-sub truncate hidden md:inline"
-                    >{sub}</span
                 >
+                    {sub}
+                </span>
             {/if}
             {#if subject.platform}
-                <span class="text-sub text-xs shrink-0 hidden md:inline"
-                    >｜</span
-                ><span class="text-xs text-sub shrink-0 hidden md:inline"
-                    >{subject.platform}</span
-                >
+                <span class="text-sub text-xs shrink-0 hidden md:inline">
+                    ｜
+                </span><span class="text-xs text-sub shrink-0 hidden md:inline">
+                    {subject.platform}
+                </span>
             {/if}
-            <span class="text-sub text-xs shrink-0 hidden md:inline">｜</span
-            ><span
+            <span class="text-sub text-xs shrink-0 hidden md:inline">
+                ｜
+            </span><span
                 class="select-text text-xs text-sub shrink-0 hidden md:inline"
-                >ID: {$subjectState.sid}</span
             >
+                ID: {$subjectState.sid}
+            </span>
             <span class="flex-1"></span>
-            <span class="hidden md:flex gap-0 shrink-0 ml-2"
-                >{@render tabItems(
+            <span class="hidden md:flex gap-0 shrink-0 ml-2">
+                {@render tabItems(
                     true
-                )}{#if $subjectState.showBundle}{@render exportButton(
-                        ""
-                    )}{/if}</span
-            >
+                )}{#if $subjectState.showBundle}{@render exportButton("")}{/if}
+            </span>
         </div>
 
         <!-- 窄屏：导出按钮和 tab -->
         <div
             class="md:hidden h-10 flex items-center gap-2 border-t border-bord-light"
         >
-            <span class="flex-1 flex gap-0 min-w-0 overflow-x-auto"
-                >{@render tabItems(
+            <span class="flex-1 flex gap-0 min-w-0 overflow-x-auto">
+                {@render tabItems(
                     false
-                )}{#if $subjectState.showBundle}{@render exportButton(
-                        ""
-                    )}{/if}</span
-            >
+                )}{#if $subjectState.showBundle}{@render exportButton("")}{/if}
+            </span>
         </div>
 
         <!-- 名称浮层 -->
@@ -222,15 +230,15 @@
                     : 'nav-menu-open'}"
             >
                 <div
-                    class="bg-surface-raised border border-bord rounded-xl shadow-lg px-3 py-2 text-xs"
+                    class="bg-surface-raised border border-bord rounded-card shadow-overlay px-3 py-2 text-xs"
                 >
                     {#if sub}
                         <div class="flex gap-2">
-                            <span class="text-sub shrink-0"
-                                >{window.PREFER_LANG === "chinese"
+                            <span class="text-sub shrink-0">
+                                {window.PREFER_LANG === "chinese"
                                     ? "原名"
-                                    : "中文名"}</span
-                            >
+                                    : "中文名"}
+                            </span>
                             <span class="select-text break-all">{sub}</span>
                         </div>
                     {/if}

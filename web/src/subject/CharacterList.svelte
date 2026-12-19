@@ -80,8 +80,9 @@
                 >
                     <span
                         class="bg-pink-solid text-white px-1.5 py-px rounded text-[11px] font-semibold"
-                        >{c.relation}</span
                     >
+                        {c.relation}
+                    </span>
                     {#each charInfo(c) as text}
                         <span class="text-[12px] text-sub">{text}</span>
                     {/each}
@@ -111,7 +112,7 @@
                                         id: a.id,
                                         size: "grid"
                                     }}
-                                    class="w-8 h-8 rounded-lg object-cover bg-surface shrink-0"
+                                    class="w-8 h-8 rounded-control object-cover bg-surface shrink-0"
                                 />
                                 <div class="shrink-0">
                                     <div
@@ -140,29 +141,33 @@
                 role="button"
                 onkeydown={(e) => window.clickKeyNav(e)}
                 onclick={() => selectFilter("all")}
-                class="px-3 py-2.5 md:py-1 rounded-full text-xs cursor-pointer {filter ===
+                class="px-3 py-2.5 md:py-1 rounded-pill text-xs cursor-pointer {filter ===
                 'all'
                     ? 'bg-pink-solid text-white'
                     : 'bg-surface-alt text-sub hover:text-text'}"
-                >全部 {chars.length}</span
             >
+                全部 {chars.length}
+            </span>
             {#each relKeys as rel}
                 <span
                     tabindex="0"
                     role="button"
                     onkeydown={(e) => window.clickKeyNav(e)}
                     onclick={() => selectFilter(rel)}
-                    class="px-3 py-2.5 md:py-1 rounded-full text-xs cursor-pointer {filter ===
+                    class="px-3 py-2.5 md:py-1 rounded-pill text-xs cursor-pointer {filter ===
                     rel
                         ? 'bg-pink-solid text-white'
                         : 'bg-surface-alt text-sub hover:text-text'}"
-                    >{rel} ({relCounts[rel]})</span
                 >
+                    {rel} ({relCounts[rel]})
+                </span>
             {/each}
         </div>
         <div id="char-list">
             {#if !visible.length}
-                <div class="text-center py-10 text-sub">未找到符合条件的角色</div>
+                <div class="text-center py-10 text-sub">
+                    未找到符合条件的角色
+                </div>
             {/if}
             {#each pairs(visible) as pair}
                 <div class="flex flex-col md:flex-row md:gap-4">

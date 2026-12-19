@@ -78,7 +78,7 @@
 </script>
 
 <div
-    class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-xl"
+    class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card"
 >
     <div class="px-4 pt-3 pb-2">
         {#if hasElo || hasMy}
@@ -89,12 +89,12 @@
                     <div class="min-[450px]:flex-1 md:flex-none">
                         <div class="text-xs text-sub text-center">ELO 评分</div>
                         <div class="flex items-baseline justify-center">
-                            <span class="text-3xl font-bold"
-                                >{eloInfo.rating.toFixed(1)}</span
-                            >
-                            <span class="text-xs text-sub ml-1"
-                                >{(eloInfo.rank_pct || 0).toFixed(1)}%</span
-                            >
+                            <span class="text-3xl font-bold">
+                                {eloInfo.rating.toFixed(1)}
+                            </span>
+                            <span class="text-xs text-sub ml-1">
+                                {(eloInfo.rank_pct || 0).toFixed(1)}%
+                            </span>
                         </div>
                     </div>
                 {/if}
@@ -119,9 +119,9 @@
                         <div
                             class="flex items-baseline justify-center gap-2 mt-1"
                         >
-                            <span class="text-3xl font-bold"
-                                >{myRate > 0 ? myRate : "-"}</span
-                            >
+                            <span class="text-3xl font-bold">
+                                {myRate > 0 ? myRate : "-"}
+                            </span>
                             <span class="text-xs text-sub">/ 10</span>
                         </div>
                     </div>
@@ -195,7 +195,7 @@
                                         : 'hidden'} group-hover:block"
                                 >
                                     <div
-                                        class="bg-surface-raised border border-bord-strong rounded-lg px-2 py-1 text-xs whitespace-nowrap shadow-lg"
+                                        class="bg-surface-raised border border-bord-strong rounded-control px-2 py-1 text-xs whitespace-nowrap shadow-overlay"
                                     >
                                         {bar.score} 分，{bar.pct}%，{bar.value}
                                         人
@@ -208,8 +208,9 @@
                         {#each [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] as n}
                             <span
                                 class="flex-1 text-center text-[10px] text-sub"
-                                >{n}</span
                             >
+                                {n}
+                            </span>
                         {/each}
                     </div>
                     <div

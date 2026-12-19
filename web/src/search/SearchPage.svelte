@@ -194,7 +194,7 @@
     {#if type === "tags"}
         <a
             href={"/tag?tag=" + encodeURIComponent(it.name)}
-            class="fade-in no-underline flex gap-3 items-center bg-surface border border-bord-mid rounded-lg py-1.5 px-2 cursor-pointer hover:border-pink"
+            class="fade-in no-underline flex gap-3 items-center bg-surface border border-bord-mid rounded-control py-1.5 px-2 cursor-pointer hover:border-pink"
         >
             <div class="text-sm font-semibold">
                 {@html highlightText(it.name, currentKeyword)}
@@ -206,7 +206,7 @@
         {@const sub = window.subName(it.name, it.name_cn)}
         <a
             href={TYPE_LINKS[type] + it.id}
-            class="fade-in flex gap-3 items-center bg-surface border border-bord-mid rounded-lg py-1.5 px-2 cursor-pointer hover:border-pink no-underline"
+            class="fade-in flex gap-3 items-center bg-surface border border-bord-mid rounded-control py-1.5 px-2 cursor-pointer hover:border-pink no-underline"
         >
             <img
                 alt=""
@@ -216,28 +216,29 @@
                     id: it.id,
                     size: "grid"
                 }}
-                class="w-10 h-10 rounded-lg object-cover bg-surface shrink-0"
+                class="w-10 h-10 rounded-control object-cover bg-surface shrink-0"
             />
             <div class="flex-1 min-w-0">
                 <div class="flex items-baseline gap-2 min-w-0">
-                    <span class="min-w-0 text-sm font-semibold truncate"
-                        >{@html highlightText(
+                    <span class="min-w-0 text-sm font-semibold truncate">
+                        {@html highlightText(
                             snippetAround(primary, currentKeyword, 3, 30),
                             currentKeyword
-                        )}</span
-                    >
+                        )}
+                    </span>
                     {#if sub}
                         <span
                             class="hidden md:inline text-xs text-sub truncate max-w-[45%]"
-                            >{@html highlightText(
+                        >
+                            {@html highlightText(
                                 snippetAround(sub, currentKeyword, 3, 20),
                                 currentKeyword
-                            )}</span
-                        >
+                            )}
+                        </span>
                     {/if}
-                    <span class="md:hidden ml-auto text-xs text-sub shrink-0"
-                        >#{it.id}</span
-                    >
+                    <span class="md:hidden ml-auto text-xs text-sub shrink-0">
+                        #{it.id}
+                    </span>
                 </div>
                 {#if sub}
                     <div class="md:hidden text-xs text-sub truncate mt-0.5">
@@ -272,7 +273,7 @@
 
 <div id="search-area" style="margin-top:{started ? '0' : '25vh'}">
     <div
-        class="flex items-stretch bg-input border border-bord-strong rounded-xl overflow-hidden focus-within:border-pink transition-colors"
+        class="flex items-stretch bg-input border border-bord-strong rounded-card overflow-hidden focus-within:border-pink transition-colors"
     >
         <!-- svelte-ignore a11y_autofocus -->
         <input

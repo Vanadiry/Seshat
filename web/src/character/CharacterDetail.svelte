@@ -30,7 +30,7 @@
                 id: character.id,
                 size: "large"
             }}
-            class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-xl cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
+            class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
             aria-label="查看大图"
@@ -44,9 +44,9 @@
                         class="select-text py-1 border-b border-bord-light text-[14px]"
                         class:ml-4={item[2]}
                     >
-                        <span class="text-sub"
-                            >{item[0] ? item[0] + ": " : ""}</span
-                        ><span>{@html String(item[1])}</span>
+                        <span class="text-sub">
+                            {item[0] ? item[0] + ": " : ""}
+                        </span><span>{@html String(item[1])}</span>
                     </div>
                 {/each}
             </div>
@@ -70,7 +70,7 @@
                 </div>
                 {#if character.stat && character.stat.collects}
                     <div
-                        class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-xl overflow-hidden"
+                        class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card overflow-hidden"
                     >
                         <div class="bg-surface-alt px-4 py-2">
                             <span class="font-bold text-sm">收藏</span>
@@ -78,9 +78,11 @@
                         <div class="border-t border-bord-mid"></div>
                         <div class="px-4 pt-3 pb-3">
                             <div class="flex items-baseline justify-center">
-                                <span class="text-2xl font-bold"
-                                    >{character.stat.collects}</span
-                                ><span class="text-xs text-sub ml-1">人</span>
+                                <span class="text-2xl font-bold">
+                                    {character.stat.collects}
+                                </span><span class="text-xs text-sub ml-1">
+                                    人
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -95,9 +97,10 @@
                     {#each character.actors as a}
                         <a
                             href={"/person?id=" + a.id}
-                            class="bg-surface border border-bord rounded-lg px-3 py-2 md:py-1.5 text-sm cursor-pointer hover:border-pink no-underline"
-                            >{a.name}</a
+                            class="bg-surface border border-bord rounded-control px-3 py-2 md:py-1.5 text-sm cursor-pointer hover:border-pink no-underline"
                         >
+                            {a.name}
+                        </a>
                     {/each}
                 </div>
             </div>

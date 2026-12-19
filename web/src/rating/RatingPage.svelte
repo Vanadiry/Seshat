@@ -176,8 +176,9 @@
     >
         <span
             class="w-6 shrink-0 text-center text-xs font-semibold text-sub md:hidden"
-            >{label}</span
         >
+            {label}
+        </span>
         <img
             alt=""
             src={window.img("subject", id, "grid")}
@@ -210,7 +211,7 @@
             <button
                 type="button"
                 onclick={loadPair}
-                class="ml-2 px-3 py-2.5 md:py-1 rounded-lg text-xs cursor-pointer border border-bord bg-transparent text-sub hover:text-text"
+                class="ml-2 px-3 py-2.5 md:py-1 rounded-control text-xs cursor-pointer border border-bord bg-transparent text-sub hover:text-text"
             >
                 刷新
             </button>
@@ -237,7 +238,7 @@
                     {@const loser = pkState !== "idle" && pkState !== side}
                     <div
                         id={"pk-" + side}
-                        class="flex-1 min-w-0 bg-surface border border-bord-mid rounded-xl p-2 md:p-6 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
+                        class="flex-1 min-w-0 bg-surface border border-bord-mid rounded-card p-2 md:p-6 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
                         winner
                             ? 'pk-glow'
                             : ''} {narrow && loser ? 'pk-loser' : ''}"
@@ -261,7 +262,7 @@
                     >
                         <div
                             id={"pk-" + side + "-img"}
-                            class="relative shrink-0 rounded-lg overflow-hidden bg-input w-[85%] max-w-[160px] md:w-[140px] md:max-w-none"
+                            class="relative shrink-0 rounded-control overflow-hidden bg-input w-[85%] max-w-[160px] md:w-[140px] md:max-w-none"
                             style="aspect-ratio: 1/1.414"
                         >
                             <img
@@ -278,8 +279,9 @@
                             <span
                                 id={"pk-" + side + "-id"}
                                 class="absolute top-0.5 right-0.5 text-[9px] font-semibold bg-black/60 text-white px-1 py-px rounded"
-                                >#{item.id}</span
                             >
+                                #{item.id}
+                            </span>
                         </div>
                         <div
                             id={"pk-" + side + "-name"}
@@ -300,11 +302,11 @@
                             class="confirm-bar absolute top-0 left-0 right-0 h-[40%] flex items-start justify-center"
                             class:show={winner}
                         >
-                            <span class="text-pink font-semibold text-sm"
-                                >{narrow
+                            <span class="text-pink font-semibold text-sm">
+                                {narrow
                                     ? "再次点击以确认"
-                                    : "再次点击以确认该条目胜出"}</span
-                            >
+                                    : "再次点击以确认该条目胜出"}
+                            </span>
                         </div>
                         <div class="cancel-hint">点击此处取消</div>
                     </div>
@@ -364,22 +366,23 @@
             </div>
             <div id="history-pager" class="mt-3 text-center">
                 {#if history.length > 10}
-                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                        >当前展示 {Math.min(histShowing, history.length)}，共 {history.length}
-                        条记录</span
-                    >
+                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                        当前展示 {Math.min(histShowing, history.length)}，共 {history.length}
+                        条记录
+                    </span>
                     {#if histShowing < history.length}
                         <button
                             type="button"
                             onclick={showMoreHistory}
-                            class="md:ml-3 px-3 py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                            >展开更多 10 条</button
+                            class="md:ml-3 px-3 py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
+                            展开更多 10 条
+                        </button>
                     {/if}
                 {:else}
-                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                        >共 {history.length} 条记录</span
-                    >
+                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                        共 {history.length} 条记录
+                    </span>
                 {/if}
             </div>
         {:else}

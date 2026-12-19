@@ -281,14 +281,14 @@
                             oninput={(e) =>
                                 (manualTrackers = e.currentTarget.value)}
                             placeholder="也可以填写 Tracker ID，逗号分隔"
-                            class="h-10 flex-1 px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                            class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
                         />
                         <button
                             type="button"
                             onclick={addTrackers}
                             title="添加 Tracker"
                             aria-label="添加 Tracker"
-                            class="h-10 w-10 shrink-0 rounded-lg border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
+                            class="h-10 w-10 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
                         >
                             +
                         </button>
@@ -312,7 +312,7 @@
                         value={$fetchIds}
                         oninput={(e) => fetchIds.set(e.currentTarget.value)}
                         placeholder="动画 ID，如 51 或 51, 288"
-                        class="h-10 w-full px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                        class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                     />
                 </div>
             {/if}
@@ -395,7 +395,7 @@
         <button
             type="button"
             onclick={requestFetch}
-            class="h-10 w-full px-4 py-2 rounded-lg bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
+            class="h-10 w-full px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
         >
             开始拉取
         </button>

@@ -42,7 +42,7 @@
         {#each visible as c}
             <a
                 href={path + c.id}
-                class="fade-in flex items-center gap-3 bg-surface rounded-lg overflow-hidden cursor-pointer border border-bord hover:border-pink hover:-translate-y-0.5 transition-all h-[72px] no-underline"
+                class="fade-in flex items-center gap-3 bg-surface rounded-control overflow-hidden cursor-pointer border border-bord hover:border-pink hover:-translate-y-0.5 transition-all h-[72px] no-underline"
             >
                 <img
                     alt=""
@@ -70,26 +70,30 @@
     </div>
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
-            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                >共 {items.length} {unit}</span
-            >
+            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                共 {items.length}
+                {unit}
+            </span>
         {:else}
-            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                >当前展示 {visible.length}，共 {items.length} {unit}</span
-            >
+            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                当前展示 {visible.length}，共 {items.length}
+                {unit}
+            </span>
             {#if visible.length < items.length}
                 <button
                     type="button"
                     onclick={() => (showing += 100)}
-                    class="md:ml-3 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >展开更多</button
+                    class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
+                    展开更多
+                </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
-                    class="md:ml-2 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >展开全部</button
+                    class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
+                    展开全部
+                </button>
             {/if}
         {/if}
     </div>

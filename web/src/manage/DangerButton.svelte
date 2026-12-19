@@ -108,7 +108,7 @@
 
 <button
     type="button"
-    class="h-10 danger-lock w-full px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text select-none"
+    class="h-10 danger-lock w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text select-none"
     onclick={() => {
         if (suppressClick) {
             suppressClick = false;

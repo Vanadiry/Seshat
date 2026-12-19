@@ -75,7 +75,7 @@
             alt=""
             src={posterSrc}
             use:imgFallback={{ kind: "subject", id: subject.id, size: "large" }}
-            class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-xl cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
+            class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
             aria-label="查看大图"
@@ -89,9 +89,9 @@
                         class="select-text py-1 border-b border-bord-light text-[14px]"
                         class:ml-4={item[2]}
                     >
-                        <span class="text-sub"
-                            >{item[0] ? item[0] + ": " : ""}</span
-                        ><span>{@html String(item[1])}</span>
+                        <span class="text-sub">
+                            {item[0] ? item[0] + ": " : ""}
+                        </span><span>{@html String(item[1])}</span>
                     </div>
                 {/each}
             </div>
@@ -125,12 +125,14 @@
                                 <a
                                     href={"/tag?tag=" +
                                         encodeURIComponent(tag.name)}
-                                    class="no-underline bg-surface-alt rounded-full px-3 py-1.5 md:px-2.5 md:py-0.5 text-[14px] text-sub border border-transparent hover:border-pink hover:bg-elo-bg transition-all"
-                                    >{tag.name}<small
-                                        class="text-xs text-sub ml-1"
-                                        >{tag.count}</small
-                                    ></a
+                                    class="no-underline bg-surface-alt rounded-pill px-3 py-1.5 md:px-2.5 md:py-0.5 text-[14px] text-sub border border-transparent hover:border-pink hover:bg-elo-bg transition-all"
                                 >
+                                    {tag.name}<small
+                                        class="text-xs text-sub ml-1"
+                                    >
+                                        {tag.count}
+                                    </small>
+                                </a>
                             {/each}
                         </div>
                     </div>
@@ -161,10 +163,10 @@
                             onkeydown={(e) => window.cardKeyNav(e)}
                             onclick={() =>
                                 (location.href = "/character?id=" + c.id)}
-                            class="shrink-0 w-[96px] cursor-pointer group rounded-lg hover:-translate-y-1 transition-transform"
+                            class="shrink-0 w-[96px] cursor-pointer group rounded-control hover:-translate-y-1 transition-transform"
                         >
                             <div
-                                class="relative rounded-lg overflow-hidden bg-surface"
+                                class="relative rounded-control overflow-hidden bg-surface"
                                 style="aspect-ratio:1/1.414"
                             >
                                 <img
@@ -179,8 +181,9 @@
                                 />
                                 <span
                                     class="absolute top-1 right-1 bg-black/60 text-white px-1.5 py-0.5 rounded text-[10px] font-semibold"
-                                    >{c.relation}</span
                                 >
+                                    {c.relation}
+                                </span>
                             </div>
                             <div class="mt-1.5 px-0.5">
                                 <div class="text-[13px] font-semibold truncate">
@@ -218,10 +221,10 @@
                             onkeydown={(e) => window.cardKeyNav(e)}
                             onclick={() =>
                                 (location.href = "/subject?id=" + r.id)}
-                            class="shrink-0 w-[96px] cursor-pointer group rounded-lg hover:-translate-y-1 transition-transform"
+                            class="shrink-0 w-[96px] cursor-pointer group rounded-control hover:-translate-y-1 transition-transform"
                         >
                             <div
-                                class="relative rounded-lg overflow-hidden bg-surface aspect-square"
+                                class="relative rounded-control overflow-hidden bg-surface aspect-square"
                             >
                                 <img
                                     alt=""
@@ -236,8 +239,9 @@
                                 {#if r.relation}
                                     <span
                                         class="absolute top-1 right-1 bg-black/60 text-white px-1.5 py-0.5 rounded text-[10px] font-semibold"
-                                        >{r.relation}</span
                                     >
+                                        {r.relation}
+                                    </span>
                                 {/if}
                             </div>
                             <div class="mt-1.5 px-0.5">

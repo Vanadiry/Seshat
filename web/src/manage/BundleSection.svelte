@@ -336,7 +336,7 @@
                     value={$bundleIds}
                     oninput={(e) => bundleIds.set(e.currentTarget.value)}
                     placeholder="动画 ID，逗号分隔"
-                    class="h-10 w-full px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                    class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 />
             {:else}
                 <input
@@ -344,21 +344,21 @@
                     oninput={(e) =>
                         bundleTrackerText.set(e.currentTarget.value)}
                     placeholder="也可以填写 Tracker ID，逗号分隔"
-                    class="h-10 w-full px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                    class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 />
             {/if}
             <input
                 value={$bundleDescription}
                 oninput={(e) => bundleDescription.set(e.currentTarget.value)}
                 placeholder="描述，可选"
-                class="h-10 w-full px-3 py-2 rounded-lg border border-bord bg-input text-sm"
+                class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
             />
             <div class="flex gap-2">
                 <button
                     type="button"
                     onclick={requestExport}
                     disabled={exporting}
-                    class="h-10 flex-1 px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text disabled:opacity-50 disabled:cursor-default"
+                    class="h-10 flex-1 px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text disabled:opacity-50 disabled:cursor-default"
                 >
                     导出数据包
                 </button>
@@ -366,7 +366,7 @@
                     <button
                         type="button"
                         onclick={cancelExport}
-                        class="h-10 shrink-0 px-4 py-2 rounded-lg border border-[#dc2626] bg-transparent text-[#dc2626] text-sm cursor-pointer hover:bg-pink-bg"
+                        class="h-10 shrink-0 px-4 py-2 rounded-control border border-[#dc2626] bg-transparent text-[#dc2626] text-sm cursor-pointer hover:bg-pink-bg"
                     >
                         取消
                     </button>
@@ -389,7 +389,7 @@
             type="button"
             onclick={chooseFile}
             disabled={importing}
-            class="h-10 w-full px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
+            class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
         >
             导入数据包
         </button>
