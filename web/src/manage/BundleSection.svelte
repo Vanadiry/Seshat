@@ -144,7 +144,7 @@
         }
         if (body.description) lines.push("描述：" + body.description);
         lines.push("确定导出？");
-        window.confirmAction(lines.join("\n"), function () {
+        window.confirmDialog(lines.join("\n"), function () {
             doExport(body);
         });
     }
@@ -234,7 +234,7 @@
         bundleImportStatus.set(
             file.name + "，" + Math.round(file.size / 1024) + " KB"
         );
-        window.confirmAction(
+        window.confirmDialog(
             "会导入 " + file.name + "，覆盖同名文件并重建索引。",
             function () {
                 startImport(file);

@@ -6,11 +6,11 @@
             window.showError(window.MSG.errNoUsername);
             return;
         }
-        window.confirmAction(window.MSG.confirmUserFetch(), window.doUserFetch);
+        window.confirmDialog(window.MSG.confirmUserFetch(), window.doUserFetch);
     }
 
     function importCollections() {
-        window.confirmAction(
+        window.confirmDialog(
             "会用当前收藏列表重建 user.json。\nuser.toml 不受影响。\n已取消收藏的条目会从 user.json 移除。",
             window.doImportCollections
         );

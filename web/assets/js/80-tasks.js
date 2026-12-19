@@ -31,7 +31,7 @@ function startProgress(taskId, label) {
     cancelBtn.textContent = "中止";
     cancelBtn.onclick = function (e) {
         e.stopPropagation();
-        confirmAction("会中止当前任务，已完成的数据保留。", function () {
+        confirmDialog("会中止当前任务，已完成的数据保留。", function () {
             fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
                 method: "POST"
             });

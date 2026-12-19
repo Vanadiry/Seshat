@@ -80,10 +80,12 @@ function confirmAction(msg, cb, opts) {
 // 通用弹窗
 function showModal(html, wide, opts) {
     opts = opts || {};
+    var reduceMotion = prefersReducedMotion();
     var el = document.createElement("div");
     el.className =
-        "fixed inset-0 z-[400] flex items-center justify-center bg-black/70 transition-opacity duration-200";
-    el.style.opacity = "0";
+        "fixed inset-0 z-[400] flex items-center justify-center bg-black/70" +
+        (reduceMotion ? "" : " transition-opacity duration-200");
+    el.style.opacity = reduceMotion ? "1" : "0";
     // 只有按下和松开都落在遮罩本身才关闭，避免拖选文本误关
     var downOnOverlay = false;
     var upOnOverlay = false;
@@ -132,15 +134,15 @@ function showModal(html, wide, opts) {
         size +
         " " +
         cardCls +
-        ' transition-all duration-200" role="dialog" aria-modal="true" style="opacity:0;transform:scale(.95)">' +
+        (reduceMotion ? "" : " transition-all duration-200") +
+        '" role="dialog" aria-modal="true"' +
+        (reduceMotion ? "" : ' style="opacity:0;transform:scale(.95)"') +
+        ">" +
         html +
         "</div>";
     document.body.appendChild(el);
     lockScroll();
-    requestAnimationFrame(function () {
-        el.style.opacity = "1";
-        el.firstElementChild.style.opacity = "1";
-        el.firstElementChild.style.transform = "scale(1)";
+    function focusInitial() {
         var preferred = el.querySelector("[data-autofocus]");
         if (preferred) {
             preferred.focus();
@@ -148,23 +150,45 @@ function showModal(html, wide, opts) {
             var items = modalFocusables(el);
             if (items.length) items[0].focus();
         }
-    });
+    }
+    if (reduceMotion) {
+        el.firstElementChild.style.opacity = "1";
+        el.firstElementChild.style.transform = "scale(1)";
+        focusInitial();
+    } else {
+        requestAnimationFrame(function () {
+            el.style.opacity = "1";
+            el.firstElementChild.style.opacity = "1";
+            el.firstElementChild.style.transform = "scale(1)";
+            focusInitial();
+        });
+    }
     return el;
 }
 
 function closeModal(el) {
     if (!el || el._closing) return;
     el._closing = true;
+    var reduceMotion = prefersReducedMotion();
     var back = el._prevFocus;
     unlockScroll();
+    if (reduceMotion) {
+        el.style.transition = "none";
+        if (el.firstElementChild) {
+            el.firstElementChild.style.transition = "none";
+        }
+    }
     el.style.opacity = "0";
     if (el.firstElementChild) {
         el.firstElementChild.style.opacity = "0";
         el.firstElementChild.style.transform = "scale(.95)";
     }
-    setTimeout(function () {
-        el.remove();
-    }, 200);
+    setTimeout(
+        function () {
+            el.remove();
+        },
+        reduceMotion ? 0 : 200
+    );
     if (back && document.contains(back) && typeof back.focus === "function") {
         back.focus();
     }

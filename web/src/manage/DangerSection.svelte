@@ -4,14 +4,14 @@
     let eloVisible = window.resolve("elo") !== "hidden";
 
     function rebuildIndex() {
-        window.confirmAction(
+        window.confirmDialog(
             window.MSG.confirmRebuildIndex,
             window.doFetchIndex
         );
     }
 
     function rebuildElo() {
-        window.confirmAction(
+        window.confirmDialog(
             "会清空当前 ELO 分数并从对战历史完整重建。",
             window.doRebuildELO
         );
@@ -25,9 +25,9 @@
                 msg += "，Tracker 数量：" + d.total;
             }
             msg += "，此操作不可恢复。";
-            window.confirmAction(msg, window.doDeepRebuild);
+            window.confirmDialog(msg, window.doDeepRebuild);
         } catch (_) {
-            window.confirmAction(
+            window.confirmDialog(
                 window.MSG.confirmRebuildAll().replace(/。$/, "") +
                     "，此操作不可恢复。",
                 window.doDeepRebuild

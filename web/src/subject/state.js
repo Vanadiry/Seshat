@@ -179,7 +179,7 @@ export function switchTab(tab) {
 export async function exportBundle() {
     const id = get(subjectState).sid;
     if (!id) return;
-    window.confirmAction("导出 #" + id + " 的本地数据包？", async function () {
+    window.confirmDialog("导出 #" + id + " 的本地数据包？", async function () {
         patch({ exporting: true });
         window.showInfo("正在导出数据包");
         try {

@@ -158,7 +158,7 @@
     function requestFetch() {
         const body = buildBody();
         if (!body) return;
-        window.confirmAction(summary(body), function () {
+        window.confirmDialog(summary(body), function () {
             startFetch(body);
         });
     }
@@ -175,7 +175,7 @@
                 return;
             }
         }
-        window.confirmAction(
+        window.confirmDialog(
             "会创建以下 Tracker：\n" + names.join("、") + "\n已存在的会跳过。",
             async function () {
                 let created = 0,
