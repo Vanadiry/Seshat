@@ -245,9 +245,7 @@
                     </div>
                 {:else}
                     <h2 class="text-lg font-bold text-text mb-1">前端设置</h2>
-                    <p class="text-xs text-sub mb-4">
-                        修改后刷新页面生效
-                    </p>
+                    <p class="text-xs text-sub mb-4">修改后刷新页面生效</p>
                     {#each sections as [section, defs]}
                         <SectionTitle
                             text={section}
@@ -333,18 +331,24 @@
                 {#if about.version || about.license || about.repository}
                     <div class="text-xs text-sub mt-1">
                         {#if about.version}版本：{about.version}{/if}
-                        {#if about.version && (about.license || about.repository)} / {/if}
+                        {#if about.version && (about.license || about.repository)}
+                            /
+                        {/if}
                         {#if about.license}许可证：{about.license}{/if}
-                        {#if about.license && about.repository} / {/if}
+                        {#if about.license && about.repository}
+                            /
+                        {/if}
                         {#if about.repository}
                             <a
                                 href={about.repository}
                                 onclick={(e) => {
                                     e.preventDefault();
-                                    window.openUrl(about.repository);
+                                    window.openExternalUrl(about.repository);
                                 }}
-                                class="text-pink hover:underline">项目仓库</a
+                                class="text-pink hover:underline"
                             >
+                                项目仓库
+                            </a>
                         {/if}
                     </div>
                 {/if}

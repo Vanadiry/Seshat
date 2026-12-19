@@ -204,7 +204,7 @@ function linkifyURL(text) {
         if (parts[i].indexOf("<a") === 0) continue;
         parts[i] = parts[i].replace(
             /(https?:\/\/[^\s<]+)/g,
-            '<a href="$1" target="_blank" rel="noopener" class="text-pink hover:underline break-all"><img alt="" src="/assets/link.svg" class="w-3.5 h-3.5 inline-block mr-0.5 align-text-bottom">$1</a>'
+            '<a href="$1" target="_blank" rel="noopener" onclick="event.preventDefault();event.stopPropagation();openExternalUrl(this.href)" class="text-pink hover:underline break-all"><img alt="" src="/assets/link.svg" class="w-3.5 h-3.5 inline-block mr-0.5 align-text-bottom">$1</a>'
         );
     }
     return parts.join("");
@@ -228,7 +228,7 @@ function linkifyBBCode(text) {
             return (
                 '<a href="' +
                 url +
-                '" target="_blank" rel="noopener" class="text-pink hover:underline"><img alt="" src="/assets/link.svg" class="w-3.5 h-3.5 inline-block mr-0.5 align-text-bottom">' +
+                '" target="_blank" rel="noopener" onclick="event.preventDefault();event.stopPropagation();openExternalUrl(this.href)" class="text-pink hover:underline"><img alt="" src="/assets/link.svg" class="w-3.5 h-3.5 inline-block mr-0.5 align-text-bottom">' +
                 inner +
                 "</a>"
             );

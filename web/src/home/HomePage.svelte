@@ -197,12 +197,14 @@
                 href="https://github.com/Vanadiry/Seshat/blob/main/docs/guide.md"
                 onclick={(e) => {
                     e.preventDefault();
-                    window.openUrl(
+                    window.openExternalUrl(
                         "https://github.com/Vanadiry/Seshat/blob/main/docs/guide.md"
                     );
                 }}
-                class="text-pink hover:underline ml-1 select-text">用户指南</a
+                class="text-pink hover:underline ml-1 select-text"
             >
+                用户指南
+            </a>
         </div>
     </div>
 {:else}
@@ -235,8 +237,9 @@
                             {#if s._elo}
                                 <span
                                     class="bg-elo-bg text-elo-text px-1.5 py-px rounded text-[10px] font-semibold"
-                                    >ELO {s._elo}</span
                                 >
+                                    ELO {s._elo}
+                                </span>
                             {/if}
                             {#if s._coll}
                                 {@html window.collBadge(s._coll)}
@@ -264,19 +267,21 @@
                         {#if s.score}
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-md text-[12px] font-bold shrink-0"
-                                >评分 {s.score.toFixed(1)}</span
                             >
+                                评分 {s.score.toFixed(1)}
+                            </span>
                         {/if}
                         {#if s.platform}
                             <span
                                 class="bg-pink-bg text-pink px-1.5 py-px rounded-md text-[12px] shrink-0"
-                                >{s.platform}</span
                             >
+                                {s.platform}
+                            </span>
                         {/if}
                         {#if s.date}
-                            <span class="text-sub text-[12px] shrink-0"
-                                >{s.date.slice(0, 4)}</span
-                            >
+                            <span class="text-sub text-[12px] shrink-0">
+                                {s.date.slice(0, 4)}
+                            </span>
                         {/if}
                     </div>
                 </div>
@@ -285,26 +290,28 @@
     </div>
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
-            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                >共 {items.length} 个条目</span
-            >
+            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                共 {items.length} 个条目
+            </span>
         {:else}
-            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub"
-                >当前展示 {visible.length}，共 {items.length} 个条目</span
-            >
+            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                当前展示 {visible.length}，共 {items.length} 个条目
+            </span>
             {#if visible.length < items.length}
                 <button
                     type="button"
                     onclick={() => (showing += 100)}
                     class="md:ml-3 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >展开更多</button
                 >
+                    展开更多
+                </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
                     class="md:ml-2 px-3 py-2.5 md:py-1 rounded-lg border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >展开全部</button
                 >
+                    展开全部
+                </button>
             {/if}
         {/if}
     </div>

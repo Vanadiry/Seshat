@@ -21,7 +21,13 @@ const FILES = [
     "tags.html"
 ];
 
-const STATIC_FILES = ["favicon.svg", "global.svg", "link.svg", "no-image.png"];
+const STATIC_FILES = [
+    "favicon.svg",
+    "global.svg",
+    "link.svg",
+    "close.svg",
+    "no-image.png"
+];
 
 async function processFile(file) {
     const srcPath = path.join(SRC_DIR, file);
