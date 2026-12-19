@@ -80,6 +80,54 @@
         loading = false;
     }
 
+    async function enrichSubjects(subjects) {
+        try {
+            var results = await Promise.all([
+                window.apiFor("elo", "/v0/elo/ranking"),
+                window.USERNAME
+                    ? window.api(
+                          "/v0/users/" + window.USERNAME + "/collections"
+                      )
+                    : Promise.resolve(null)
+            ]);
+            var eloData = results[0],
+                collData = results[1];
+            if (eloData && eloData.data) {
+                var eloMap = {};
+                for (var i = 0; i < eloData.data.length; i++) {
+                    var e = eloData.data[i];
+                    eloMap[e.id] = e.rating
+                        ? Number(e.rating).toFixed(1)
+                        : null;
+                }
+                for (var i = 0; i < subjects.length; i++) {
+                    if (eloMap[subjects[i].id]) {
+                        subjects[i]._elo = eloMap[subjects[i].id];
+                    }
+                }
+            }
+            if (collData && collData.data) {
+                var collMap = {};
+                for (var i = 0; i < collData.data.length; i++) {
+                    var item = collData.data[i];
+                    collMap[item.subject_id] = {
+                        type: item.type,
+                        rate: Number(item.rate) || 0
+                    };
+                }
+                for (var i = 0; i < subjects.length; i++) {
+                    var coll = collMap[subjects[i].id];
+                    if (!coll) continue;
+                    subjects[i]._coll = coll.type;
+                    if (coll.rate > 0) {
+                        subjects[i]._my = coll.rate;
+                    }
+                }
+            }
+        } catch (_) {}
+        return subjects;
+    }
+
     async function load() {
         loading = true;
         error = "";
@@ -91,50 +139,7 @@
         try {
             var resp = await window.apiFor("lists", "/v0/subjects/list");
             var subjects = (resp && resp.data) || [];
-            try {
-                var results = await Promise.all([
-                    window.apiFor("elo", "/v0/elo/ranking"),
-                    window.USERNAME
-                        ? window.api(
-                              "/v0/users/" + window.USERNAME + "/collections"
-                          )
-                        : Promise.resolve(null)
-                ]);
-                var eloData = results[0],
-                    collData = results[1];
-                if (eloData && eloData.data) {
-                    var eloMap = {};
-                    for (var i = 0; i < eloData.data.length; i++) {
-                        var e = eloData.data[i];
-                        eloMap[e.id] = e.rating
-                            ? Number(e.rating).toFixed(1)
-                            : null;
-                    }
-                    for (var i = 0; i < subjects.length; i++) {
-                        if (eloMap[subjects[i].id]) {
-                            subjects[i]._elo = eloMap[subjects[i].id];
-                        }
-                    }
-                }
-                if (collData && collData.data) {
-                    var collMap = {};
-                    for (var i = 0; i < collData.data.length; i++) {
-                        var item = collData.data[i];
-                        collMap[item.subject_id] = {
-                            type: item.type,
-                            rate: Number(item.rate) || 0
-                        };
-                    }
-                    for (var i = 0; i < subjects.length; i++) {
-                        var coll = collMap[subjects[i].id];
-                        if (!coll) continue;
-                        subjects[i]._coll = coll.type;
-                        if (coll.rate > 0) {
-                            subjects[i]._my = coll.rate;
-                        }
-                    }
-                }
-            } catch (_) {}
+            await enrichSubjects(subjects);
             finishLoad(subjects);
         } catch (e) {
             error = "连接失败";
@@ -154,7 +159,9 @@
                 loading = false;
                 return;
             }
-            items = d.subjects || [];
+            var subjects = d.subjects || [];
+            await enrichSubjects(subjects);
+            items = subjects;
             searchEmpty = !items.length;
         } catch (_) {
             error = "连接失败";
@@ -230,15 +237,18 @@
                         class="w-full object-cover bg-surface"
                         style="aspect-ratio:1/1.414"
                     />
-                    {#if s._elo || s._coll}
+                    {#if s._elo || s._coll || s._my}
                         <div
                             class="absolute top-1 right-1 flex flex-col items-end gap-0.5"
                         >
-                            {#if s._elo}
+                            {#if s._elo || s._my}
                                 <span
                                     class="bg-elo-bg text-elo-text px-1.5 py-px rounded text-[10px] font-semibold"
+                                    title="ELO / 我的 Bangumi 评分"
                                 >
-                                    ELO {s._elo}
+                                    {(s._elo || "") +
+                                        (s._elo && s._my ? "｜" : "") +
+                                        (s._my || "")}
                                 </span>
                             {/if}
                             {#if s._coll}
@@ -267,6 +277,7 @@
                         {#if s.score}
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
+                                title="Bangumi 社区均分"
                             >
                                 评分 {s.score.toFixed(1)}
                             </span>
