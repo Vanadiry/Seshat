@@ -11,48 +11,50 @@ function _dispatchTaskEvent(name, detail) {
 function startProgress(taskId, label) {
     var taskLabel = label || "";
     _dispatchTaskEvent("seshat:task-start", { id: taskId, label: taskLabel });
-    var bodyHTML =
-        '<div id="pb-detail" class="text-[11px] mb-1.5"></div>' +
-        '<div class="h-1 rounded-full bg-[rgba(128,128,128,.2)] overflow-hidden"><div id="pb-fill" class="h-full rounded-full" style="width:0;background:var(--c-toast-progress)"></div></div>';
+    var bodyHTML = '<div id="pb-detail" class="text-xs"></div>';
     var t = _makeToast(
         label || MSG.progressConnecting,
         bodyHTML,
         "bg-toast-progress",
-        "bg-toast-progress-bg text-text",
+        "bg-toast-progress/80",
         0,
         true,
         false
     );
 
-    // 添加终止按钮
-    var titleBar = t.el.querySelector("div:first-child");
+    // 添加中止按钮
+    var titleBar = t.el.querySelector("[data-toast-head]");
     var cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
     cancelBtn.className =
-        "cursor-pointer opacity-60 hover:opacity-100 text-[12px] font-normal shrink-0 ml-3 border-0 bg-transparent p-0 text-inherit font-[inherit]";
-    cancelBtn.textContent = "终止";
+        "cursor-pointer text-white opacity-60 hover:opacity-100 text-xs font-normal leading-none shrink-0 -my-1 flex items-center justify-center border-0 bg-transparent p-0";
+    cancelBtn.textContent = "中止";
     cancelBtn.onclick = function (e) {
         e.stopPropagation();
-        fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
-            method: "POST"
+        confirmAction("会中止当前任务，已完成的数据保留。", function () {
+            fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
+                method: "POST"
+            });
+            _dispatchTaskEvent("seshat:task-progress", {
+                id: taskId,
+                data: { step: "cancelled" }
+            });
+            t.setProgress(100);
+            if (detail) detail.textContent = "任务已中止";
+            t.update(
+                taskLabel,
+                null,
+                "bg-toast-warning",
+                "bg-toast-warning/80"
+            );
+            t.addClose();
+            cancelBtn.remove();
+            evt.close();
         });
-        _dispatchTaskEvent("seshat:task-progress", {
-            id: taskId,
-            data: { step: "cancelled" }
-        });
-        fill.style.transition = "none";
-        fill.style.width = "100%";
-        fill.style.background = "var(--c-toast-warning)";
-        if (detail) detail.textContent = "任务已中止";
-        t.update(taskLabel, null, "bg-toast-warning", "bg-toast-warning-bg");
-        t.addClose();
-        cancelBtn.remove();
-        evt.close();
     };
     // 本地和远端后端都允许中止任务
     titleBar.appendChild(cancelBtn);
 
-    var fill = t.el.querySelector("#pb-fill");
     var detail = t.el.querySelector("#pb-detail");
 
     var evt = new EventSource(API + "/v0/task/" + taskId);
@@ -63,64 +65,44 @@ function startProgress(taskId, label) {
             taskLabel = d.label;
         }
         if (d.step === "error") {
-            fill.style.transition = "none";
-            fill.style.width = "100%";
-            fill.style.background = "var(--c-toast-error)";
+            t.setProgress(100);
             if (detail) detail.textContent = d.status || "任务失败";
-            t.update(taskLabel, null, "bg-toast-error", "bg-toast-error-bg");
+            t.update(taskLabel, null, "bg-toast-error", "bg-toast-error/80");
             t.addClose();
             cancelBtn.remove();
             evt.close();
-            setTimeout(function () {
-                t.close();
-            }, 5100);
+            t.startCountdown(5);
             return;
         }
         if (d.step === "cancelled") {
-            fill.style.transition = "none";
-            fill.style.width = "100%";
-            fill.style.background = "var(--c-toast-warning)";
+            t.setProgress(100);
             if (detail) detail.textContent = "任务已中止";
             t.update(
                 taskLabel,
                 null,
                 "bg-toast-warning",
-                "bg-toast-warning-bg"
+                "bg-toast-warning/80"
             );
             t.addClose();
             cancelBtn.remove();
-            setTimeout(function () {
-                fill.style.transition = "width 5s linear";
-                fill.style.width = "0";
-            }, 50);
             evt.close();
-            setTimeout(function () {
-                t.close();
-            }, 5100);
+            t.startCountdown(5);
             return;
         }
         if (d.step === "complete" || d.step === "done") {
-            fill.style.transition = "none";
-            fill.style.width = "100%";
-            fill.style.background = "#22c55e";
             if (detail) detail.textContent = MSG.progressDone;
             t.update(
                 taskLabel,
                 null,
                 "bg-toast-success",
-                "bg-toast-success-bg"
+                "bg-toast-success/80"
             );
             t.addClose();
             cancelBtn.remove();
-            setTimeout(function () {
-                fill.style.transition = "width 5s linear";
-                fill.style.width = "0";
-            }, 50);
             evt.close();
-            setTimeout(function () {
-                t.close();
+            t.startCountdown(5, function () {
                 if (typeof onFetchDone === "function") onFetchDone();
-            }, 5100);
+            });
             return;
         }
         // start 事件只用于标记任务开始，进度以连接时的 snapshot 为准
@@ -130,7 +112,7 @@ function startProgress(taskId, label) {
         if (title !== taskLabel || (d.label && !label)) t.update(title);
 
         if (typeof d.percent === "number") {
-            fill.style.width = Math.max(0, Math.min(100, d.percent)) + "%";
+            t.setProgress(d.percent);
             var percentParts = [];
             if (d.phase_name) percentParts.push(d.phase_name);
             if (typeof d.done === "number" && d.total) {
@@ -146,7 +128,7 @@ function startProgress(taskId, label) {
             d.total &&
             d.step !== "subject"
         ) {
-            fill.style.width = Math.round((d.done / d.total) * 100) + "%";
+            t.setProgress(d.done, d.total);
             var parts = [];
             if (d.phase_name) parts.push(d.phase_name);
             parts.push(d.done + "/" + d.total);

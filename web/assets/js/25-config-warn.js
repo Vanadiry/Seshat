@@ -79,7 +79,7 @@ function showConfigWarn() {
         title,
         body,
         "bg-toast-warning",
-        "bg-toast-warning-bg",
+        "bg-toast-warning/80",
         0,
         false
     );

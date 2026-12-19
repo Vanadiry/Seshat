@@ -143,6 +143,10 @@ html.light {
     --color-toast-error-bg: var(--c-toast-error-bg);
     --color-toast-warning: var(--c-toast-warning);
     --color-toast-warning-bg: var(--c-toast-warning-bg);
+
+    /* 圆角与阴影：与 Serein 保持一致 */
+    --radius-control: 0.5rem;
+    --shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
 /* 顶栏导航保持单行，宽度不足时由容器横向滚动 */
@@ -563,4 +567,76 @@ html.light select:where(.search-type, .custom-select) {
 
 .fade-in {
     animation: imgFadeIn 0.35s ease;
+}
+
+/* Toast 堆叠区域：固定底部，超出视口时内部滚动 */
+.toast-region {
+    position: fixed;
+    right: calc(16px + var(--safe-right, 0px));
+    bottom: var(--safe-bottom, 0px);
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: fit-content;
+    max-width: calc(
+        100vw - 32px - var(--safe-left, 0px) - var(--safe-right, 0px)
+    );
+    max-height: calc(
+        100vh - var(--topbar-h, 48px) - var(--safe-top, 0px) -
+            var(--safe-bottom, 0px)
+    );
+    max-height: calc(
+        100dvh - var(--topbar-h, 48px) - var(--safe-top, 0px) -
+            var(--safe-bottom, 0px)
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    pointer-events: none;
+}
+.toast-region::-webkit-scrollbar {
+    display: none;
+}
+.toast-region.is-scrollable {
+    pointer-events: auto;
+}
+.toast-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    max-width: 100%;
+    padding-bottom: 16px;
+    flex-shrink: 0;
+}
+.toast-stack > * {
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+
+/* Toast 标题与内容分界线上的状态条：倒计时 / 进度 */
+.toast-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.toast-bar.is-active {
+    opacity: 1;
+}
+.toast-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.85);
+    transform-origin: left center;
+    transform: scaleX(0);
 }
