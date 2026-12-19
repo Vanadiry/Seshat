@@ -1,6 +1,4 @@
-// 拉取弹窗：输入行、操作按钮、危险区和二次确认
-var confirmCb = null;
-
+// 图片预览
 function showLightbox(src) {
     var el = document.getElementById("lightbox");
     if (el) el.remove();
@@ -293,5 +291,3 @@ function showLightbox(src) {
         setScale(1, window.innerWidth / 2, window.innerHeight / 2);
     });
 }
-
-var confirmReturnFocus = null;

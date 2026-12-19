@@ -410,25 +410,6 @@ function showSuccess(msg) {
     );
 }
 
-function closeConfirm() {
-    var el = document.getElementById("confirm-overlay");
-    el.style.opacity = "0";
-    document.removeEventListener("keydown", confirmKeydown, true);
-    var target = confirmReturnFocus;
-    confirmReturnFocus = null;
-    if (
-        target &&
-        document.contains(target) &&
-        typeof target.focus === "function"
-    ) {
-        target.focus();
-    }
-    setTimeout(function () {
-        el.style.display = "none";
-    }, 200);
-    confirmCb = null;
-}
-
 async function doImportCollections() {
     var res = await fetch(API + "/v0/tracker/import-collections", {
         method: "POST"
