@@ -74,16 +74,7 @@
             return;
         }
         if (d.step === "cancelled") {
-            setState({
-                phase: "任务已中止",
-                detail: "",
-                percent: 100,
-                color: "var(--c-toast-warning)"
-            });
-            const id = activeId;
-            hideTimer = setTimeout(function () {
-                if (activeId === id) hideTask();
-            }, 1200);
+            hideTask();
             return;
         }
         if (d.step === "start") return;
