@@ -46,12 +46,12 @@ function confirmDialog(msg, cb, opts) {
             '<p id="confirm-msg" class="text-sm mb-4 leading-relaxed whitespace-pre-line min-h-0 overflow-y-auto thin-scroll">' +
             escapeHtml(msg) +
             "</p>" +
-            '<button id="btn-confirm-exec" type="button" class="h-10 w-full px-4 py-2 rounded-lg text-white text-sm font-semibold cursor-pointer border-0 mb-2 ' +
+            '<button id="btn-confirm-exec" type="button" class="h-10 w-full px-4 py-2 rounded-control text-white text-sm font-semibold cursor-pointer border-0 mb-2 ' +
             okClass +
             '">' +
             escapeHtml(okText) +
             "</button>" +
-            '<button id="btn-confirm-cancel" type="button" data-autofocus class="h-10 w-full px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active">' +
+            '<button id="btn-confirm-cancel" type="button" data-autofocus class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active">' +
             escapeHtml(MSG.btnCancel) +
             "</button>" +
             "</div>"
@@ -83,7 +83,7 @@ function showModal(html, wide, opts) {
     var reduceMotion = prefersReducedMotion();
     var el = document.createElement("div");
     el.className =
-        "fixed inset-0 z-[400] flex items-center justify-center bg-black/70" +
+        "fixed inset-0 z-[400] flex items-center justify-center bg-scrim-soft backdrop-blur-sm" +
         (reduceMotion ? "" : " transition-opacity duration-200");
     el.style.opacity = reduceMotion ? "1" : "0";
     // 只有按下和松开都落在遮罩本身才关闭，避免拖选文本误关
@@ -130,7 +130,7 @@ function showModal(html, wide, opts) {
         ? "flex flex-col overflow-hidden"
         : "max-h-[85vh] max-h-[85dvh] flex flex-col";
     el.innerHTML =
-        '<div class="bg-surface-alt border border-bord rounded-lg p-5 ' +
+        '<div class="bg-surface-alt border border-bord rounded-card shadow-overlay p-5 ' +
         size +
         " " +
         cardCls +

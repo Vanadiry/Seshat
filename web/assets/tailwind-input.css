@@ -35,6 +35,8 @@
     --c-elo-bg: #2a2a3a;
     --c-elo-text: #8b9dc3;
     --c-pk-overlay: rgba(0, 0, 0, 0.85);
+    --c-scrim: rgba(0, 0, 0, 0.45);
+    --c-scrim-soft: rgba(0, 0, 0, 0.3);
     --c-warn: #ef5350;
     --c-warn-bg: #3a1a1a;
     --c-warn-bar-purple: #4c1d95;
@@ -84,6 +86,8 @@ html.light {
     --c-elo-bg: #e0e3ec;
     --c-elo-text: #5a6d8a;
     --c-pk-overlay: rgba(0, 0, 0, 0.5);
+    --c-scrim: rgba(0, 0, 0, 0.18);
+    --c-scrim-soft: rgba(0, 0, 0, 0.12);
     --c-warn: #c62828;
     --c-warn-bg: #fce4e4;
     --c-warn-bar-purple: #c4b5fd;
@@ -120,6 +124,8 @@ html.light {
     --color-pink: var(--c-pink);
     --color-pink-solid: var(--c-pink-solid);
     --color-pink-bg: var(--c-pink-bg);
+    --color-scrim: var(--c-scrim);
+    --color-scrim-soft: var(--c-scrim-soft);
     --color-warn: var(--c-warn);
     --color-warn-bg: var(--c-warn-bg);
     --color-warn-bar-purple: var(--c-warn-bar-purple);
@@ -145,7 +151,10 @@ html.light {
     --color-toast-warning-bg: var(--c-toast-warning-bg);
 
     /* 圆角与阴影：与 Serein 保持一致 */
+    --radius-card: 0.75rem;
     --radius-control: 0.5rem;
+    --radius-chip: 0.375rem;
+    --radius-pill: 9999px;
     --shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
