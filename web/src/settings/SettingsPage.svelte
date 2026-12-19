@@ -328,11 +328,11 @@
                     <div class="text-xs text-sub mt-1">
                         {#if about.version}版本：{about.version}{/if}
                         {#if about.version && (about.license || about.repository)}
-                            /
+                            ｜
                         {/if}
                         {#if about.license}许可证：{about.license}{/if}
                         {#if about.license && about.repository}
-                            /
+                            ｜
                         {/if}
                         {#if about.repository}
                             <a
