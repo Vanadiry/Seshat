@@ -51,7 +51,7 @@
                         window.showError("中止请求失败");
                     });
             },
-            { danger: true }
+            { title: "中止任务", okText: "中止", danger: true }
         );
     }
 </script>

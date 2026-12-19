@@ -36,7 +36,7 @@ function confirmDialog(msg, cb, opts) {
           escapeHtml(opts.title) +
           "</div>"
         : "";
-    var okText = opts.okText || "执行";
+    var okText = opts.okText || "确认";
     var okClass = opts.danger
         ? "bg-toast-error hover:opacity-90"
         : "bg-pink-solid hover:opacity-90";
@@ -47,10 +47,10 @@ function confirmDialog(msg, cb, opts) {
             escapeHtml(msg) +
             "</p>" +
             '<div class="flex gap-2">' +
-            '<button id="btn-confirm-cancel" type="button" data-autofocus class="flex-1 h-10 px-4 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active">' +
+            '<button id="btn-confirm-cancel" type="button" data-autofocus class="flex-1 px-4 py-1.5 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text">' +
             escapeHtml(MSG.btnCancel) +
             "</button>" +
-            '<button id="btn-confirm-exec" type="button" class="flex-1 h-10 px-4 rounded-control text-white text-sm font-semibold cursor-pointer border-0 ' +
+            '<button id="btn-confirm-exec" type="button" class="flex-1 px-4 py-1.5 rounded-control text-white text-sm font-semibold cursor-pointer border-0 ' +
             okClass +
             '">' +
             escapeHtml(okText) +
@@ -124,18 +124,19 @@ function showModal(html, wide, opts) {
         }
     });
     var size = opts.fill
-        ? "w-[800px] max-w-[calc(100vw-32px)] h-[85vh]"
+        ? "w-[min(800px,calc(100vw-32px))] h-[85vh]"
         : wide
-          ? "min-w-[500px] max-w-[800px]"
-          : "w-[340px] max-w-[85vw]";
+          ? "w-[min(800px,calc(100vw-32px))]"
+          : "w-[min(520px,calc(100vw-32px))]";
     var cardCls = opts.fill
         ? "flex flex-col overflow-hidden"
-        : "max-h-[85vh] max-h-[85dvh] flex flex-col";
+        : "max-h-[85vh] overflow-y-auto";
     el.innerHTML =
-        '<div class="bg-surface-alt border border-bord rounded-card shadow-overlay p-5 ' +
+        '<div class="bg-surface-alt border border-bord rounded-card p-4 ' +
         size +
         " " +
         cardCls +
+        " shadow-overlay" +
         (reduceMotion ? "" : " transition-all duration-200") +
         '" role="dialog" aria-modal="true"' +
         (reduceMotion ? "" : ' style="opacity:0;transform:scale(.95)"') +

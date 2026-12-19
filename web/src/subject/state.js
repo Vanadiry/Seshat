@@ -179,36 +179,43 @@ export function switchTab(tab) {
 export async function exportBundle() {
     const id = get(subjectState).sid;
     if (!id) return;
-    window.confirmDialog("导出 #" + id + " 的本地数据包？", async function () {
-        patch({ exporting: true });
-        window.showInfo("正在导出数据包");
-        try {
-            const res = await fetch(API_BASE + "/v0/bundle/export", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    source: "ids",
-                    ids: [parseInt(id, 10)]
-                })
-            });
-            const d = await window.readJSON(res);
-            if (!res.ok || !d) {
-                window.showError(window.errText(d, res.status));
-                return;
+    window.confirmDialog(
+        "导出 #" + id + " 的本地数据包？",
+        async function () {
+            patch({ exporting: true });
+            window.showInfo("正在导出数据包");
+            try {
+                const res = await fetch(API_BASE + "/v0/bundle/export", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        source: "ids",
+                        ids: [parseInt(id, 10)]
+                    })
+                });
+                const d = await window.readJSON(res);
+                if (!res.ok || !d) {
+                    window.showError(window.errText(d, res.status));
+                    return;
+                }
+                window.showSuccess(
+                    "已导出 " +
+                        window.escapeHtml(d.filename) +
+                        "<br><span class='text-xs'>路径：" +
+                        window.escapeHtml(d.path) +
+                        "</span>"
+                );
+            } catch (_) {
+                window.showError("导出失败");
+            } finally {
+                patch({ exporting: false });
             }
-            window.showSuccess(
-                "已导出 " +
-                    window.escapeHtml(d.filename) +
-                    "<br><span class='text-xs'>路径：" +
-                    window.escapeHtml(d.path) +
-                    "</span>"
-            );
-        } catch (_) {
-            window.showError("导出失败");
-        } finally {
-            patch({ exporting: false });
+        },
+        {
+            title: "导出数据包",
+            okText: "导出"
         }
-    });
+    );
 }
 
 export async function initSubject() {

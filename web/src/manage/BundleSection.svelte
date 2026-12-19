@@ -144,9 +144,13 @@
         }
         if (body.description) lines.push("描述：" + body.description);
         lines.push("确定导出？");
-        window.confirmDialog(lines.join("\n"), function () {
-            doExport(body);
-        });
+        window.confirmDialog(
+            lines.join("\n"),
+            function () {
+                doExport(body);
+            },
+            { title: "导出数据包", okText: "导出" }
+        );
     }
 
     function uploadBundle(file) {
@@ -239,7 +243,7 @@
             function () {
                 startImport(file);
             },
-            { danger: true }
+            { title: "导入数据包", okText: "导入", danger: true }
         );
     }
 

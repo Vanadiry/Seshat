@@ -55,7 +55,7 @@ function startProgress(taskId, label) {
                 cancelBtn.remove();
                 evt.close();
             },
-            { danger: true }
+            { title: "中止任务", okText: "中止", danger: true }
         );
     };
     // 本地和远端后端都允许中止任务

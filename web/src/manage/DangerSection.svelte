@@ -7,7 +7,7 @@
         window.confirmDialog(
             window.MSG.confirmRebuildIndex,
             window.doFetchIndex,
-            { danger: true }
+            { title: "重建索引", okText: "重建", danger: true }
         );
     }
 
@@ -15,7 +15,7 @@
         window.confirmDialog(
             "会清空当前 ELO 分数并从对战历史完整重建。",
             window.doRebuildELO,
-            { danger: true }
+            { title: "重建 ELO", okText: "重建", danger: true }
         );
     }
 
@@ -27,13 +27,17 @@
                 msg += "，Tracker 数量：" + d.total;
             }
             msg += "，此操作不可恢复。";
-            window.confirmDialog(msg, window.doDeepRebuild, { danger: true });
+            window.confirmDialog(msg, window.doDeepRebuild, {
+                title: "重建全部",
+                okText: "重建全部",
+                danger: true
+            });
         } catch (_) {
             window.confirmDialog(
                 window.MSG.confirmRebuildAll().replace(/。$/, "") +
                     "，此操作不可恢复。",
                 window.doDeepRebuild,
-                { danger: true }
+                { title: "重建全部", okText: "重建全部", danger: true }
             );
         }
     }

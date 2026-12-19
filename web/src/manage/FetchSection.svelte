@@ -158,9 +158,13 @@
     function requestFetch() {
         const body = buildBody();
         if (!body) return;
-        window.confirmDialog(summary(body), function () {
-            startFetch(body);
-        });
+        window.confirmDialog(
+            summary(body),
+            function () {
+                startFetch(body);
+            },
+            { title: "开始拉取", okText: "开始拉取" }
+        );
     }
 
     async function addTrackers() {
@@ -211,7 +215,8 @@
                 }
                 manualTrackers = "";
                 await loadTrackers(true);
-            }
+            },
+            { title: "创建 Tracker", okText: "创建" }
         );
     }
 
