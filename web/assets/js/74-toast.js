@@ -1,24 +1,151 @@
 // 通知组件（统一右下角）
 var _toastStack = [];
 var _currentToast = null;
+var _toastRegion = null;
+var _toastStackEl = null;
+var _toastScrollRaf = 0;
 
-// 读取安全区变量的像素值
-function _safeInset(name) {
-    var v = getComputedStyle(document.documentElement).getPropertyValue(name);
-    var n = parseFloat(v);
-    return isNaN(n) ? 0 : n;
+function _ensureToastRegion() {
+    if (_toastRegion && document.body.contains(_toastRegion))
+        return _toastRegion;
+    var region = document.createElement("div");
+    region.id = "toast-region";
+    region.className = "toast-region";
+    var stack = document.createElement("div");
+    stack.id = "toast-stack";
+    stack.className = "toast-stack";
+    region.appendChild(stack);
+    region.addEventListener("scroll", _scheduleToastScrollable);
+    document.body.appendChild(region);
+    _toastRegion = region;
+    _toastStackEl = stack;
+    window.addEventListener("resize", _refreshToastScrollable);
+    return region;
 }
 
-function _repositionToasts() {
-    _toastStack = _toastStack.filter(function (t) {
-        return !t.closed();
+function _refreshToastScrollable() {
+    var region = _toastRegion;
+    if (!region || !document.body.contains(region)) return;
+    region.classList.toggle(
+        "is-scrollable",
+        region.scrollHeight > region.clientHeight + 1
+    );
+}
+
+function _scheduleToastScrollable() {
+    if (_toastScrollRaf) return;
+    _toastScrollRaf = requestAnimationFrame(function () {
+        _toastScrollRaf = 0;
+        _refreshToastScrollable();
     });
-    var bottom = 16 + _safeInset("--safe-bottom");
-    for (var i = _toastStack.length - 1; i >= 0; i--) {
-        _toastStack[i].el.style.bottom = bottom + "px";
-        bottom += _toastStack[i].el.getBoundingClientRect().height + 12;
-    }
 }
+
+function _refreshToastLayout(toastEl) {
+    requestAnimationFrame(function () {
+        var region = _toastRegion;
+        var stack = _toastStackEl;
+        if (!region || !stack) return;
+        if (toastEl && region.scrollHeight > region.clientHeight + 1) {
+            var top = stack.offsetTop + toastEl.offsetTop;
+            var bottom = top + toastEl.offsetHeight;
+            var pad = parseFloat(getComputedStyle(stack).paddingBottom) || 0;
+            var viewTop = region.scrollTop;
+            var viewBottom = viewTop + region.clientHeight;
+            if (bottom + pad > viewBottom) {
+                region.scrollTop = bottom + pad - region.clientHeight;
+            } else if (top < viewTop) {
+                region.scrollTop = top;
+            }
+        }
+        _refreshToastScrollable();
+    });
+}
+
+function _lockToastRegionSize(region) {
+    if (!region._toastSizeLocks) region._toastSizeLocks = 0;
+    if (region._toastSizeLocks === 0) {
+        // 内容未溢出时，动画期间锁定容器高度，避免容器先收缩把顶部 toast 裁掉
+        region.style.height = region.getBoundingClientRect().height + "px";
+        region.style.justifyContent = "flex-end";
+    }
+    region._toastSizeLocks++;
+    setTimeout(function () {
+        region._toastSizeLocks--;
+        if (region._toastSizeLocks <= 0) {
+            region._toastSizeLocks = 0;
+            region.style.height = "";
+            region.style.justifyContent = "";
+            _refreshToastLayout();
+        }
+    }, 350);
+}
+
+function _toastAnimateOut(el) {
+    var stack = _toastStackEl;
+    if (!stack) return;
+    var region = _toastRegion;
+    if (region && region.scrollHeight <= region.clientHeight + 1) {
+        _lockToastRegionSize(region);
+    }
+    var moving = [];
+    _toastStack.forEach(function (t) {
+        if (t.el === el || t.closed()) return;
+        if (t.el.parentNode !== stack) return;
+        var top = t.el.getBoundingClientRect().top;
+        if (t.el._toastMoveAnim) {
+            t.el._toastMoveAnim.cancel();
+            t.el._toastMoveAnim = null;
+        }
+        moving.push({ el: t.el, top: top });
+    });
+    var rect = el.getBoundingClientRect();
+    if (el._toastMoveAnim) {
+        el._toastMoveAnim.cancel();
+        el._toastMoveAnim = null;
+    }
+    var reduceMotion = prefersReducedMotion();
+    el.style.transition = reduceMotion
+        ? "none"
+        : "opacity 300ms ease, transform 300ms ease";
+    el.style.position = "fixed";
+    el.style.left = rect.left + "px";
+    el.style.top = rect.top + "px";
+    el.style.width = rect.width + "px";
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+    el.style.margin = "0";
+    // 退场 toast 放到其余 toast 下方，避免移动中的 toast 从它下面穿过时被遮挡
+    el.style.zIndex = "199";
+    el.style.pointerEvents = "none";
+    document.body.appendChild(el);
+    void el.offsetWidth;
+    el.style.opacity = "0";
+    el.style.transform = "translateY(8px)";
+
+    moving.forEach(function (m) {
+        var newTop = m.el.getBoundingClientRect().top;
+        var delta = m.top - newTop;
+        if (reduceMotion || Math.abs(delta) < 0.5) return;
+        var anim = m.el.animate(
+            [
+                { transform: "translateY(" + delta + "px)" },
+                { transform: "translateY(0)" }
+            ],
+            {
+                duration: 300,
+                easing: "cubic-bezier(0.4, 0, 0.2, 1)"
+            }
+        );
+        m.el._toastMoveAnim = anim;
+        anim.onfinish = function () {
+            if (m.el._toastMoveAnim === anim) m.el._toastMoveAnim = null;
+        };
+        anim.oncancel = function () {
+            if (m.el._toastMoveAnim === anim) m.el._toastMoveAnim = null;
+        };
+    });
+}
+
 function _makeToast(
     title,
     body,
@@ -29,6 +156,7 @@ function _makeToast(
     closable,
     merge
 ) {
+    _ensureToastRegion();
     var mergeKey = merge ? titleBg + "\n" + title + "\n" + body : "";
     if (merge) {
         for (var i = _toastStack.length - 1; i >= 0; i--) {
@@ -46,98 +174,122 @@ function _makeToast(
     var reduceMotion = prefersReducedMotion();
     var el = document.createElement("div");
     el.className =
-        "fixed right-4 z-[300] rounded-lg shadow-2xl min-w-[240px]" +
+        "shrink-0 min-w-[240px] max-w-full rounded-control overflow-hidden shadow-overlay text-sm" +
         (reduceMotion ? "" : " transition-all duration-300");
-    el.style.bottom = "16px";
-    el.style.right = "calc(16px + var(--safe-right))";
-    el.style.maxWidth = "calc(100vw - 32px - var(--safe-right))";
     el.style.opacity = "0";
     el.style.transform = "translateY(8px)";
     var countHTML = merge
-        ? '<span class="toast-count text-xs font-semibold opacity-80 shrink-0 ml-2" style="display:none"></span>'
+        ? '<span class="toast-count text-xs font-semibold opacity-80 shrink-0" style="display:none"></span>'
         : "";
     var closeHTML =
         closable !== false
-            ? '<button type="button" data-toast-close aria-label="关闭" class="cursor-pointer opacity-60 hover:opacity-100 text-lg leading-none shrink-0 ml-2 w-8 h-8 flex items-center justify-center border-0 bg-transparent p-0 text-inherit font-[inherit]">✕</button>'
+            ? '<button type="button" data-toast-close aria-label="关闭" class="cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center">✕</button>'
             : "";
     var rightHTML =
         countHTML || closeHTML
-            ? '<span class="flex items-center shrink-0">' +
+            ? '<span class="flex items-center gap-2 shrink-0">' +
               countHTML +
               closeHTML +
               "</span>"
             : "";
     el.innerHTML =
-        '<div class="' +
+        '<div data-toast-head class="' +
         titleBg +
-        ' text-white font-semibold px-4 h-10 rounded-t-lg flex items-center justify-between text-[14px]">' +
+        ' relative text-white font-semibold px-4 py-2 rounded-t-control flex items-center justify-between gap-3">' +
         '<span class="truncate min-w-0 flex-1">' +
         title +
         "</span>" +
         rightHTML +
+        '<div class="toast-bar" data-toast-bar aria-hidden="true"><div class="toast-bar-fill" data-toast-bar-fill></div></div>' +
         "</div>" +
         (body
-            ? '<div class="' +
+            ? '<div data-toast-body class="' +
               bodyBg +
-              " px-4 py-2.5 rounded-b-lg text-[13px] leading-relaxed max-h-[60vh] overflow-y-auto break-words" +
+              " text-white px-4 py-2 rounded-b-control max-h-[60vh] overflow-y-auto break-words" +
               (titleBg === "bg-toast-success" ? "" : " select-text") +
               '">' +
               body +
               "</div>"
             : "");
-    document.body.appendChild(el);
+    _toastStackEl.appendChild(el);
     requestAnimationFrame(function () {
         el.style.opacity = "1";
         el.style.transform = "translateY(0)";
     });
 
     var timer = null,
-        closed = false;
+        closed = false,
+        barMode = "";
     function close() {
         if (closed) return;
         closed = true;
         if (timer) clearTimeout(timer);
-        el.style.opacity = "0";
-        el.style.transform = "translateY(8px)";
-        _repositionToasts();
+        _toastAnimateOut(el);
+        _scheduleToastScrollable();
         setTimeout(function () {
             el.remove();
-            if (_currentToast === el) _currentToast = null;
-            _repositionToasts();
+            _toastStack = _toastStack.filter(function (t) {
+                return !t.closed();
+            });
+            if (_currentToast && _currentToast.el === el) _currentToast = null;
+            _refreshToastLayout();
         }, 300);
     }
     var closeBtn = el.querySelector("[data-toast-close]");
     if (closeBtn) closeBtn.onclick = close;
-    var barFill = null;
+    var bar = el.querySelector("[data-toast-bar]");
+    var barFill = el.querySelector("[data-toast-bar-fill]");
+    function showBar(mode) {
+        bar.classList.add("is-active");
+        barMode = mode;
+    }
+    function startBarShrink(secs) {
+        barFill.style.transition = "none";
+        barFill.style.transform = "scaleX(1)";
+        void barFill.offsetWidth;
+        barFill.style.transition = reduceMotion
+            ? "none"
+            : "transform " + secs + "s linear";
+        barFill.style.transform = "scaleX(0)";
+    }
+    function setProgress(done, total) {
+        if (closed) return toast;
+        var pct =
+            total === undefined
+                ? Number(done)
+                : total > 0
+                  ? (done / total) * 100
+                  : 0;
+        if (!isFinite(pct)) pct = 0;
+        pct = Math.max(0, Math.min(100, pct));
+        showBar("progress");
+        barFill.style.transition = reduceMotion
+            ? "none"
+            : "transform 0.2s linear";
+        barFill.style.transform = "scaleX(" + pct / 100 + ")";
+        return toast;
+    }
     function armAutoClose() {
         if (autoCloseSec <= 0) return;
         if (timer) clearTimeout(timer);
-        if (barFill) {
-            barFill.style.transition = "none";
-            barFill.style.width = "100%";
-            void barFill.offsetWidth;
-            barFill.style.transition = reduceMotion
-                ? "none"
-                : "width " + autoCloseSec + "s linear";
-            barFill.style.width = "0";
-        }
+        showBar("countdown");
+        startBarShrink(autoCloseSec);
         timer = setTimeout(close, autoCloseSec * 1000 + 100);
     }
-    if (autoCloseSec > 0) {
-        var bar = document.createElement("div");
-        bar.className =
-            "h-1 rounded-full bg-[rgba(128,128,128,.2)] overflow-hidden mt-1.5";
-        bar.innerHTML =
-            '<div class="h-full rounded-full" style="width:100%;background:var(--c-toast-success);' +
-            (reduceMotion
-                ? ""
-                : "transition:width " + autoCloseSec + "s linear") +
-            '"></div>';
-        var bodyEl = el.querySelector("div:last-child");
-        if (bodyEl) bodyEl.appendChild(bar);
-        barFill = bar.querySelector("div");
-        armAutoClose();
+    function startCountdown(secs, onDone) {
+        if (!(secs > 0)) return;
+        if (timer) clearTimeout(timer);
+        showBar("countdown");
+        startBarShrink(secs);
+        timer = setTimeout(
+            function () {
+                close();
+                if (typeof onDone === "function") onDone();
+            },
+            secs * 1000 + 100
+        );
     }
+    if (autoCloseSec > 0) armAutoClose();
     var count = 1;
     var countEl = merge ? el.querySelector(".toast-count") : null;
     function bump() {
@@ -160,7 +312,7 @@ function _makeToast(
                 { duration: 350, easing: "ease" }
             );
         }
-        _repositionToasts();
+        _refreshToastLayout(el);
     }
     var toast = {
         el: el,
@@ -168,29 +320,32 @@ function _makeToast(
         bump: bump,
         update: function (newTitle, newBody, newTitleBg, newBodyBg) {
             if (closed) return;
+            var head = el.querySelector("[data-toast-head]");
+            var bodyEl = el.querySelector("[data-toast-body]");
             if (newTitleBg)
-                el.querySelector("div:first-child").className =
+                head.className =
                     newTitleBg +
-                    " text-white font-semibold px-4 py-2 rounded-t-lg flex items-center justify-between text-[14px]";
-            if (newBodyBg && body)
-                el.querySelector("div:last-child").className =
+                    " relative text-white font-semibold px-4 py-2 rounded-t-control flex items-center justify-between gap-3";
+            if (newBodyBg && bodyEl)
+                bodyEl.className =
                     newBodyBg +
-                    " px-4 py-2.5 rounded-b-lg text-[13px] leading-relaxed max-h-[60vh] overflow-y-auto break-words" +
+                    " text-white px-4 py-2 rounded-b-control max-h-[60vh] overflow-y-auto break-words" +
                     (newTitleBg === "bg-toast-success" ? "" : " select-text");
             if (newTitle)
-                el.querySelector("div:first-child span").textContent = newTitle;
-            if (newBody && body)
-                el.querySelector("div:last-child").innerHTML = newBody;
+                head.querySelector("span:first-child").textContent = newTitle;
+            if (newBody && bodyEl) bodyEl.innerHTML = newBody;
         },
+        setProgress: setProgress,
+        startCountdown: startCountdown,
         addClose: function () {
-            var titleBar = el.querySelector("div:first-child");
+            var titleBar = el.querySelector("[data-toast-head]");
             if (!titleBar.querySelector("[data-toast-close]")) {
                 var xBtn = document.createElement("button");
                 xBtn.type = "button";
                 xBtn.setAttribute("data-toast-close", "");
                 xBtn.setAttribute("aria-label", "关闭");
                 xBtn.className =
-                    "cursor-pointer opacity-60 hover:opacity-100 text-lg leading-none shrink-0 ml-3 border-0 bg-transparent p-0 text-inherit font-[inherit]";
+                    "cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center";
                 xBtn.textContent = "✕";
                 xBtn.onclick = close;
                 titleBar.appendChild(xBtn);
@@ -203,7 +358,7 @@ function _makeToast(
     };
     _toastStack.push(toast);
     _currentToast = toast;
-    _repositionToasts();
+    _refreshToastLayout(el);
 
     return toast;
 }
@@ -213,7 +368,7 @@ function showError(msg) {
         "错误",
         msg,
         "bg-toast-error",
-        "bg-toast-error-bg",
+        "bg-toast-error/80",
         0,
         false,
         true,
@@ -226,7 +381,7 @@ function showWarn(msg) {
         "警告",
         msg,
         "bg-toast-warning",
-        "bg-toast-warning-bg",
+        "bg-toast-warning/80",
         8,
         false,
         true,
@@ -239,29 +394,22 @@ function showInfo(msg) {
         "提示",
         msg,
         "bg-toast-progress",
-        "bg-toast-progress-bg text-text",
+        "bg-toast-progress/80",
         5,
         false
     );
 }
 
 function showSuccess(msg) {
-    var bodyHTML =
-        msg +
-        '<div class="h-1 rounded-full bg-[rgba(128,128,128,.2)] overflow-hidden mt-1.5"><div class="h-full rounded-full" style="width:100%;background:var(--c-toast-success);transition:width 5s linear"></div></div>';
-    var t = _makeToast(
+    return _makeToast(
         "完成",
-        bodyHTML,
+        msg,
         "bg-toast-success",
-        "bg-toast-success-bg",
-        0
+        "bg-toast-success/80",
+        5
     );
-    setTimeout(function () {
-        var bar = t.el.querySelector(".h-full.rounded-full");
-        if (bar) bar.style.width = "0";
-        t.close();
-    }, 5100);
 }
+
 function closeConfirm() {
     var el = document.getElementById("confirm-overlay");
     el.style.opacity = "0";

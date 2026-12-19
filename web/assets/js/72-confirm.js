@@ -37,10 +37,29 @@ function confirmKeydown(e) {
     }
 }
 
+function _ensureConfirmOverlay() {
+    var el = document.getElementById("confirm-overlay");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "confirm-overlay";
+    el.className =
+        "fixed inset-0 bg-black/70 flex items-center justify-center z-[400] transition-opacity duration-200";
+    el.style.display = "none";
+    el.style.opacity = "0";
+    el.innerHTML =
+        '<div class="bg-surface-alt border border-bord rounded-lg p-5 w-[340px] max-w-[85vw] max-h-[85vh] max-h-[85dvh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="confirm-msg">' +
+        '<p id="confirm-msg" class="text-sm mb-4 leading-relaxed whitespace-pre-line min-h-0 overflow-y-auto thin-scroll"></p>' +
+        '<button id="btn-confirm-exec" class="h-10 w-full px-4 py-2 rounded-lg bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 mb-2">执行</button>' +
+        '<button id="btn-confirm-cancel" class="h-10 w-full px-4 py-2 rounded-lg border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active"></button>' +
+        "</div>";
+    document.body.appendChild(el);
+    return el;
+}
+
 function confirmAction(msg, cb) {
     confirmReturnFocus = document.activeElement;
+    var el = _ensureConfirmOverlay();
     document.getElementById("confirm-msg").textContent = msg;
-    var el = document.getElementById("confirm-overlay");
     el.style.display = "flex";
     requestAnimationFrame(function () {
         el.style.opacity = "1";
