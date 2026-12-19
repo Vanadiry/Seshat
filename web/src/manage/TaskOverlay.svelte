@@ -81,11 +81,12 @@
                 aria-valuemin="0"
                 aria-valuemax="100"
                 aria-valuenow={Math.round(state.percent)}
+                aria-valuetext={state.detail || Math.round(state.percent) + "%"}
                 class="w-full h-2 rounded-pill bg-bord overflow-hidden"
             >
                 <div
-                    class="h-full rounded-pill"
-                    style="width: {state.percent}%; background: {state.color}; transition: width 0.2s linear"
+                    class="h-full rounded-pill progress-fill"
+                    style="width: {state.percent}%; background: {state.color}"
                 ></div>
             </div>
             <div

@@ -71,11 +71,11 @@ function highlightLinkHost(text) {
 function externalUrlModal(url, opts) {
     opts = opts || {};
     var urlAttr = escapeHtml(url);
-    showModal(
+    var modal = showModal(
         '<div class="flex flex-col">' +
             '<div class="flex items-center justify-between gap-4 pl-2 pb-2.5 mb-2.5 border-b border-bord-light shrink-0">' +
             '<div class="min-w-0">' +
-            '<div class="text-base font-bold">外部地址</div>' +
+            '<div id="external-url-title" class="text-base font-bold">外部地址</div>' +
             (opts.text
                 ? '<div class="text-xs text-sub mt-0.5 leading-relaxed">' +
                   opts.text +
@@ -105,6 +105,11 @@ function externalUrlModal(url, opts) {
             "</div>" +
             "</div>"
     );
+    modal.firstElementChild.setAttribute(
+        "aria-labelledby",
+        "external-url-title"
+    );
+    return modal;
 }
 
 function openExternalUrl(url) {

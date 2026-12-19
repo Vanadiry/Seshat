@@ -217,12 +217,6 @@ body.app-shell > .sticky {
 .upstream-flash {
     animation: upstreamFlash 0.8s ease-out;
 }
-@media (prefers-reduced-motion: reduce) {
-    .upstream-flash {
-        animation: none;
-        border-color: var(--c-pink);
-    }
-}
 
 @keyframes upstreamStatusFlash {
     0% {
@@ -234,12 +228,6 @@ body.app-shell > .sticky {
 }
 .upstream-status-flash {
     animation: upstreamStatusFlash 0.8s ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-    .upstream-status-flash {
-        animation: none;
-        color: var(--c-pink);
-    }
 }
 
 /* 窄屏下拉菜单出现和收起 */
@@ -415,12 +403,18 @@ html {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .fade-in {
+    .fade-in,
+    .nav-menu-open,
+    .nav-menu-closing,
+    .upstream-flash,
+    .upstream-status-flash {
         animation: none;
     }
-    .nav-menu-open,
-    .nav-menu-closing {
-        animation: none;
+    .upstream-flash {
+        border-color: var(--c-pink);
+    }
+    .upstream-status-flash {
+        color: var(--c-pink);
     }
     #load-bar {
         transition: none !important;
@@ -443,7 +437,13 @@ html {
     #pk-left::after,
     #pk-right::after,
     .confirm-bar,
-    .cancel-hint {
+    .cancel-hint,
+    .toast-stack > *,
+    .toast-bar,
+    .toast-bar-fill,
+    .progress-fill,
+    .modal-close,
+    .modal-close img {
         transition: none !important;
     }
     ::view-transition-group(*),
@@ -519,6 +519,10 @@ html.light select:where(.search-type, .custom-select) {
     border-radius: 2px;
     background: var(--c-pink);
     flex-shrink: 0;
+}
+
+.progress-fill {
+    transition: width 0.2s linear;
 }
 
 .spin {
@@ -657,11 +661,4 @@ html.light .modal-close img {
     background: rgba(255, 255, 255, 0.85);
     transform-origin: left center;
     transform: scaleX(0);
-}
-@media (prefers-reduced-motion: reduce) {
-    .toast-stack > *,
-    .toast-bar,
-    .toast-bar-fill {
-        transition: none !important;
-    }
 }

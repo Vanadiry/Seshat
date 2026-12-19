@@ -43,6 +43,7 @@ function showLightbox(src) {
     overlay.appendChild(bar);
     overlay.appendChild(wrap);
     document.body.appendChild(overlay);
+    lockScroll();
     closeBtn.focus();
     // 入场动画
     requestAnimationFrame(function () {
@@ -53,7 +54,7 @@ function showLightbox(src) {
     });
     setTimeout(function () {
         img.style.transition = "";
-    }, 300);
+    }, motionDuration(300));
     var lightboxClosed = false;
     function handleLightboxKey(e) {
         if (e.key === "Escape") {
@@ -69,6 +70,7 @@ function showLightbox(src) {
     function closeLightbox() {
         if (lightboxClosed) return;
         lightboxClosed = true;
+        unlockScroll();
         document.removeEventListener("keydown", handleLightboxKey);
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
@@ -77,19 +79,16 @@ function showLightbox(src) {
         img.style.opacity = "0";
         img.style.transform = "scale(.95)";
         bar.style.opacity = "0";
-        setTimeout(
-            function () {
-                overlay.remove();
-                if (
-                    returnFocus &&
-                    document.contains(returnFocus) &&
-                    typeof returnFocus.focus === "function"
-                ) {
-                    returnFocus.focus();
-                }
-            },
-            reduceMotion ? 0 : 200
-        );
+        setTimeout(function () {
+            overlay.remove();
+            if (
+                returnFocus &&
+                document.contains(returnFocus) &&
+                typeof returnFocus.focus === "function"
+            ) {
+                returnFocus.focus();
+            }
+        }, motionDuration(200));
     }
     document.addEventListener("keydown", handleLightboxKey);
     // 缩放和拖拽：滚轮、双指捏合、单指平移、双击缩放

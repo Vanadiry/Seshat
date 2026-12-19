@@ -193,12 +193,9 @@ function closeModal(el) {
         el.firstElementChild.style.opacity = "0";
         el.firstElementChild.style.transform = "scale(.95)";
     }
-    setTimeout(
-        function () {
-            el.remove();
-        },
-        reduceMotion ? 0 : 200
-    );
+    setTimeout(function () {
+        el.remove();
+    }, motionDuration(200));
     if (back && document.contains(back) && typeof back.focus === "function") {
         back.focus();
     }

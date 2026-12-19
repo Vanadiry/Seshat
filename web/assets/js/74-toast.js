@@ -240,6 +240,13 @@ function _makeToast(
         if (_currentToast && _currentToast.el === el) _currentToast = null;
         _refreshToastLayout();
     }
+    function setToastRole(headBg) {
+        var isError = headBg === "bg-toast-error";
+        el.setAttribute("role", isError ? "alert" : "status");
+        el.setAttribute("aria-live", isError ? "assertive" : "polite");
+        el.setAttribute("aria-atomic", "true");
+    }
+    setToastRole(currentHeadBg);
     function close() {
         if (closed) return;
         closed = true;
@@ -255,7 +262,7 @@ function _makeToast(
         }
         _toastAnimateOut(el);
         _scheduleToastScrollable();
-        setTimeout(cleanup, 300);
+        setTimeout(cleanup, motionDuration(300));
     }
     function updateSuccessClick() {
         var on = closableNow && currentHeadBg === "bg-toast-success";
@@ -279,6 +286,20 @@ function _makeToast(
             mode === "progress" && !prefersReducedMotion()
                 ? "transform 0.2s linear"
                 : "none";
+        if (mode === "progress") {
+            bar.removeAttribute("aria-hidden");
+            bar.setAttribute("role", "progressbar");
+            bar.setAttribute("aria-label", "任务进度");
+            bar.setAttribute("aria-valuemin", "0");
+            bar.setAttribute("aria-valuemax", "100");
+        } else {
+            bar.setAttribute("aria-hidden", "true");
+            bar.removeAttribute("role");
+            bar.removeAttribute("aria-label");
+            bar.removeAttribute("aria-valuemin");
+            bar.removeAttribute("aria-valuemax");
+            bar.removeAttribute("aria-valuenow");
+        }
     }
     function stopBarLoop() {
         if (barRaf) {
@@ -368,6 +389,7 @@ function _makeToast(
         remainingMs = 0;
         countdownOnDone = null;
         showBar("progress");
+        bar.setAttribute("aria-valuenow", String(Math.round(pct)));
         barFill.style.transform = "scaleX(" + pct / 100 + ")";
         return toast;
     }
@@ -444,6 +466,7 @@ function _makeToast(
                     newTitleBg +
                     " relative text-white font-semibold px-4 py-2 rounded-t-control flex items-center justify-between gap-3";
                 currentHeadBg = newTitleBg;
+                setToastRole(newTitleBg);
                 updateSuccessClick();
             }
             if (newBodyBg && bodyEl)

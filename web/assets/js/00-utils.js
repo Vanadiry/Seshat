@@ -39,6 +39,11 @@ function prefersReducedMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// 按减少动效偏好返回实际动画时长
+function motionDuration(ms) {
+    return prefersReducedMotion() ? 0 : ms;
+}
+
 // 卡片键盘导航
 function cardKeyNav(e) {
     if (e.target !== e.currentTarget) return;
