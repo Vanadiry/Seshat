@@ -97,7 +97,6 @@
     let loaded = $state(false);
     let about = $state(null);
     let capsText = $state("");
-    let saveMsg = $state("");
     let saving = $state(false);
 
     let sections = $derived.by(() => {
@@ -111,6 +110,9 @@
 
     function setPref(key, value) {
         prefs = { ...prefs, [key]: value };
+        if (key === "theme") {
+            window.setThemePreference(value, false);
+        }
     }
 
     function scrollToHash() {
@@ -143,6 +145,7 @@
         const data = await r.json();
         prefs = data.prefs || {};
         config = data.config || {};
+        window.setThemePreference(prefs.theme || "auto", true);
         loaded = true;
         await tick();
         scrollToHash();
@@ -158,6 +161,7 @@
     }
 
     async function saveSettings() {
+        if (saving) return;
         const updates = {};
         for (const d of PREFS) {
             updates[d.key] = prefs[d.key] !== undefined ? prefs[d.key] : "";
@@ -171,27 +175,22 @@
             });
             const d = await window.readJSON(r);
             if (!r.ok) {
-                saveMsg = window.errText(d, r.status);
+                window.showError(window.errText(d, r.status));
                 return;
             }
-            if (d.error && !d.success) {
-                saveMsg = d.error;
+            if (d.error) {
+                window.showError(d.error);
                 return;
             }
-            let text = "";
-            if (d.success) text += d.success;
-            if (d.error) text += (text ? "；" : "") + d.error;
-            saveMsg = text || "保存成功";
             if (updates.theme) {
-                localStorage.setItem("theme", updates.theme);
-                const isLight =
-                    updates.theme === "light" ||
-                    (updates.theme === "auto" &&
-                        window.matchMedia("(prefers-color-scheme: light)")
-                            .matches);
-                document.documentElement.classList.toggle("light", isLight);
+                window.setThemePreference(updates.theme, true);
             }
-            if (!d.error) await loadSettings();
+            window.showSuccess("设置已保存");
+            await loadSettings();
+        } catch (e) {
+            window.showError(
+                "保存失败：" + (e && e.message ? e.message : String(e))
+            );
         } finally {
             saving = false;
         }
@@ -260,13 +259,10 @@
                         type="button"
                         onclick={saveSettings}
                         disabled={saving}
-                        class="w-full mt-6 px-4 py-2.5 rounded-card bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98]"
+                        class="w-full mt-6 px-4 py-2.5 rounded-card bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-default"
                     >
                         保存设置
                     </button>
-                    <p id="save-msg" class="text-xs text-sub mt-3 text-center">
-                        {saveMsg}
-                    </p>
                 {/if}
             </div>
         </div>

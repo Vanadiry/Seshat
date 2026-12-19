@@ -49,13 +49,6 @@ function cardKeyNav(e) {
     location.href = href;
 }
 
-// 主题跟随系统，值为 auto 时生效
-var _themeMedia = window.matchMedia("(prefers-color-scheme: light)");
-_themeMedia.addEventListener("change", function (e) {
-    if ((localStorage.getItem("theme") || "auto") !== "auto") return;
-    document.documentElement.classList.toggle("light", e.matches);
-});
-
 document.addEventListener("dragstart", function (e) {
     if (e.target.tagName === "IMG") e.preventDefault();
 });
