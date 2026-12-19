@@ -21,6 +21,8 @@ function startProgress(taskId, label) {
         true,
         false
     );
+    // 管理数据页显示任务遮罩时隐藏该 Toast，其他页面正常显示
+    t.el.classList.add("toast-task");
 
     // 添加中止按钮
     var titleBar = t.el.querySelector("[data-toast-head]");

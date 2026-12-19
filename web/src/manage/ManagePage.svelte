@@ -123,13 +123,16 @@
         const content = document.getElementById("manage-content");
         if ($taskState.visible) {
             document.body.style.overflow = "hidden";
+            document.body.classList.add("task-overlay-active");
             if (content) content.inert = true;
         } else {
             document.body.style.overflow = "";
+            document.body.classList.remove("task-overlay-active");
             if (content) content.inert = false;
         }
         return function () {
             document.body.style.overflow = "";
+            document.body.classList.remove("task-overlay-active");
             if (content) content.inert = false;
         };
     });

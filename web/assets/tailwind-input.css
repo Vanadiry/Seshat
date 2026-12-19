@@ -626,6 +626,11 @@ html.light select:where(.search-type, .custom-select) {
     flex-shrink: 0;
 }
 
+/* 管理数据页任务遮罩显示时隐藏对应的进度 Toast */
+body.task-overlay-active .toast-task {
+    display: none;
+}
+
 /* Toast 标题与内容分界线上的状态条：倒计时 / 进度 */
 .toast-bar {
     position: absolute;
