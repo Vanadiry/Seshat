@@ -9,9 +9,10 @@ function showLightbox(src) {
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", "图片预览");
-    overlay.style.cssText =
-        "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;" +
-        (reduceMotion ? "" : "transition:background .25s ease");
+    overlay.className =
+        "fixed inset-0 z-[400] flex items-center justify-center bg-scrim-soft backdrop-blur-sm" +
+        (reduceMotion ? "" : " transition-opacity duration-200");
+    overlay.style.opacity = reduceMotion ? "1" : "0";
     overlay.onclick = function (e) {
         if (e.target === overlay) closeLightbox();
     };
@@ -21,8 +22,9 @@ function showLightbox(src) {
     var img = document.createElement("img");
     img.alt = "";
     img.src = src;
+    img.className = "block border border-bord bg-surface-alt shadow-overlay";
     img.style.cssText =
-        "max-width:90vw;max-height:90vh;max-height:min(90vh,90dvh);object-fit:contain;border-radius:8px;opacity:0;transform:scale(.95);" +
+        "max-width:90vw;max-height:90vh;max-height:min(90vh,90dvh);object-fit:contain;opacity:0;transform:scale(.95);" +
         (reduceMotion
             ? ""
             : "transition:opacity .25s ease,transform .25s ease");
@@ -32,9 +34,10 @@ function showLightbox(src) {
         "position:fixed;top:calc(16px + var(--safe-top));left:calc(16px + var(--safe-left));z-index:10;opacity:0;" +
         (reduceMotion ? "" : "transition:opacity .25s ease");
     var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
     closeBtn.textContent = "关闭";
-    closeBtn.style.cssText =
-        "padding:10px 18px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.5);color:rgba(255,255,255,.85);font-size:14px;cursor:pointer";
+    closeBtn.className =
+        "h-10 px-4 rounded-control border border-bord bg-surface-alt text-text text-sm cursor-pointer hover:bg-active transition-colors";
     closeBtn.onclick = closeLightbox;
     bar.appendChild(closeBtn);
     overlay.appendChild(bar);
@@ -43,7 +46,7 @@ function showLightbox(src) {
     closeBtn.focus();
     // 入场动画
     requestAnimationFrame(function () {
-        overlay.style.background = "rgba(0,0,0,.85)";
+        overlay.style.opacity = "1";
         img.style.opacity = "1";
         img.style.transform = "scale(1)";
         bar.style.opacity = "1";
@@ -70,7 +73,7 @@ function showLightbox(src) {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
         window.removeEventListener("pointercancel", onPointerUp);
-        overlay.style.background = "rgba(0,0,0,0)";
+        overlay.style.opacity = "0";
         img.style.opacity = "0";
         img.style.transform = "scale(.95)";
         bar.style.opacity = "0";
@@ -85,7 +88,7 @@ function showLightbox(src) {
                     returnFocus.focus();
                 }
             },
-            reduceMotion ? 0 : 250
+            reduceMotion ? 0 : 200
         );
     }
     document.addEventListener("keydown", handleLightboxKey);
