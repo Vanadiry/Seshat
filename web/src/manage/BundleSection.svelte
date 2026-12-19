@@ -238,7 +238,8 @@
             "会导入 " + file.name + "，覆盖同名文件并重建索引。",
             function () {
                 startImport(file);
-            }
+            },
+            { danger: true }
         );
     }
 

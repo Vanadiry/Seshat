@@ -38,7 +38,7 @@ function confirmDialog(msg, cb, opts) {
         : "";
     var okText = opts.okText || "执行";
     var okClass = opts.danger
-        ? "bg-warn hover:opacity-90"
+        ? "bg-toast-error hover:opacity-90"
         : "bg-pink-solid hover:opacity-90";
     var el = showModal(
         "<div>" +
@@ -46,14 +46,16 @@ function confirmDialog(msg, cb, opts) {
             '<p id="confirm-msg" class="text-sm mb-4 leading-relaxed whitespace-pre-line min-h-0 overflow-y-auto thin-scroll">' +
             escapeHtml(msg) +
             "</p>" +
-            '<button id="btn-confirm-exec" type="button" class="h-10 w-full px-4 py-2 rounded-control text-white text-sm font-semibold cursor-pointer border-0 mb-2 ' +
+            '<div class="flex gap-2">' +
+            '<button id="btn-confirm-cancel" type="button" data-autofocus class="flex-1 h-10 px-4 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active">' +
+            escapeHtml(MSG.btnCancel) +
+            "</button>" +
+            '<button id="btn-confirm-exec" type="button" class="flex-1 h-10 px-4 rounded-control text-white text-sm font-semibold cursor-pointer border-0 ' +
             okClass +
             '">' +
             escapeHtml(okText) +
             "</button>" +
-            '<button id="btn-confirm-cancel" type="button" data-autofocus class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active">' +
-            escapeHtml(MSG.btnCancel) +
-            "</button>" +
+            "</div>" +
             "</div>"
     );
     el.firstElementChild.setAttribute("aria-labelledby", "confirm-msg");

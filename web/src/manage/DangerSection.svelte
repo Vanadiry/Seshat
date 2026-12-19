@@ -6,14 +6,16 @@
     function rebuildIndex() {
         window.confirmDialog(
             window.MSG.confirmRebuildIndex,
-            window.doFetchIndex
+            window.doFetchIndex,
+            { danger: true }
         );
     }
 
     function rebuildElo() {
         window.confirmDialog(
             "会清空当前 ELO 分数并从对战历史完整重建。",
-            window.doRebuildELO
+            window.doRebuildELO,
+            { danger: true }
         );
     }
 
@@ -25,12 +27,13 @@
                 msg += "，Tracker 数量：" + d.total;
             }
             msg += "，此操作不可恢复。";
-            window.confirmDialog(msg, window.doDeepRebuild);
+            window.confirmDialog(msg, window.doDeepRebuild, { danger: true });
         } catch (_) {
             window.confirmDialog(
                 window.MSG.confirmRebuildAll().replace(/。$/, "") +
                     "，此操作不可恢复。",
-                window.doDeepRebuild
+                window.doDeepRebuild,
+                { danger: true }
             );
         }
     }

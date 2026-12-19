@@ -31,26 +31,30 @@ function startProgress(taskId, label) {
     cancelBtn.textContent = "中止";
     cancelBtn.onclick = function (e) {
         e.stopPropagation();
-        confirmDialog("会中止当前任务，已完成的数据保留。", function () {
-            fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
-                method: "POST"
-            });
-            _dispatchTaskEvent("seshat:task-progress", {
-                id: taskId,
-                data: { step: "cancelled" }
-            });
-            t.setProgress(100);
-            if (detail) detail.textContent = "任务已中止";
-            t.update(
-                taskLabel,
-                null,
-                "bg-toast-warning",
-                "bg-toast-warning/80"
-            );
-            t.addClose();
-            cancelBtn.remove();
-            evt.close();
-        });
+        confirmDialog(
+            "会中止当前任务，已完成的数据保留。",
+            function () {
+                fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
+                    method: "POST"
+                });
+                _dispatchTaskEvent("seshat:task-progress", {
+                    id: taskId,
+                    data: { step: "cancelled" }
+                });
+                t.setProgress(100);
+                if (detail) detail.textContent = "任务已中止";
+                t.update(
+                    taskLabel,
+                    null,
+                    "bg-toast-warning",
+                    "bg-toast-warning/80"
+                );
+                t.addClose();
+                cancelBtn.remove();
+                evt.close();
+            },
+            { danger: true }
+        );
     };
     // 本地和远端后端都允许中止任务
     titleBar.appendChild(cancelBtn);

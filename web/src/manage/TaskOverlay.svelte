@@ -12,20 +12,24 @@
     });
 
     function abortTask() {
-        window.confirmDialog("会中止当前任务，已完成的数据保留。", function () {
-            var id = state.id || "";
-            var url =
-                API_BASE +
-                "/v0/task/cancel" +
-                (id ? "/" + encodeURIComponent(id) : "");
-            fetch(url, { method: "POST" })
-                .then(function (res) {
-                    if (!res.ok) window.showError("中止请求失败");
-                })
-                .catch(function () {
-                    window.showError("中止请求失败");
-                });
-        });
+        window.confirmDialog(
+            "会中止当前任务，已完成的数据保留。",
+            function () {
+                var id = state.id || "";
+                var url =
+                    API_BASE +
+                    "/v0/task/cancel" +
+                    (id ? "/" + encodeURIComponent(id) : "");
+                fetch(url, { method: "POST" })
+                    .then(function (res) {
+                        if (!res.ok) window.showError("中止请求失败");
+                    })
+                    .catch(function () {
+                        window.showError("中止请求失败");
+                    });
+            },
+            { danger: true }
+        );
     }
 </script>
 
