@@ -185,7 +185,7 @@ function _makeToast(
         closable !== false
             ? '<button type="button" data-toast-close aria-label="' +
               escapeHtml(window.t("common.close")) +
-              '" class="cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center">✕</button>'
+              '" class="cursor-pointer text-white opacity-60 hover:opacity-100 border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center"><img src="/assets/svg/close.svg" alt="" draggable="false" class="block w-4 h-4"></button>'
             : "";
     var rightHTML =
         countHTML || closeHTML
@@ -490,8 +490,9 @@ function _makeToast(
                 xBtn.setAttribute("data-toast-close", "");
                 xBtn.setAttribute("aria-label", window.t("common.close"));
                 xBtn.className =
-                    "cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center";
-                xBtn.textContent = "✕";
+                    "cursor-pointer text-white opacity-60 hover:opacity-100 border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center";
+                xBtn.innerHTML =
+                    '<img src="/assets/svg/close.svg" alt="" draggable="false" class="block w-4 h-4">';
                 xBtn.onclick = function (e) {
                     e.stopPropagation();
                     close();

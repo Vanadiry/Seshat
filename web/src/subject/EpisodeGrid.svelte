@@ -224,11 +224,35 @@
                             <div
                                 class="select-text bg-surface-raised border border-bord-strong rounded-control px-3 py-2 text-xs shadow-overlay relative"
                             >
-                                <div class="text-sub">
-                                    {window.t("subject.episodeTip", {
-                                        ep: row.epNum,
-                                        type: row.typeLabel
-                                    })}
+                                <div
+                                    class="flex items-start justify-between gap-2"
+                                >
+                                    <div class="text-sub">
+                                        {window.t("subject.episodeTip", {
+                                            ep: row.epNum,
+                                            type: row.typeLabel
+                                        })}
+                                    </div>
+                                    {#if pinned === index}
+                                        <button
+                                            type="button"
+                                            aria-label={window.t(
+                                                "common.close"
+                                            )}
+                                            class="inline-flex items-center justify-center w-5 h-5 -my-1 -mr-1 shrink-0 rounded-control border-0 bg-transparent cursor-pointer hover:bg-active"
+                                            onclick={(e) => {
+                                                e.stopPropagation();
+                                                pinned = null;
+                                            }}
+                                        >
+                                            <img
+                                                src="/assets/svg/close.svg"
+                                                alt=""
+                                                draggable="false"
+                                                class="w-3.5 h-3.5 icon-svg-muted"
+                                            />
+                                        </button>
+                                    {/if}
                                 </div>
                                 <div class="text-sm font-semibold mt-1">
                                     {row.name}
