@@ -254,16 +254,18 @@
             </div>
         </div>
         {#if d.choices}
-            <select
-                id={"f-" + d.key}
-                value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
-                onchange={(e) => setPref(d.key, e.currentTarget.value)}
-                class="custom-select w-[200px] max-w-[50%] shrink-0 px-3 py-2 rounded-control border border-bord bg-input text-sm"
-            >
-                {#each d.choices as c}
-                    <option value={c.k}>{c.l}</option>
-                {/each}
-            </select>
+            <span class="select-wrap w-[200px] max-w-[50%]">
+                <select
+                    id={"f-" + d.key}
+                    value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
+                    onchange={(e) => setPref(d.key, e.currentTarget.value)}
+                    class="custom-select w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                >
+                    {#each d.choices as c}
+                        <option value={c.k}>{c.l}</option>
+                    {/each}
+                </select>
+            </span>
         {:else}
             <input
                 id={"f-" + d.key}

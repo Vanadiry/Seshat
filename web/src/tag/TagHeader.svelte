@@ -12,7 +12,12 @@
             class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
             title={window.t("common.back")}
         >
-            ←
+            <img
+                src="/assets/svg/back.svg"
+                alt=""
+                draggable="false"
+                class="w-4 h-4 icon-svg-muted"
+            />
         </a>
         <span class="text-xl font-bold truncate">
             {window.t("tag.prefix", { tag: state.tag })}

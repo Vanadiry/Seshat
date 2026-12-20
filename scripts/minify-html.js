@@ -5,29 +5,12 @@ const { minify } = require("@swc/html");
 const SRC_DIR = path.join(__dirname, "../web");
 const DEST_DIR = path.join(__dirname, "../web-dist");
 
-const FILES = [
-    "character.html",
-    "characters.html",
-    "index.html",
-    "manage.html",
-    "person.html",
-    "persons.html",
-    "rating.html",
-    "search.html",
-    "settings.html",
-    "stats.html",
-    "subject.html",
-    "tag.html",
-    "tags.html"
-];
-
-const STATIC_FILES = [
-    "favicon.svg",
-    "global.svg",
-    "link.svg",
-    "close.svg",
-    "no-image.png"
-];
+const FILES = fs
+    .readdirSync(SRC_DIR)
+    .filter(function (file) {
+        return file.endsWith(".html");
+    })
+    .sort();
 
 async function processFile(file) {
     const srcPath = path.join(SRC_DIR, file);
@@ -48,13 +31,21 @@ async function processFile(file) {
 }
 
 function copyStatic() {
-    const destDir = path.join(DEST_DIR, "assets");
-    fs.mkdirSync(destDir, { recursive: true });
-    for (const file of STATIC_FILES) {
-        fs.copyFileSync(
-            path.join(SRC_DIR, "assets", file),
-            path.join(destDir, file)
-        );
+    const assetsSrc = path.join(SRC_DIR, "assets");
+    const assetsDest = path.join(DEST_DIR, "assets");
+    const svgDest = path.join(assetsDest, "svg");
+
+    fs.rmSync(svgDest, { recursive: true, force: true });
+    fs.mkdirSync(assetsDest, { recursive: true });
+    fs.cpSync(path.join(assetsSrc, "svg"), svgDest, { recursive: true });
+
+    for (const file of fs.readdirSync(assetsSrc)) {
+        if (file.endsWith(".json") || file.endsWith(".png")) {
+            fs.copyFileSync(
+                path.join(assetsSrc, file),
+                path.join(assetsDest, file)
+            );
+        }
     }
 }
 

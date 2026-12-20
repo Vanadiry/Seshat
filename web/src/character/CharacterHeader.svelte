@@ -83,7 +83,12 @@
             class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
             title={window.t("common.back")}
         >
-            ←
+            <img
+                src="/assets/svg/back.svg"
+                alt=""
+                draggable="false"
+                class="w-4 h-4 icon-svg-muted"
+            />
         </a>
         {#if window.isRemote("/v0/characters/" + state.id)}
             {@html window.globeIcon("w-6 h-6")}
@@ -108,19 +113,13 @@
             <span class="truncate text-xl font-bold">
                 {window.primaryName(state.character.name, state.cn)}
             </span>
-            <svg
-                viewBox="0 0 24 24"
-                class="w-3.5 h-3.5 shrink-0 text-sub transition-transform"
+            <img
+                src="/assets/svg/chevron-down.svg"
+                alt=""
+                draggable="false"
+                class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
                 style="transform:{infoOpen ? 'rotate(180deg)' : ''}"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-            >
-                <path d="m6 9 6 6 6-6"></path>
-            </svg>
+            />
         </button>
 
         <span class="hidden md:inline select-text text-xl font-bold truncate">

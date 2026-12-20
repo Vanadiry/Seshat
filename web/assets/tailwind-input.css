@@ -514,16 +514,28 @@ html {
     display: none;
 }
 
-/* 下拉箭头，深色模式 */
-select:where(.search-type, .custom-select) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,.52)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 8px center;
-    padding-right: 28px;
-    appearance: none;
+/* 下拉框箭头，复用同一 SVG，通过 mask 跟随主题颜色 */
+.select-wrap {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
 }
-html.light select:where(.search-type, .custom-select) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,.5)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+.select-wrap select {
+    appearance: none;
+    padding-right: 28px;
+}
+.select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    transform: translateY(-50%);
+    background-color: var(--c-sub);
+    -webkit-mask: url("/assets/svg/chevron-down.svg") center / contain no-repeat;
+    mask: url("/assets/svg/chevron-down.svg") center / contain no-repeat;
+    pointer-events: none;
 }
 
 /* 加载动画 */
@@ -620,6 +632,31 @@ html.light select:where(.search-type, .custom-select) {
 /* 管理数据页任务遮罩显示时隐藏对应的进度 Toast */
 body.task-overlay-active .toast-task {
     display: none;
+}
+
+/* 远端图片角标：叠加在图片上，保持白色并加投影保证可见 */
+.remote-globe {
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+/* 主题自适应图标：白色 SVG 在浅色模式下反色 */
+.link-icon {
+    background-color: currentColor;
+    -webkit-mask: url("/assets/svg/link.svg") center / contain no-repeat;
+    mask: url("/assets/svg/link.svg") center / contain no-repeat;
+}
+.icon-svg-muted {
+    opacity: 0.6;
+    transition: opacity 0.15s ease;
+}
+html.light .icon-svg-muted {
+    filter: invert(1);
+}
+button:hover > .icon-svg-muted,
+button:focus-visible > .icon-svg-muted,
+a:hover > .icon-svg-muted,
+a:focus-visible > .icon-svg-muted {
+    opacity: 0.95;
 }
 
 /* 弹窗关闭按钮 */

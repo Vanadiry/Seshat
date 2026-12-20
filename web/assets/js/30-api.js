@@ -187,9 +187,9 @@ function attachImgFallback(el, kind, id, size) {
 // globeIcon 返回地球标记的 img 标签，用于标题和分区标题
 function globeIcon(cls) {
     return (
-        '<img alt="" src="/assets/global.svg" class="' +
+        '<img alt="" src="/assets/svg/remote.svg" class="' +
         (cls || "w-5 h-5") +
-        ' shrink-0" title="' +
+        ' shrink-0 icon-svg-muted" title="' +
         window.t("errors.remoteData") +
         '">'
     );
@@ -209,7 +209,8 @@ function addRemoteGlobe(el) {
     wrap.appendChild(el);
     var globe = document.createElement("img");
     globe.alt = "";
-    globe.src = "/assets/global.svg";
+    globe.src = "/assets/svg/remote.svg";
+    globe.className = "remote-globe";
     globe.style.cssText =
         "position:absolute;top:4px;left:4px;z-index:10;width:20px;height:20px;pointer-events:none;";
     globe.title = window.t("errors.remoteImage");
