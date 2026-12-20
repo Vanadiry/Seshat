@@ -57,6 +57,19 @@
         };
     });
 
+    $effect(() => {
+        if (pinned === null) return;
+        var onDocClick = function (e) {
+            var t = e.target;
+            if (t instanceof Element && t.closest(".ep-cell")) return;
+            pinned = null;
+        };
+        document.addEventListener("click", onDocClick);
+        return function () {
+            document.removeEventListener("click", onDocClick);
+        };
+    });
+
     const epCls = {
         0: "bg-surface-alt text-sub",
         1: "bg-tier-gold-bg text-tier-gold",
@@ -218,17 +231,6 @@
                                         duration: row.duration
                                     })}
                                 </div>
-                            {/if}
-                            {#if pinned === index}
-                                <button
-                                    class="ep-close"
-                                    onclick={(e) => {
-                                        e.stopPropagation();
-                                        pinned = null;
-                                    }}
-                                >
-                                    ×
-                                </button>
                             {/if}
                         </div>
                     </div>
