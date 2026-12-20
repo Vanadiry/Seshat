@@ -19,6 +19,25 @@
         hovered = null;
     }
 
+    function tipTransition() {
+        var reduce = window.prefersReducedMotion
+            ? window.prefersReducedMotion()
+            : false;
+        var offset = tipBelow ? -4 : 4;
+        return {
+            duration: reduce ? 0 : 150,
+            css: function (t) {
+                return (
+                    "opacity:" +
+                    t +
+                    ";transform:translateY(" +
+                    (1 - t) * offset +
+                    "px)"
+                );
+            }
+        };
+    }
+
     // 提示框宽度受限，并水平夹在视口内；上方空间不足时改为向下展开，
     // 避免被滚动容器顶部（顶栏下方）裁切
     function place(index, target) {
@@ -193,47 +212,47 @@
                     >
                         {row.num}
                     </span>
-                    <div
-                        bind:this={tips[index]}
-                        class="absolute ep-tip z-[60] {tipBelow
-                            ? 'top-full mt-1.5'
-                            : 'bottom-full mb-1.5'} {isOpen(index)
-                            ? ''
-                            : 'hidden'}"
-                        aria-hidden={!isOpen(index)}
-                        style="left:{tipX}px;width:{tipW}px"
-                    >
+                    {#if isOpen(index)}
                         <div
-                            class="select-text bg-surface-raised border border-bord-strong rounded-control px-3 py-2 text-xs shadow-overlay relative"
+                            bind:this={tips[index]}
+                            transition:tipTransition
+                            class="absolute ep-tip z-[60] {tipBelow
+                                ? 'top-full mt-1.5'
+                                : 'bottom-full mb-1.5'}"
+                            style="left:{tipX}px;width:{tipW}px"
                         >
-                            <div class="text-sub">
-                                {window.t("subject.episodeTip", {
-                                    ep: row.epNum,
-                                    type: row.typeLabel
-                                })}
-                            </div>
-                            <div class="text-sm font-semibold mt-1">
-                                {row.name}
-                            </div>
-                            {#if row.sub}
-                                <div class="text-sub mt-0.5">{row.sub}</div>
-                            {/if}
-                            {#if row.airdate}
-                                <div class="text-sub mt-1">
-                                    {window.t("subject.airDate", {
-                                        date: row.airdate
-                                    })}
-                                </div>
-                            {/if}
-                            {#if row.duration}
+                            <div
+                                class="select-text bg-surface-raised border border-bord-strong rounded-control px-3 py-2 text-xs shadow-overlay relative"
+                            >
                                 <div class="text-sub">
-                                    {window.t("subject.duration", {
-                                        duration: row.duration
+                                    {window.t("subject.episodeTip", {
+                                        ep: row.epNum,
+                                        type: row.typeLabel
                                     })}
                                 </div>
-                            {/if}
+                                <div class="text-sm font-semibold mt-1">
+                                    {row.name}
+                                </div>
+                                {#if row.sub}
+                                    <div class="text-sub mt-0.5">{row.sub}</div>
+                                {/if}
+                                {#if row.airdate}
+                                    <div class="text-sub mt-1">
+                                        {window.t("subject.airDate", {
+                                            date: row.airdate
+                                        })}
+                                    </div>
+                                {/if}
+                                {#if row.duration}
+                                    <div class="text-sub">
+                                        {window.t("subject.duration", {
+                                            duration: row.duration
+                                        })}
+                                    </div>
+                                {/if}
+                            </div>
                         </div>
-                    </div>
+                    {/if}
                 </div>
             {/if}
         {/each}
