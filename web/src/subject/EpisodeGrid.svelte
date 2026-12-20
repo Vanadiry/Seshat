@@ -5,8 +5,10 @@
     let hovered = $state(null);
 
     let cells = [];
+    let tips = [];
     let tipX = $state(0);
     let tipW = $state(260);
+    let tipBelow = $state(false);
 
     function isOpen(index) {
         return pinned === index || (pinned === null && hovered === index);
@@ -17,7 +19,8 @@
         hovered = null;
     }
 
-    // 提示框宽度受限，并水平夹在视口内，避免窄屏左右超出
+    // 提示框宽度受限，并水平夹在视口内；上方空间不足时改为向下展开，
+    // 避免被滚动容器顶部（顶栏下方）裁切
     function place(index, target) {
         var el = target || cells[index];
         if (!el) return;
@@ -26,8 +29,14 @@
         var w = Math.min(260, vw - 32);
         var left = r.left + r.width / 2 - w / 2;
         left = Math.max(16, Math.min(left, vw - w - 16));
+        var tip = tips[index];
+        var h = tip ? tip.offsetHeight : 0;
+        var page = document.getElementById("page-scroll");
+        var topBound = page ? page.getBoundingClientRect().top : 0;
+        var below = r.top - 6 - h < topBound + 4;
         tipW = w;
         tipX = left - r.left;
+        if (tipBelow !== below) tipBelow = below;
     }
 
     let active = $derived(pinned !== null ? pinned : hovered);
@@ -172,9 +181,10 @@
                         {row.num}
                     </span>
                     <div
-                        class="absolute bottom-full mb-1.5 ep-tip z-[60] {isOpen(
-                            index
-                        )
+                        bind:this={tips[index]}
+                        class="absolute ep-tip z-[60] {tipBelow
+                            ? 'top-full mt-1.5'
+                            : 'bottom-full mb-1.5'} {isOpen(index)
                             ? ''
                             : 'hidden'}"
                         aria-hidden={!isOpen(index)}
