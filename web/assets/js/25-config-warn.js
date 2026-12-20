@@ -96,6 +96,10 @@ function showConfigFailure() {
         );
         return true;
     }
-    showWarn(MSG.configWarnFailedTitle + "，" + MSG.configWarnFailedBody);
+    showWarn(
+        MSG.configWarnFailedTitle +
+            window.t("common.listSeparator") +
+            MSG.configWarnFailedBody
+    );
     return false;
 }

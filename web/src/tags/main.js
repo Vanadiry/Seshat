@@ -1,6 +1,14 @@
 import { mount } from "svelte";
 import TagListPage from "../lists/TagListPage.svelte";
 
-mount(TagListPage, {
-    target: document.getElementById("view")
-});
+function start() {
+    mount(TagListPage, {
+        target: document.getElementById("view")
+    });
+}
+
+if (window.i18nReady && typeof window.i18nReady.then === "function") {
+    window.i18nReady.then(start);
+} else {
+    start();
+}

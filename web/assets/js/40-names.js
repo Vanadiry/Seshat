@@ -257,9 +257,12 @@ function infoboxData(d) {
     }
     if (d.birth_mon || d.birth_day) {
         var bd = [];
-        if (d.birth_year) bd.push(d.birth_year + "年");
-        if (d.birth_mon) bd.push(d.birth_mon + "月");
-        if (d.birth_day) bd.push(d.birth_day + "日");
+        if (d.birth_year)
+            bd.push(window.t("linkify.year", { value: d.birth_year }));
+        if (d.birth_mon)
+            bd.push(window.t("linkify.month", { value: d.birth_mon }));
+        if (d.birth_day)
+            bd.push(window.t("linkify.day", { value: d.birth_day }));
         items.push([MSG.infoboxBirthday, bd.join("")]);
     }
     // 信息栏数组

@@ -43,7 +43,7 @@ function confirmDialog(msg, cb, opts) {
           escapeHtml(opts.title) +
           "</div>"
         : "";
-    var okText = opts.okText || "确认";
+    var okText = opts.okText || window.t("common.confirm");
     var okClass = opts.danger
         ? "bg-toast-error hover:opacity-90"
         : "bg-pink-solid hover:opacity-90";

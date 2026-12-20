@@ -2,25 +2,25 @@ const API = window.BACKEND_URL || "/api";
 
 // 能力表，顺序即设置页的展示顺序
 var CAPS = [
-    { key: "fetch", label: "数据拉取" },
-    { key: "tracker", label: "Tracker 管理" },
-    { key: "lists", label: "列表索引" },
-    { key: "names", label: "名称索引" },
-    { key: "elo", label: "ELO 评分" },
-    { key: "tags", label: "标签" },
-    { key: "stats", label: "统计" },
-    { key: "task", label: "任务" },
-    { key: "events", label: "事件通知" },
-    { key: "bundle", label: "数据包" }
+    { key: "fetch", i18n: "cap.fetch" },
+    { key: "tracker", i18n: "cap.tracker" },
+    { key: "lists", i18n: "cap.lists" },
+    { key: "names", i18n: "cap.names" },
+    { key: "elo", i18n: "cap.elo" },
+    { key: "tags", i18n: "cap.tags" },
+    { key: "stats", i18n: "cap.stats" },
+    { key: "task", i18n: "cap.task" },
+    { key: "events", i18n: "cap.events" },
+    { key: "bundle", i18n: "cap.bundle" }
 ];
 var CAPS_ALL = CAPS.map(function (c) {
     return c.key;
 });
 var CAPS_LABELS = {};
 CAPS.forEach(function (c) {
-    CAPS_LABELS[c.key] = c.label;
+    CAPS_LABELS[c.key] = c.i18n;
 });
-CAPS_LABELS.upstream = "上游搜索";
+CAPS_LABELS.upstream = "cap.upstream";
 
 // 按能力表顺序输出中文名，未知能力排在后面
 function capLabels(features) {
@@ -28,10 +28,12 @@ function capLabels(features) {
     for (var i = 0; i < features.length; i++) on[features[i]] = true;
     var out = [];
     for (var j = 0; j < CAPS.length; j++) {
-        if (on[CAPS[j].key]) out.push(CAPS[j].label);
+        if (on[CAPS[j].key]) out.push(window.t(CAPS[j].i18n));
     }
     for (var k = 0; k < features.length; k++) {
-        if (!CAPS_LABELS[features[k]]) out.push(features[k]);
+        if (CAPS_LABELS[features[k]])
+            out.push(window.t(CAPS_LABELS[features[k]]));
+        else out.push(features[k]);
     }
     return out;
 }
@@ -73,7 +75,9 @@ function _showProbeOverlay() {
         el.className =
             "fixed inset-0 z-[200] bg-bg text-text flex items-center justify-center";
         el.innerHTML =
-            '<div class="text-sm text-sub"><span class="spin"></span>正在连接后端</div>';
+            '<div class="text-sm text-sub"><span class="spin"></span>' +
+            window.t("cap.connecting") +
+            "</div>";
         document.body.appendChild(el);
         _probeOverlay = el;
         _probeOverlayAt = Date.now();
@@ -186,7 +190,11 @@ function hasFeature(name) {
 }
 
 // 页面加载后异步探测，不阻塞渲染
-probeCapabilities();
+if (window.i18nReady && typeof window.i18nReady.then === "function") {
+    window.i18nReady.then(probeCapabilities);
+} else {
+    probeCapabilities();
+}
 
 // 路由分类，feature 缺失时 lists 和 names 退回本机，其余隐藏
 var ROUTE = {
@@ -269,7 +277,9 @@ async function requireFeature(key) {
     var main = document.querySelector("main");
     if (main) {
         main.innerHTML =
-            '<div class="text-center py-24 text-sub">当前后端不支持此功能</div>';
+            '<div class="text-center py-24 text-sub">' +
+            window.t("cap.unsupported") +
+            "</div>";
     }
     return false;
 }

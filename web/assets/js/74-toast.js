@@ -183,7 +183,9 @@ function _makeToast(
         : "";
     var closeHTML =
         closable !== false
-            ? '<button type="button" data-toast-close aria-label="关闭" class="cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center">✕</button>'
+            ? '<button type="button" data-toast-close aria-label="' +
+              escapeHtml(window.t("common.close")) +
+              '" class="cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center">✕</button>'
             : "";
     var rightHTML =
         countHTML || closeHTML
@@ -289,7 +291,7 @@ function _makeToast(
         if (mode === "progress") {
             bar.removeAttribute("aria-hidden");
             bar.setAttribute("role", "progressbar");
-            bar.setAttribute("aria-label", "任务进度");
+            bar.setAttribute("aria-label", window.t("manage.taskProgress"));
             bar.setAttribute("aria-valuemin", "0");
             bar.setAttribute("aria-valuemax", "100");
         } else {
@@ -486,7 +488,7 @@ function _makeToast(
                 var xBtn = document.createElement("button");
                 xBtn.type = "button";
                 xBtn.setAttribute("data-toast-close", "");
-                xBtn.setAttribute("aria-label", "关闭");
+                xBtn.setAttribute("aria-label", window.t("common.close"));
                 xBtn.className =
                     "cursor-pointer text-white opacity-60 hover:opacity-100 text-base leading-none border-0 bg-transparent p-0 shrink-0 w-6 h-6 -my-1 flex items-center justify-center";
                 xBtn.textContent = "✕";
@@ -513,7 +515,7 @@ function _makeToast(
 
 function showError(msg) {
     _makeToast(
-        "错误",
+        window.t("common.error"),
         msg,
         "bg-toast-error",
         "bg-toast-error/80",
@@ -526,7 +528,7 @@ function showError(msg) {
 
 function showWarn(msg) {
     _makeToast(
-        "警告",
+        window.t("common.warning"),
         msg,
         "bg-toast-warning",
         "bg-toast-warning/80",
@@ -539,7 +541,7 @@ function showWarn(msg) {
 
 function showInfo(msg) {
     _makeToast(
-        "提示",
+        window.t("common.info"),
         msg,
         "bg-toast-progress",
         "bg-toast-progress/80",
@@ -550,7 +552,7 @@ function showInfo(msg) {
 
 function showSuccess(msg) {
     return _makeToast(
-        "完成",
+        window.t("common.success"),
         msg,
         "bg-toast-success",
         "bg-toast-success/80",
@@ -575,10 +577,10 @@ async function doRebuildELO() {
     var res = await fetch(API + "/v0/elo/rebuild", { method: "POST" });
     var d = await readJSON(res);
     if (!res.ok || !d || d.status !== "ok") {
-        showError("重建失败");
+        showError(window.t("manage.rebuildFailed"));
         return;
     }
-    showSuccess("已重建 " + d.count + " 条 ELO 分数和计数");
+    showSuccess(window.t("manage.rebuildEloDone", { count: d.count }));
 }
 
 async function doUserFetch() {

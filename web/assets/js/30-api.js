@@ -1,10 +1,20 @@
 // 收藏类型与徽标
 var COLL_TYPES = {
-    1: "想看",
-    2: "看过",
-    3: "在看",
-    4: "搁置",
-    5: "抛弃"
+    get 1() {
+        return window.t("enum.wish");
+    },
+    get 2() {
+        return window.t("enum.watched");
+    },
+    get 3() {
+        return window.t("enum.watching");
+    },
+    get 4() {
+        return window.t("enum.onHold");
+    },
+    get 5() {
+        return window.t("enum.dropped");
+    }
 };
 var COLL_CLS = {
     1: "bg-pink-bg text-tier-gold",
@@ -116,7 +126,7 @@ function errText(d, status) {
     if (d && d.description) return d.description;
     if (d && d.title) return d.title;
     if (d && d.error) return d.error;
-    return "请求失败，状态码 " + status;
+    return window.t("errors.requestStatus", { status: status });
 }
 // readJSON 解析响应体，失败时返回 null
 function readJSON(res) {
@@ -179,7 +189,9 @@ function globeIcon(cls) {
     return (
         '<img alt="" src="/assets/global.svg" class="' +
         (cls || "w-5 h-5") +
-        ' shrink-0" title="此数据来自远程">'
+        ' shrink-0" title="' +
+        window.t("errors.remoteData") +
+        '">'
     );
 }
 // addRemoteGlobe 包装远端回退图片，在左上角加地球标记
@@ -200,7 +212,7 @@ function addRemoteGlobe(el) {
     globe.src = "/assets/global.svg";
     globe.style.cssText =
         "position:absolute;top:4px;left:4px;z-index:10;width:20px;height:20px;pointer-events:none;";
-    globe.title = "图片来自远程";
+    globe.title = window.t("errors.remoteImage");
     wrap.appendChild(globe);
 }
 

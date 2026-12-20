@@ -2,54 +2,75 @@
     import { tick } from "svelte";
     import SectionTitle from "../subject/SectionTitle.svelte";
 
-    const PREFS = [
+    let languages = $state([
+        { code: "zh-CN", name: "简体中文" },
+        { code: "en-US", name: "English" }
+    ]);
+
+    const PREFS = $derived([
         {
             key: "theme",
-            label: "界面主题",
+            label: window.t("settings.theme"),
             choices: [
-                { k: "auto", l: "同步系统" },
-                { k: "dark", l: "深色" },
-                { k: "light", l: "浅色" }
+                { k: "auto", l: window.t("settings.themeAuto") },
+                { k: "dark", l: window.t("settings.themeDark") },
+                { k: "light", l: window.t("settings.themeLight") }
             ],
-            section: "外观"
+            section: window.t("settings.appearance")
+        },
+        {
+            key: "language",
+            label: window.t("settings.language"),
+            choices: [
+                { k: "auto", l: window.t("settings.languageAuto") }
+            ].concat(
+                (languages || []).map(function (lang) {
+                    return { k: lang.code, l: lang.name };
+                })
+            ),
+            section: window.t("settings.appearance")
         },
         {
             key: "prefer_lang",
-            label: "标题展示方式",
+            label: window.t("settings.preferLang"),
             choices: [
-                { k: "original", l: "原文优先" },
-                { k: "chinese", l: "中文优先" }
+                { k: "original", l: window.t("settings.preferLangOriginal") },
+                { k: "chinese", l: window.t("settings.preferLangChinese") }
             ],
-            section: "外观"
+            section: window.t("settings.appearance")
         },
         {
             key: "subject_sort",
-            label: "首页排序方式",
+            label: window.t("settings.subjectSort"),
             choices: [
-                { k: "elo", l: "ELO 评分降序" },
-                { k: "my", l: "我的评分降序" },
-                { k: "bgm_rank", l: "番组计划评分降序" },
-                { k: "watching", l: "在看优先" },
-                { k: "random", l: "随机" },
-                { k: "none", l: "不排序" }
+                { k: "elo", l: window.t("settings.sortElo") },
+                { k: "my", l: window.t("settings.sortMy") },
+                { k: "bgm_rank", l: window.t("settings.sortBgm") },
+                { k: "watching", l: window.t("settings.sortWatching") },
+                { k: "random", l: window.t("settings.sortRandom") },
+                { k: "none", l: window.t("settings.sortNone") }
             ],
-            section: "数据与浏览"
+            section: window.t("settings.dataBrowse")
         },
         {
             key: "auto_link_names",
-            label: "条目名称高亮",
+            label: window.t("settings.autoLinkNames"),
             choices: [
-                { k: "true", l: "开启" },
-                { k: "false", l: "关闭" }
+                { k: "true", l: window.t("settings.on") },
+                { k: "false", l: window.t("settings.off") }
             ],
-            section: "数据与浏览"
+            section: window.t("settings.dataBrowse")
         },
-        { key: "username", label: "Bangumi 用户 ID", section: "账号" }
-    ];
-
-    const CONFIG_SECTIONS = [
         {
-            title: "本地服务器",
+            key: "username",
+            label: window.t("settings.username"),
+            section: window.t("settings.account")
+        }
+    ]);
+
+    const CONFIG_SECTIONS = $derived([
+        {
+            title: window.t("settings.localServer"),
             keys: [
                 "bind_addr",
                 "port",
@@ -59,38 +80,44 @@
                 "log_level"
             ],
             labels: {
-                bind_addr: "监听地址",
-                port: "端口",
-                concurrency_info: "信息拉取并发",
-                concurrency_image: "图片下载并发",
-                data_home: "数据目录",
-                log_level: "日志级别"
+                bind_addr: window.t("settings.bindAddr"),
+                port: window.t("settings.port"),
+                concurrency_info: window.t("settings.concurrencyInfo"),
+                concurrency_image: window.t("settings.concurrencyImage"),
+                data_home: window.t("settings.dataHome"),
+                log_level: window.t("settings.logLevel")
             }
         },
         {
-            title: "上游",
+            title: window.t("settings.upstream"),
             keys: ["base_url", "user_agent"],
-            labels: { base_url: "上游地址", user_agent: "User Agent" }
+            labels: {
+                base_url: window.t("settings.baseURL"),
+                user_agent: window.t("settings.userAgent")
+            }
         },
         {
-            title: "代理",
+            title: window.t("settings.proxy"),
             keys: ["proxy_host", "proxy_port"],
-            labels: { proxy_host: "代理地址", proxy_port: "代理端口" }
+            labels: {
+                proxy_host: window.t("settings.proxyHost"),
+                proxy_port: window.t("settings.proxyPort")
+            }
         },
         {
-            title: "前端",
+            title: window.t("settings.frontend"),
             keys: ["backend_url", "fallback_url"],
             labels: {
-                backend_url: "后端地址",
-                fallback_url: "回退地址"
+                backend_url: window.t("settings.backendURL"),
+                fallback_url: window.t("settings.fallbackURL")
             }
         },
         {
-            title: "身份认证",
+            title: window.t("settings.auth"),
             keys: ["bangumi_access_token"],
-            labels: { bangumi_access_token: "Bangumi 访问令牌" }
+            labels: { bangumi_access_token: window.t("settings.accessToken") }
         }
-    ];
+    ]);
 
     let prefs = $state({});
     let config = $state({});
@@ -123,16 +150,20 @@
 
     function computeCaps() {
         if (!window.BACKEND_URL) {
-            return window.capLabels(window.CAPS_ALL).join("、");
+            return window
+                .capLabels(window.CAPS_ALL)
+                .join(window.t("settings.capsSeparator"));
         }
         if (typeof window._caps === "undefined" || !window._caps) {
-            return "探测中";
+            return window.t("settings.capsProbing");
         }
         if (!window._caps.seshat) {
-            return "未识别为 Seshat";
+            return window.t("settings.capsUnknown");
         }
         const names = window.capLabels(window._caps.features);
-        return names.length ? names.join("、") : "未提供能力清单";
+        return names.length
+            ? names.join(window.t("settings.capsSeparator"))
+            : window.t("settings.capsNone");
     }
 
     function renderAbout(info) {
@@ -145,6 +176,9 @@
         const data = await r.json();
         prefs = data.prefs || {};
         config = data.config || {};
+        if (Array.isArray(data.languages) && data.languages.length) {
+            languages = data.languages;
+        }
         window.setThemePreference(prefs.theme || "auto", true);
         loaded = true;
         await tick();
@@ -162,6 +196,7 @@
 
     async function saveSettings() {
         if (saving) return;
+        const oldLanguage = prefs.language || "auto";
         const updates = {};
         for (const d of PREFS) {
             updates[d.key] = prefs[d.key] !== undefined ? prefs[d.key] : "";
@@ -185,11 +220,17 @@
             if (updates.theme) {
                 window.setThemePreference(updates.theme, true);
             }
-            window.showSuccess("设置已保存");
+            if ((prefs.language || "auto") !== oldLanguage) {
+                window.location.reload();
+                return;
+            }
+            window.showSuccess(window.t("settings.saved"));
             await loadSettings();
         } catch (e) {
             window.showError(
-                "保存失败：" + (e && e.message ? e.message : String(e))
+                window.t("settings.saveFailed", {
+                    detail: e && e.message ? e.message : String(e)
+                })
             );
         } finally {
             saving = false;
@@ -240,11 +281,15 @@
             <div id="settings-form">
                 {#if !loaded}
                     <div class="text-center py-20 text-sub">
-                        <span class="spin"></span>加载中…
+                        <span class="spin"></span>{window.t("settings.loading")}
                     </div>
                 {:else}
-                    <h2 class="text-lg font-bold text-text mb-1">前端设置</h2>
-                    <p class="text-xs text-sub mb-4">修改后刷新页面生效</p>
+                    <h2 class="text-lg font-bold text-text mb-1">
+                        {window.t("settings.frontendSettings")}
+                    </h2>
+                    <p class="text-xs text-sub mb-4">
+                        {window.t("settings.restartHint")}
+                    </p>
                     {#each sections as [section, defs]}
                         <SectionTitle
                             text={section}
@@ -261,7 +306,7 @@
                         disabled={saving}
                         class="w-full mt-6 px-4 py-2.5 rounded-card bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-default"
                     >
-                        保存设置
+                        {window.t("settings.save")}
                     </button>
                 {/if}
             </div>
@@ -273,9 +318,11 @@
             class="flex-1 min-w-0 border-t border-bord-light pt-8 min-[800px]:border-0 min-[800px]:pt-0"
         >
             <div id="settings-sidebar" class="sticky sticky-below-topbar">
-                <h2 class="text-lg font-bold text-text mb-1">后端设置</h2>
+                <h2 class="text-lg font-bold text-text mb-1">
+                    {window.t("settings.backendParams")}
+                </h2>
                 <p class="text-xs text-sub mb-4">
-                    此处内容来自 config.toml，修改后需重启应用
+                    {window.t("settings.configHint")}
                 </p>
                 {#each CONFIG_SECTIONS as sec}
                     <SectionTitle
@@ -310,7 +357,9 @@
                                 {#if config[k]}
                                     {String(config[k])}
                                 {:else}
-                                    <span class="italic text-sub">未设置</span>
+                                    <span class="italic text-sub">
+                                        {window.t("settings.notSet")}
+                                    </span>
                                 {/if}
                             </div>
                         </div>
@@ -326,11 +375,15 @@
                 <div class="text-sm text-text">{about.name || "Seshat"}</div>
                 {#if about.version || about.license || about.repository}
                     <div class="text-xs text-sub mt-1">
-                        {#if about.version}版本：{about.version}{/if}
+                        {#if about.version}{window.t("settings.version", {
+                                version: about.version
+                            })}{/if}
                         {#if about.version && (about.license || about.repository)}
                             ｜
                         {/if}
-                        {#if about.license}许可证：{about.license}{/if}
+                        {#if about.license}{window.t("settings.license", {
+                                license: about.license
+                            })}{/if}
                         {#if about.license && about.repository}
                             ｜
                         {/if}
@@ -343,13 +396,17 @@
                                 }}
                                 class="text-pink hover:underline"
                             >
-                                项目仓库
+                                {window.t("settings.repository")}
                             </a>
                         {/if}
                     </div>
                 {/if}
                 <div class="text-xs text-sub mt-1 leading-relaxed">
-                    {window.BACKEND_URL ? "远端能力：" : "能力："}{capsText}
+                    {window.BACKEND_URL
+                        ? window.t("settings.remoteCapabilities", {
+                              caps: capsText
+                          })
+                        : window.t("settings.capabilities", { caps: capsText })}
                 </div>
                 {#if about.copyright}
                     <div class="text-xs text-sub mt-1">{about.copyright}</div>

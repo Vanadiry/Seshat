@@ -8,7 +8,7 @@ function showLightbox(src) {
     overlay.id = "lightbox";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "图片预览");
+    overlay.setAttribute("aria-label", window.t("links.imagePreview"));
     overlay.className =
         "fixed inset-0 z-[400] flex items-center justify-center bg-scrim-soft backdrop-blur-sm" +
         (reduceMotion ? "" : " transition-opacity duration-200");
@@ -35,7 +35,7 @@ function showLightbox(src) {
         (reduceMotion ? "" : "transition:opacity .25s ease");
     var closeBtn = document.createElement("button");
     closeBtn.type = "button";
-    closeBtn.textContent = "关闭";
+    closeBtn.textContent = window.t("common.close");
     closeBtn.className =
         "h-10 px-4 rounded-control border border-bord bg-surface-alt text-text text-sm cursor-pointer hover:bg-active transition-colors";
     closeBtn.onclick = closeLightbox;

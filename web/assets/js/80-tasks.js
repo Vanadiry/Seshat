@@ -30,7 +30,7 @@ function startProgress(taskId, label) {
     cancelBtn.type = "button";
     cancelBtn.className =
         "cursor-pointer text-white opacity-60 hover:opacity-100 text-xs font-normal leading-none shrink-0 -my-1 flex items-center justify-center border-0 bg-transparent p-0";
-    cancelBtn.textContent = "中止";
+    cancelBtn.textContent = window.t("manage.abort");
     var detail = t.el.querySelector("#pb-detail");
     var evt = null;
 
@@ -58,7 +58,7 @@ function startProgress(taskId, label) {
     cancelBtn.onclick = function (e) {
         e.stopPropagation();
         confirmDialog(
-            "会中止当前任务，已完成的数据保留。",
+            window.t("manage.confirmAbortTask"),
             function () {
                 fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
                     method: "POST"
@@ -67,9 +67,13 @@ function startProgress(taskId, label) {
                     id: taskId,
                     data: { step: "cancelled" }
                 });
-                finishTask("cancelled", "任务已中止");
+                finishTask("cancelled", window.t("manage.taskAborted"));
             },
-            { title: "中止任务", okText: "中止", danger: true }
+            {
+                title: window.t("manage.abortTask"),
+                okText: window.t("manage.abort"),
+                danger: true
+            }
         );
     };
     // 本地和远端后端都允许中止任务
@@ -83,11 +87,11 @@ function startProgress(taskId, label) {
             taskLabel = d.label;
         }
         if (d.step === "error") {
-            finishTask("error", d.status || "任务失败");
+            finishTask("error", d.status || window.t("manage.taskFailed"));
             return;
         }
         if (d.step === "cancelled") {
-            finishTask("cancelled", "任务已中止");
+            finishTask("cancelled", window.t("manage.taskAborted"));
             return;
         }
         if (d.step === "complete" || d.step === "done") {

@@ -38,7 +38,7 @@ function subscribeEvents(url, source) {
             _rememberEvent(key);
         }
         var msg = d.message;
-        if (source === "remote") msg = "远端：" + msg;
+        if (source === "remote") msg = window.t("events.remotePrefix") + msg;
         if (d.type === "error") showError(msg);
         if (d.type === "warn") showWarn(msg);
     };

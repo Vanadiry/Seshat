@@ -20,7 +20,7 @@ function copyToClipboard(text) {
         }
         ta.remove();
         if (ok) resolve();
-        else reject(new Error("复制失败"));
+        else reject(new Error(window.t("common.copyFailed")));
     });
 }
 
@@ -35,10 +35,10 @@ function copyButton(btn, text) {
     };
     copyToClipboard(text === undefined ? btn.dataset.url : text).then(
         function () {
-            apply("已复制");
+            apply(window.t("common.copied"));
         },
         function () {
-            apply("复制失败");
+            apply(window.t("common.copyFailed"));
         }
     );
 }
@@ -75,14 +75,18 @@ function externalUrlModal(url, opts) {
         '<div class="flex flex-col">' +
             '<div class="flex items-center justify-between gap-4 pl-2 pb-2.5 mb-2.5 border-b border-bord-light shrink-0">' +
             '<div class="min-w-0">' +
-            '<div id="external-url-title" class="text-base font-bold">外部地址</div>' +
+            '<div id="external-url-title" class="text-base font-bold">' +
+            escapeHtml(window.t("links.title")) +
+            "</div>" +
             (opts.text
                 ? '<div class="text-xs text-sub mt-0.5 leading-relaxed">' +
                   opts.text +
                   "</div>"
                 : "") +
             "</div>" +
-            '<button type="button" onclick="closeModal(this.closest(\'.fixed\'))" aria-label="关闭" class="modal-close"><img src="/assets/close.svg" alt="" draggable="false"></button>' +
+            '<button type="button" onclick="closeModal(this.closest(\'.fixed\'))" aria-label="' +
+            escapeHtml(window.t("common.close")) +
+            '" class="modal-close"><img src="/assets/close.svg" alt="" draggable="false"></button>' +
             "</div>" +
             '<div class="flex items-center gap-2 min-w-0 rounded-control px-2 py-1.5 hover:bg-active transition-colors">' +
             '<span class="select-text text-[13px] text-text break-all min-w-0" title="' +
@@ -95,12 +99,12 @@ function externalUrlModal(url, opts) {
             '<button type="button" data-url="' +
             urlAttr +
             '" data-autofocus onclick="copyButton(this)" class="flex-1 px-4 py-1.5 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text">' +
-            "复制" +
+            escapeHtml(window.t("common.copy")) +
             "</button>" +
             '<button type="button" data-url="' +
             urlAttr +
             '" onclick="openUrl(this.dataset.url);closeModal(this.closest(\'.fixed\'))" class="flex-1 px-4 py-1.5 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90">' +
-            "打开" +
+            escapeHtml(window.t("common.open")) +
             "</button>" +
             "</div>" +
             "</div>"
@@ -114,5 +118,5 @@ function externalUrlModal(url, opts) {
 
 function openExternalUrl(url) {
     if (!url) return;
-    externalUrlModal(url, { text: "将会在浏览器中打开此链接。" });
+    externalUrlModal(url, { text: escapeHtml(window.t("links.hint")) });
 }
