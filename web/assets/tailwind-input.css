@@ -292,10 +292,15 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not(
     ):not([type="reset"]):not([type="file"]):not([type="range"]):not(
         [type="color"]
     ),
-textarea,
-.select-text,
-.select-text * {
+textarea {
     cursor: text;
+}
+.select-text {
+    cursor: auto;
+}
+.select-text:is(a, button, [role="button"], [role="link"], .cursor-pointer),
+.select-text :is(a, button, [role="button"], [role="link"], .cursor-pointer) {
+    cursor: pointer;
 }
 
 /* 高度不足时收起顶栏 */
