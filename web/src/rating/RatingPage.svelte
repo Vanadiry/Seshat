@@ -169,9 +169,9 @@
     {@const nameCN = entry && entry.name_cn ? entry.name_cn : ""}
     <a
         href={"/subject?id=" + id}
-        class="flex w-full shrink-0 items-center gap-3 overflow-hidden py-1.5 px-3 no-underline transition-colors hover:bg-active md:w-auto md:flex-1 md:basis-1/2 md:max-w-[50%] md:px-2 {label ===
+        class="history-side flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline transition-colors duration-150 md:px-2 {label ===
         window.t('rating.lose')
-            ? 'opacity-75 md:opacity-100'
+            ? 'opacity-65 hover:opacity-100 md:opacity-100'
             : ''}"
     >
         <span
@@ -332,44 +332,46 @@
         {:else if history.length}
             <div id="history-area" class="-mx-6 md:mx-0">
                 <div
-                    class="hidden md:flex gap-7 text-xs text-sub font-semibold mb-1 border-b border-bord-light pb-1"
+                    class="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_84px] md:items-center md:gap-2 px-2 pb-1 text-xs text-sub font-semibold border-b border-bord-light"
                 >
-                    <div class="flex-1 text-center">
+                    <div class="text-center">
                         {window.t("rating.win")}
                     </div>
-                    <div class="flex-1 text-center">
+                    <div class="text-center">
                         {window.t("rating.lose")}
                     </div>
-                    <div class="w-[100px] shrink-0 text-center">
+                    <div class="text-center">
                         {window.t("rating.time")}
                     </div>
                 </div>
                 {#each history.slice(0, histShowing) as row, i}
                     <div
-                        class="flex flex-col border-b border-bord-light md:flex-row md:gap-7 md:border-0 {i %
+                        class="flex flex-col border-b border-bord-light md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_84px] md:items-center md:gap-2 md:px-1 md:py-0.5 {i %
                             2 ===
                         0
-                            ? 'bg-surface'
-                            : 'bg-surface-raised'}"
+                            ? 'history-row-light'
+                            : 'history-row-dark'}"
                     >
                         {#if row.time}
                             <div
-                                class="px-3 pt-2 pb-1 text-xs text-sub md:hidden"
+                                class="flex items-center gap-2 px-3 pt-1.5 pb-0.5 text-xs text-sub md:hidden"
                             >
-                                {dateText(row.time)}
-                                {timeText(row.time)}
+                                <span>{dateText(row.time)}</span>
+                                <span class="opacity-60">
+                                    {timeText(row.time)}
+                                </span>
                             </div>
                         {/if}
                         {@render sideCard(row.winner, window.t("rating.win"))}
                         {@render sideCard(row.loser, window.t("rating.lose"))}
                         {#if row.time}
                             <div
-                                class="hidden md:flex w-[100px] shrink-0 flex-col items-center justify-center py-1.5"
+                                class="hidden md:flex flex-col items-center justify-center py-1"
                             >
-                                <div class="text-sm text-sub">
+                                <div class="text-xs text-sub">
                                     {dateText(row.time)}
                                 </div>
-                                <div class="text-xs text-sub">
+                                <div class="text-[11px] text-sub">
                                     {timeText(row.time)}
                                 </div>
                             </div>

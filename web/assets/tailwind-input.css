@@ -50,6 +50,9 @@
     --c-toast-error-bg: #3a1a1a;
     --c-toast-warning: #e8a040;
     --c-toast-warning-bg: #451a03;
+    --c-history-alt: #1e1e25;
+    --c-history-hover-light: #2a2a34;
+    --c-history-hover-dark: #26262f;
     color-scheme: dark;
 }
 
@@ -101,6 +104,9 @@ html.light {
     --c-toast-error-bg: #fee2e2;
     --c-toast-warning: #d88810;
     --c-toast-warning-bg: #fef3c7;
+    --c-history-alt: #f3f3f6;
+    --c-history-hover-light: #eef0f4;
+    --c-history-hover-dark: #e7e9ef;
     color-scheme: light;
 }
 
@@ -642,6 +648,20 @@ body.task-overlay-active .toast-task {
 /* 远端图片角标：叠加在图片上，保持白色并加投影保证可见 */
 .remote-globe {
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+/* 评分历史斑马纹及对应的悬浮指示色 */
+.history-row-light {
+    background-color: var(--c-surface);
+}
+.history-row-dark {
+    background-color: var(--c-history-alt);
+}
+.history-row-light .history-side:hover {
+    background-color: var(--c-history-hover-light);
+}
+.history-row-dark .history-side:hover {
+    background-color: var(--c-history-hover-dark);
 }
 
 /* 列表卡片：图片和名称作为同一个悬停目标 */
