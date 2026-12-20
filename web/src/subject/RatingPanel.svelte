@@ -215,7 +215,6 @@
                                             pct: bar.pct,
                                             value: bar.value
                                         })}
-                                        {window.t("common.peopleCount")}
                                     </div>
                                 </div>
                             </div>
