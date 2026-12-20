@@ -1,4 +1,4 @@
-// Seshat 共享脚本，包含顶栏、拉取弹窗、SSE 进度和 API 辅助函数
+// 通用工具：HTML 转义、键盘导航、减少动效和滚动辅助
 
 // HTML 转义，避免 innerHTML 注入
 function escapeHtml(str) {

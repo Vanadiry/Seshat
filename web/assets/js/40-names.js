@@ -339,7 +339,7 @@ function infoboxData(d) {
     return items;
 }
 
-// primaryName / subName：根据 display_lang 配置决定主副标题顺序
+// primaryName / subName：根据 prefer_lang 配置决定主副标题顺序
 function primaryName(name, nameCN) {
     if (window.PREFER_LANG === "chinese") return nameCN || name;
     return name || nameCN;

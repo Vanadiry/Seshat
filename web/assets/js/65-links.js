@@ -24,7 +24,7 @@ function copyToClipboard(text) {
     });
 }
 
-// 复制按钮反馈：成功「已复制」、失败「复制失败」，1.5 秒后还原
+// 复制按钮反馈：短暂替换为成功或失败提示，1.5 秒后还原
 function copyButton(btn, text) {
     var original = btn.textContent;
     var apply = function (label) {

@@ -22,7 +22,7 @@ CAPS.forEach(function (c) {
 });
 CAPS_LABELS.upstream = "cap.upstream";
 
-// 按能力表顺序输出中文名，未知能力排在后面
+// 按能力表顺序输出本地化能力名，未知能力排在后面
 function capLabels(features) {
     var on = {};
     for (var i = 0; i < features.length; i++) on[features[i]] = true;
