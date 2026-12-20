@@ -49,6 +49,31 @@
 
     // 窄屏没有悬停，点击柱子固定提示
     let activeBar = $state(null);
+    let hoveredBar = $state(null);
+
+    function isTipOpen(score) {
+        return (
+            activeBar === score || (activeBar === null && hoveredBar === score)
+        );
+    }
+
+    function tipTransition() {
+        var reduce = window.prefersReducedMotion
+            ? window.prefersReducedMotion()
+            : false;
+        return {
+            duration: reduce ? 0 : 140,
+            css: function (t) {
+                return (
+                    "opacity:" +
+                    t +
+                    ";transform:translateY(" +
+                    (1 - t) * 4 +
+                    "px)"
+                );
+            }
+        };
+    }
 
     $effect(() => {
         if (activeBar === null) return;
@@ -177,6 +202,11 @@
                                     pct: bar.pct,
                                     value: bar.value
                                 })}
+                                onmouseenter={() => (hoveredBar = bar.score)}
+                                onmouseleave={() => {
+                                    if (hoveredBar === bar.score)
+                                        hoveredBar = null;
+                                }}
                                 onclick={() =>
                                     (activeBar =
                                         activeBar === bar.score
@@ -199,24 +229,25 @@
                                         : 'bg-pink/40 group-hover:bg-pink/70'}"
                                     style="height:{bar.height}%"
                                 ></span>
-                                <div
-                                    class="absolute bottom-full mb-1 z-50 {bar.score >=
-                                    6
-                                        ? 'left-0'
-                                        : 'right-0'} {activeBar === bar.score
-                                        ? ''
-                                        : 'hidden'} group-hover:block"
-                                >
+                                {#if isTipOpen(bar.score)}
                                     <div
-                                        class="bg-surface-raised border border-bord-strong rounded-control px-2 py-1 text-xs whitespace-nowrap shadow-overlay"
+                                        transition:tipTransition
+                                        class="absolute bottom-full mb-1 z-50 {bar.score >=
+                                        6
+                                            ? 'left-0'
+                                            : 'right-0'}"
                                     >
-                                        {window.t("subject.barScore", {
-                                            score: bar.score,
-                                            pct: bar.pct,
-                                            value: bar.value
-                                        })}
+                                        <div
+                                            class="bg-surface-raised border border-bord-strong rounded-control px-2 py-1 text-xs whitespace-nowrap shadow-overlay"
+                                        >
+                                            {window.t("subject.barScore", {
+                                                score: bar.score,
+                                                pct: bar.pct,
+                                                value: bar.value
+                                            })}
+                                        </div>
                                     </div>
-                                </div>
+                                {/if}
                             </div>
                         {/each}
                     </div>
