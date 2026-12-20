@@ -644,6 +644,12 @@ body.task-overlay-active .toast-task {
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
 }
 
+/* 角色卡：图片和名称作为同一个悬停目标 */
+.character-card:has(.character-link:hover) .character-name,
+.character-card:has(.character-link:focus-visible) .character-name {
+    color: var(--c-pink);
+}
+
 /* 主题自适应图标：白色 SVG 在浅色模式下反色 */
 .link-icon {
     background-color: currentColor;

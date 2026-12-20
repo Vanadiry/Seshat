@@ -54,29 +54,32 @@
 </script>
 
 {#snippet card(c)}
-    <div
-        tabindex="0"
-        role="link"
-        data-href={"/character?id=" + c.id}
-        onkeydown={(e) => window.cardKeyNav(e)}
-        onclick={() => (location.href = "/character?id=" + c.id)}
-        class="border-t border-bord-light cursor-pointer"
-        style="height:128px"
-    >
+    <div class="character-card border-t border-bord-light" style="height:128px">
         <div class="flex items-center gap-3 h-full">
-            <img
-                alt=""
-                src={window.img("character", c.id, "small")}
-                use:imgFallback={{ kind: "character", id: c.id, size: "small" }}
-                class="shrink-0 rounded object-cover object-top bg-surface cursor-pointer"
+            <a
+                href={"/character?id=" + c.id}
+                aria-label={c.name}
+                class="character-link shrink-0 rounded overflow-hidden bg-surface"
                 style="width:80px;aspect-ratio:1/1.414"
-            />
+            >
+                <img
+                    alt=""
+                    src={window.img("character", c.id, "small")}
+                    use:imgFallback={{
+                        kind: "character",
+                        id: c.id,
+                        size: "small"
+                    }}
+                    class="w-full h-full rounded object-cover object-top bg-surface"
+                />
+            </a>
             <div class="flex-1 min-w-0 py-2 ml-1">
-                <div
-                    class="font-semibold text-[14px] cursor-pointer hover:text-pink inline-block truncate"
+                <a
+                    href={"/character?id=" + c.id}
+                    class="character-link character-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
                 >
                     {c.name}
-                </div>
+                </a>
                 <div
                     class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5"
                 >
@@ -100,7 +103,7 @@
                                 role="link"
                                 data-href={"/person?id=" + a.id}
                                 onkeydown={(e) => window.cardKeyNav(e)}
-                                class="flex items-center gap-2 cursor-pointer hover:opacity-80 shrink-0"
+                                class="group flex items-center gap-2 cursor-pointer shrink-0"
                                 onclick={(e) => {
                                     e.stopPropagation();
                                     location.href = "/person?id=" + a.id;
@@ -118,7 +121,7 @@
                                 />
                                 <div class="shrink-0">
                                     <div
-                                        class="text-[13px] font-semibold hover:text-pink"
+                                        class="text-[13px] font-semibold transition-colors group-hover:text-pink"
                                     >
                                         {a.name}
                                     </div>
