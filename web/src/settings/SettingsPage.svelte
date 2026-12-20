@@ -264,9 +264,9 @@
 
 {#snippet prefRow(d)}
     <div
-        class="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-within:bg-active"
+        class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-within:bg-active"
     >
-        <div class="flex-1 min-w-0">
+        <div class="min-w-0">
             <div class="text-sm text-text truncate" title={d.label}>
                 {d.label}
             </div>
@@ -275,7 +275,7 @@
             </div>
         </div>
         {#if d.choices}
-            <span class="select-wrap w-[200px] max-w-[50%]">
+            <span class="select-wrap w-full min-w-0">
                 <select
                     id={"f-" + d.key}
                     value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
@@ -292,7 +292,7 @@
                 id={"f-" + d.key}
                 value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
                 oninput={(e) => setPref(d.key, e.currentTarget.value)}
-                class="w-[200px] max-w-[50%] shrink-0 px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                class="w-full min-w-0 px-3 py-2 rounded-control border border-bord bg-input text-sm"
             />
         {/if}
     </div>
@@ -356,10 +356,10 @@
                     {#each sec.keys as k}
                         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
                         <div
-                            class="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-visible:bg-active"
+                            class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-visible:bg-active"
                             tabindex="0"
                         >
-                            <div class="flex-1 min-w-0">
+                            <div class="min-w-0">
                                 <div
                                     class="text-sm text-text truncate"
                                     title={sec.labels[k] || k}
@@ -374,8 +374,15 @@
                                 </div>
                             </div>
                             <div
-                                class="text-sm text-text font-mono shrink-0 text-right max-w-[50%] truncate"
-                                title={config[k] ? String(config[k]) : ""}
+                                class="min-w-0 text-sm text-text font-mono text-right truncate"
+                                title={config[k]
+                                    ? String(config[k])
+                                    : k === "data_home"
+                                      ? shortenHomePath(
+                                            window.SESHAT_HOME ||
+                                                "~/.vSoft/Seshat"
+                                        ) + "/data"
+                                      : ""}
                             >
                                 {#if config[k]}
                                     {String(config[k])}
