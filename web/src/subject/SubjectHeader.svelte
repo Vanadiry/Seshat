@@ -25,6 +25,7 @@
     let measureName = $state(null);
     let measureSub = $state(null);
     let measurePlatform = $state(null);
+    let measurePlatformText = $state(null);
     let measureId = $state(null);
     let wideInfoLeft = $state(16);
     let hideSub = $state(false);
@@ -42,7 +43,13 @@
             parts.push(measureSub.getBoundingClientRect().width);
         }
         if (measurePlatform) {
-            parts.push(measurePlatform.getBoundingClientRect().width);
+            var platformEl =
+                !nextHideSub && measureSub
+                    ? measurePlatform
+                    : measurePlatformText;
+            parts.push(
+                platformEl ? platformEl.getBoundingClientRect().width : 0
+            );
         }
         if (!nextHideId && measureId) {
             parts.push(measureId.getBoundingClientRect().width);
@@ -312,7 +319,9 @@
                 {/if}
                 {#if subject.platform}
                     <span class="flex items-center gap-3 shrink-0">
-                        <span class="text-sub text-xs">｜</span>
+                        {#if !hideSub && sub}
+                            <span class="text-sub text-xs">｜</span>
+                        {/if}
                         <span class="text-xs text-sub">
                             {subject.platform}
                         </span>
@@ -356,7 +365,9 @@
                     class="flex items-center gap-3"
                 >
                     <span class="text-xs">｜</span>
-                    <span class="text-xs">{subject.platform}</span>
+                    <span bind:this={measurePlatformText} class="text-xs">
+                        {subject.platform}
+                    </span>
                 </span>
             {/if}
             <span bind:this={measureId} class="flex items-center gap-3">
