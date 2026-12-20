@@ -1,5 +1,7 @@
 # 管理数据
 
+[English](en/manage.md)
+
 ## Tracker
 
 Tracker 是记录了多个条目 ID 的列表，用来批量拉取和刷新。

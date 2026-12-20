@@ -1,5 +1,7 @@
 # 迁移说明
 
+[English](docs/en/MIGRATION.md)
+
 ## v2
 
 适用于从 v1.x 迁移至 v2.x。  

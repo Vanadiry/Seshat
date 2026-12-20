@@ -1,5 +1,7 @@
 # Seshat
 
+[English](docs/en/README.md)
+
 离线优先的动画数据管理与浏览工具。所有数据存放在本地。  
 特别感谢 [番组计划](https://bgm.tv/) 的数据源。
 

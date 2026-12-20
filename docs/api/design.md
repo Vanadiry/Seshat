@@ -36,7 +36,7 @@
 }
 ```
 
-`title` 由状态码推导，英文。`description` 为中文，直接显示给用户。`details` 可选。`request_id` 与响应头 `X-Request-ID` 一致。
+`title` 由状态码推导，英文。`description` 为本地化后的可读文案，直接显示给用户。`details` 可选。`request_id` 与响应头 `X-Request-ID` 一致。
 
 客户端传入合法的 `X-Request-ID` 时复用，否则生成 16 位十六进制。合法长度为 1 到 64，只允许字母、数字、`-`、`_`、`.`。
 
