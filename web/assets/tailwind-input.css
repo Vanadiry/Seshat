@@ -110,18 +110,80 @@ html.light {
     color-scheme: light;
 }
 
-/* 主题色：初音未来 */
+/* 主题色：默认（B站粉） */
+:root[data-theme-color="default"] {
+    --c-bg: #1b191b;
+    --c-surface: #221f22;
+    --c-surface-alt: #292429;
+    --c-surface-raised: #191719;
+    --c-input: #151315;
+    --c-active: #342c32;
+    --c-bord: rgba(255, 228, 236, 0.12);
+    --c-bord-light: rgba(255, 228, 236, 0.06);
+    --c-bord-mid: rgba(255, 228, 236, 0.08);
+    --c-bord-strong: rgba(255, 228, 236, 0.16);
+    --c-bord-xstrong: rgba(255, 228, 236, 0.4);
+    --c-history-alt: #1d1a1d;
+    --c-history-hover-light: #2f2830;
+    --c-history-hover-dark: #2b242b;
+}
+html.light[data-theme-color="default"] {
+    --c-bg: #faf7f8;
+    --c-surface: #fffdfd;
+    --c-surface-alt: #f6f0f2;
+    --c-surface-raised: #f0e8eb;
+    --c-input: #f0e8ea;
+    --c-active: #e9dde1;
+    --c-bord: rgba(120, 40, 65, 0.12);
+    --c-bord-light: rgba(120, 40, 65, 0.06);
+    --c-bord-mid: rgba(120, 40, 65, 0.08);
+    --c-bord-strong: rgba(120, 40, 65, 0.16);
+    --c-bord-xstrong: rgba(120, 40, 65, 0.3);
+    --c-history-alt: #f5eff1;
+    --c-history-hover-light: #efe6e9;
+    --c-history-hover-dark: #e8dde1;
+}
+
+/* 主题色：葱绿（Miku Green） */
 :root[data-theme-color="miku"] {
     --c-pink: #39c5bb;
     --c-pink-solid: #39c5bb;
     --c-pink-bg: #243b3a;
     --c-pink-glow: rgba(57, 197, 187, 0.4);
+    --c-bg: #171c1c;
+    --c-surface: #1c2424;
+    --c-surface-alt: #222d2c;
+    --c-surface-raised: #151a1a;
+    --c-input: #111616;
+    --c-active: #2c3b3a;
+    --c-bord: rgba(220, 255, 252, 0.12);
+    --c-bord-light: rgba(220, 255, 252, 0.06);
+    --c-bord-mid: rgba(220, 255, 252, 0.08);
+    --c-bord-strong: rgba(220, 255, 252, 0.16);
+    --c-bord-xstrong: rgba(220, 255, 252, 0.4);
+    --c-history-alt: #192121;
+    --c-history-hover-light: #273c3a;
+    --c-history-hover-dark: #223534;
 }
 html.light[data-theme-color="miku"] {
     --c-pink: #39c5bb;
     --c-pink-solid: #39c5bb;
     --c-pink-bg: #e3f7f5;
     --c-pink-glow: rgba(57, 197, 187, 0.3);
+    --c-bg: #f3f9f8;
+    --c-surface: #fcffff;
+    --c-surface-alt: #edf5f4;
+    --c-surface-raised: #e3efee;
+    --c-input: #e2eded;
+    --c-active: #d7e8e6;
+    --c-bord: rgba(20, 95, 90, 0.12);
+    --c-bord-light: rgba(20, 95, 90, 0.06);
+    --c-bord-mid: rgba(20, 95, 90, 0.08);
+    --c-bord-strong: rgba(20, 95, 90, 0.16);
+    --c-bord-xstrong: rgba(20, 95, 90, 0.3);
+    --c-history-alt: #edf5f4;
+    --c-history-hover-light: #e2f0ee;
+    --c-history-hover-dark: #d7e9e6;
 }
 
 @theme {
