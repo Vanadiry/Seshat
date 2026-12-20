@@ -289,7 +289,11 @@
         "close": "关闭",
         "copy": "复制",
         "open": "打开",
-        "imagePreview": "图片预览"
+        "imagePreview": "图片预览",
+        "licenseLoadFailed": "加载第三方许可信息失败",
+        "noLicenses": "暂无许可信息",
+        "licensesSubtitle": "Seshat 使用的开源组件与图标许可",
+        "author": "（{author}）"
     },
     "dialog": {
         "confirm": "确认"
@@ -376,7 +380,8 @@
         "capsUnknown": "未识别为 Seshat",
         "capsNone": "未提供能力清单",
         "loading": "加载中…",
-        "capsSeparator": "、"
+        "capsSeparator": "、",
+        "thirdPartyLicenses": "第三方许可"
     },
     "linkify": {
         "gender": "性别",

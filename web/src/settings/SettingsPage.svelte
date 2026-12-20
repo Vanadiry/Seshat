@@ -401,6 +401,16 @@
                                 {window.t("settings.repository")}
                             </a>
                         {/if}
+                        {#if about.version || about.license || about.repository}
+                            ｜
+                        {/if}
+                        <button
+                            type="button"
+                            onclick={() => window.openLicensesModal()}
+                            class="text-pink hover:underline cursor-pointer border-0 bg-transparent p-0 text-xs"
+                        >
+                            {window.t("settings.thirdPartyLicenses")}
+                        </button>
                     </div>
                 {/if}
                 <div class="text-xs text-sub mt-1 leading-relaxed">

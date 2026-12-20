@@ -289,7 +289,11 @@
         "close": "Close",
         "copy": "Copy",
         "open": "Open",
-        "imagePreview": "Image Preview"
+        "imagePreview": "Image Preview",
+        "licenseLoadFailed": "Failed to load third-party license information",
+        "noLicenses": "No license information",
+        "licensesSubtitle": "Open source components and icon licenses used by Seshat",
+        "author": " ({author})"
     },
     "dialog": {
         "confirm": "Confirm"
@@ -376,7 +380,8 @@
         "capsUnknown": "Not recognized as Seshat",
         "capsNone": "No capability list provided",
         "loading": "Loading...",
-        "capsSeparator": ", "
+        "capsSeparator": ", ",
+        "thirdPartyLicenses": "Third-party Licenses"
     },
     "linkify": {
         "gender": "Gender",
