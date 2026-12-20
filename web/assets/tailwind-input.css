@@ -110,6 +110,20 @@ html.light {
     color-scheme: light;
 }
 
+/* 主题色：初音未来 */
+:root[data-theme-color="miku"] {
+    --c-pink: #39c5bb;
+    --c-pink-solid: #39c5bb;
+    --c-pink-bg: #243b3a;
+    --c-pink-glow: rgba(57, 197, 187, 0.4);
+}
+html.light[data-theme-color="miku"] {
+    --c-pink: #39c5bb;
+    --c-pink-solid: #39c5bb;
+    --c-pink-bg: #e3f7f5;
+    --c-pink-glow: rgba(57, 197, 187, 0.3);
+}
+
 @theme {
     /* 布局在 800 以上按桌面处理 */
     --breakpoint-md: 800px;

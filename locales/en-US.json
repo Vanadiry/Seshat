@@ -383,7 +383,8 @@
         "capsSeparator": ", ",
         "thirdPartyLicenses": "Third-party Licenses",
         "themeColor": "Theme Color",
-        "themeColorDefault": "Default"
+        "themeColorDefault": "Default",
+        "themeColorMiku": "Miku Green"
     },
     "linkify": {
         "gender": "Gender",

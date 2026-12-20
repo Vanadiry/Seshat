@@ -22,7 +22,8 @@
             key: "theme_color",
             label: window.t("settings.themeColor"),
             choices: [
-                { k: "default", l: window.t("settings.themeColorDefault") }
+                { k: "default", l: window.t("settings.themeColorDefault") },
+                { k: "miku", l: window.t("settings.themeColorMiku") }
             ],
             section: window.t("settings.appearance")
         },

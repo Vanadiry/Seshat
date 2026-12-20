@@ -2,7 +2,8 @@
     var pref = localStorage.getItem("theme") || "auto";
     var color = localStorage.getItem("theme_color") || "default";
     var THEME_COLORS = {
-        default: true
+        default: true,
+        miku: true
     };
     var media = window.matchMedia("(prefers-color-scheme: light)");
     function isLight(theme) {

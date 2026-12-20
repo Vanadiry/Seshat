@@ -383,7 +383,8 @@
         "capsSeparator": "、",
         "thirdPartyLicenses": "第三方许可",
         "themeColor": "主题色",
-        "themeColorDefault": "默认"
+        "themeColorDefault": "默认",
+        "themeColorMiku": "葱绿"
     },
     "linkify": {
         "gender": "性别",
