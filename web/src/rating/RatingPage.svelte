@@ -28,13 +28,13 @@
             const data = await window.api("/v0/elo/pair");
             if (!data || data.length < 2) {
                 pair = null;
-                message = "需要至少 2 个已缓存条目";
+                message = window.t("rating.needPair");
             } else {
                 pair = data;
             }
         } catch (_) {
             pair = null;
-            message = "加载失败";
+            message = window.t("common.loadFailed");
         }
         loading = false;
     }
@@ -170,7 +170,7 @@
     <a
         href={"/subject?id=" + id}
         class="flex w-full shrink-0 items-center gap-3 overflow-hidden py-1.5 px-3 no-underline transition-colors hover:bg-active md:w-auto md:flex-1 md:basis-1/2 md:max-w-[50%] md:px-2 {label ===
-        '负'
+        window.t('rating.lose')
             ? 'opacity-75 md:opacity-100'
             : ''}"
     >
@@ -188,10 +188,10 @@
         <div class="min-w-0 flex-1">
             <div class="text-sm font-semibold truncate">
                 {entry === undefined
-                    ? "加载中…"
+                    ? window.t("common.loading")
                     : name
                       ? window.primaryName(name, nameCN)
-                      : "无标题"}
+                      : window.t("rating.noTitle")}
             </div>
             {#if entry !== undefined && name && window.subName(name, nameCN)}
                 <div class="text-xs text-sub truncate">
@@ -207,19 +207,19 @@
     <div class="fade-in">
         <div class="flex items-center gap-3 mb-4">
             <span class="section-bar"></span>
-            <span class="font-bold">评分</span>
+            <span class="font-bold">{window.t("rating.title")}</span>
             <button
                 type="button"
                 onclick={loadPair}
                 class="ml-2 px-3 py-2.5 md:py-1 rounded-control text-xs cursor-pointer border border-bord bg-transparent text-sub hover:text-text"
             >
-                刷新
+                {window.t("rating.refresh")}
             </button>
         </div>
 
         {#if loading}
             <div id="pk-loading" class="text-center py-20 text-sub">
-                加载中…
+                {window.t("common.loading")}
             </div>
         {:else if !pair}
             <div id="pk-loading" class="text-center py-20 text-sub">
@@ -249,9 +249,12 @@
                               (winner ? "1.2" : loser ? "0 0 200px" : "1")}
                         tabindex="0"
                         role="button"
-                        aria-label={"选择" +
-                            (side === "left" ? "左" : "右") +
-                            "侧条目"}
+                        aria-label={window.t("rating.selectSide", {
+                            side:
+                                side === "left"
+                                    ? window.t("rating.left")
+                                    : window.t("rating.right")
+                        })}
                         onkeydown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
@@ -304,32 +307,42 @@
                         >
                             <span class="text-pink font-semibold text-sm">
                                 {narrow
-                                    ? "再次点击以确认"
-                                    : "再次点击以确认该条目胜出"}
+                                    ? window.t("rating.confirm")
+                                    : window.t("rating.confirmWinner")}
                             </span>
                         </div>
-                        <div class="cancel-hint">点击此处取消</div>
+                        <div class="cancel-hint">
+                            {window.t("rating.cancelHint")}
+                        </div>
                     </div>
                 {/each}
             </div>
         {/if}
 
         <div class="flex items-center gap-2 mb-3">
-            <span class="section-bar"></span><span class="font-bold">历史</span>
+            <span class="section-bar"></span><span class="font-bold">
+                {window.t("rating.history")}
+            </span>
         </div>
 
         {#if historyLoading}
             <div class="text-center py-10 text-sub">
-                <span class="spin"></span>加载中…
+                <span class="spin"></span>{window.t("common.loading")}
             </div>
         {:else if history.length}
             <div id="history-area" class="-mx-6 md:mx-0">
                 <div
                     class="hidden md:flex gap-7 text-xs text-sub font-semibold mb-1 border-b border-bord-light pb-1"
                 >
-                    <div class="flex-1 text-center">胜</div>
-                    <div class="flex-1 text-center">负</div>
-                    <div class="w-[100px] shrink-0 text-center">时间</div>
+                    <div class="flex-1 text-center">
+                        {window.t("rating.win")}
+                    </div>
+                    <div class="flex-1 text-center">
+                        {window.t("rating.lose")}
+                    </div>
+                    <div class="w-[100px] shrink-0 text-center">
+                        {window.t("rating.time")}
+                    </div>
                 </div>
                 {#each history.slice(0, histShowing) as row, i}
                     <div
@@ -347,8 +360,8 @@
                                 {timeText(row.time)}
                             </div>
                         {/if}
-                        {@render sideCard(row.winner, "胜")}
-                        {@render sideCard(row.loser, "负")}
+                        {@render sideCard(row.winner, window.t("rating.win"))}
+                        {@render sideCard(row.loser, window.t("rating.lose"))}
                         {#if row.time}
                             <div
                                 class="hidden md:flex w-[100px] shrink-0 flex-col items-center justify-center py-1.5"
@@ -367,8 +380,10 @@
             <div id="history-pager" class="mt-3 text-center">
                 {#if history.length > 10}
                     <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        当前展示 {Math.min(histShowing, history.length)}，共 {history.length}
-                        条记录
+                        {window.t("rating.showingRecords", {
+                            shown: Math.min(histShowing, history.length),
+                            total: history.length
+                        })}
                     </span>
                     {#if histShowing < history.length}
                         <button
@@ -376,18 +391,22 @@
                             onclick={showMoreHistory}
                             class="md:ml-3 px-3 py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
-                            展开更多 10 条
+                            {window.t("rating.showMore")}
                         </button>
                     {/if}
                 {:else}
                     <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        共 {history.length} 条记录
+                        {window.t("rating.totalRecords", {
+                            total: history.length
+                        })}
                     </span>
                 {/if}
             </div>
         {:else}
             <div id="history-area">
-                <div class="text-center py-6 text-sub">暂无评分记录</div>
+                <div class="text-center py-6 text-sub">
+                    {window.t("rating.noRecords")}
+                </div>
             </div>
             <div id="history-pager"></div>
         {/if}

@@ -6,10 +6,10 @@
     const API_BASE = window.BACKEND_URL || "/api";
 
     const TYPE_LABELS = {
-        subjects: "条目",
-        characters: "角色",
-        persons: "人物",
-        tags: "标签"
+        subjects: window.t("search.typeSubjects"),
+        characters: window.t("search.typeCharacters"),
+        persons: window.t("search.typePersons"),
+        tags: window.t("search.typeTags")
     };
     const TYPE_LINKS = {
         subjects: "/subject?id=",
@@ -199,7 +199,9 @@
             <div class="text-sm font-semibold">
                 {@html highlightText(it.name, currentKeyword)}
             </div>
-            <div class="text-xs text-sub">{it.count} 个条目</div>
+            <div class="text-xs text-sub">
+                {window.t("search.countEntries", { count: it.count })}
+            </div>
         </a>
     {:else}
         {@const primary = window.primaryName(it.name, it.name_cn)}
@@ -251,8 +253,9 @@
                 {#if it.match && (it.match.field === "infobox" || it.match.field === "summary")}
                     <div class="text-xs text-sub truncate leading-tight mt-0.5">
                         {it.match.field === "summary"
-                            ? "简介"
-                            : it.match.key || "信息"}：{@html highlightText(
+                            ? window.t("search.summary")
+                            : it.match.key ||
+                              window.t("search.info")}：{@html highlightText(
                             snippetAround(
                                 it.match.text || "",
                                 currentKeyword,
@@ -278,7 +281,7 @@
         <!-- svelte-ignore a11y_autofocus -->
         <input
             id="q"
-            placeholder="搜索…"
+            placeholder={window.t("search.placeholder")}
             class="flex-1 px-4 py-3 bg-transparent text-base outline-none border-0 min-w-0"
             autofocus
             bind:value={keyword}
@@ -292,14 +295,14 @@
             class="bg-pink-solid text-white font-semibold cursor-pointer border-0 hover:opacity-90 shrink-0 py-3"
             style="width: 72px"
         >
-            搜索
+            {window.t("nav.search")}
         </button>
     </div>
     <div
         id="search-types"
         class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-sub"
     >
-        {#each [["subjects", "条目"], ["characters", "角色"], ["persons", "人物"], ["tags", "标签"]] as [key, label]}
+        {#each [["subjects", window.t("search.typeSubjects")], ["characters", window.t("search.typeCharacters")], ["persons", window.t("search.typePersons")], ["tags", window.t("search.typeTags")]] as [key, label]}
             <label
                 class="flex items-center gap-1.5 py-1.5 cursor-pointer select-none {key ===
                     'tags' && !tagsVisible
@@ -322,16 +325,20 @@
 <div id="results" class="mt-6">
     {#if searching}
         <div class="text-center py-10 text-sub">
-            <span class="spin"></span>搜索中…
+            <span class="spin"></span>{window.t("search.searching")}
         </div>
     {:else if noResults}
-        <div class="text-center py-16 text-sub">未找到结果</div>
+        <div class="text-center py-16 text-sub">
+            {window.t("search.noResults")}
+        </div>
     {:else}
         {#each sections as section}
             <div class="mb-6">
                 {#if section.error}
                     <SectionTitle text={TYPE_LABELS[section.type]} />
-                    <div class="text-center py-6 text-sub">搜索出错</div>
+                    <div class="text-center py-6 text-sub">
+                        {window.t("search.error")}
+                    </div>
                 {:else}
                     <SectionTitle
                         text={TYPE_LABELS[section.type]}

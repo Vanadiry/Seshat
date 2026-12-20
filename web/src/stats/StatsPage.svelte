@@ -48,40 +48,42 @@
                 stats.data_entries.characters +
                 stats.data_entries.persons;
             out.push({
-                label: "条目，共 " + total + " 项",
+                label: window.t("stats.entriesLabel", { total: total }),
                 value:
                     stats.data_entries.subjects +
                     " / " +
                     stats.data_entries.characters +
                     " / " +
                     stats.data_entries.persons,
-                sub: "动画、角色、人物"
+                sub: window.t("stats.subEntries")
             });
         }
         if (stats.images) {
             out.push({
-                label: "图片，共 " + (stats.images.total || 0) + " 项",
+                label: window.t("stats.imagesLabel", {
+                    total: stats.images.total || 0
+                }),
                 value:
                     stats.images.unique_subjects +
                     " / " +
                     stats.images.unique_characters +
                     " / " +
                     stats.images.unique_persons,
-                sub: "动画、角色、人物"
+                sub: window.t("stats.subEntries")
             });
         }
         if (stats.elo_scores != null) {
             out.push({
-                label: "ELO 评分",
+                label: window.t("stats.eloLabel"),
                 value: stats.elo_scores + " / " + stats.elo_comparisons,
-                sub: "有评分条目、评分次数"
+                sub: window.t("stats.eloSub")
             });
         }
         if (stats.trackers) {
             out.push({
                 label: "Tracker",
                 value: stats.trackers.length + " / " + stats.tracker_total,
-                sub: "Tracker、条目总数"
+                sub: window.t("stats.trackerSub")
             });
         }
         return out;
@@ -227,7 +229,7 @@
                 } catch (_) {}
             }
         } catch (_) {
-            error = "加载失败";
+            error = window.t("common.loadFailed");
         }
         loading = false;
         ensureOrphanNames();
@@ -266,7 +268,7 @@
             : ''}"
         style="order:{order}"
         data-sort-key={key}
-        title="按此列排序"
+        title={window.t("stats.sortTip")}
         role="button"
         tabindex="0"
         onkeydown={(e) => {
@@ -336,7 +338,7 @@
         >
             {#if loading}
                 <div class="text-center py-20 text-sub">
-                    <span class="spin"></span>加载中…
+                    <span class="spin"></span>{window.t("common.loading")}
                 </div>
             {:else if error}
                 <div class="text-center py-20 text-sub">{error}</div>
@@ -345,26 +347,28 @@
                     class="flex items-center gap-4 px-3 py-1.5 text-xs text-sub border-b border-bord-light min-w-[620px]"
                 >
                     <div class="w-10 shrink-0"></div>
-                    <div class="flex-1 min-w-0">动画</div>
+                    <div class="flex-1 min-w-0">
+                        {window.t("stats.entriesHeading")}
+                    </div>
                     {@render sortHeader(
-                        "ELO 评分",
+                        window.t("stats.eloLabel"),
                         "elo",
                         COL_ELO,
                         "ELO",
                         colOrder.elo
                     )}
                     {@render sortHeader(
-                        "我的评分",
+                        window.t("stats.myRating"),
                         "my",
                         COL_MY,
-                        "我的",
+                        window.t("stats.myShort"),
                         colOrder.my
                     )}
                     {@render sortHeader(
-                        "番组计划评分",
+                        window.t("stats.bgmRating"),
                         "score",
                         COL_BGM,
-                        "番组计划",
+                        window.t("stats.bgmShort"),
                         colOrder.score
                     )}
                     <div
@@ -375,7 +379,9 @@
                     </div>
                 </div>
                 {#if !sorted.length}
-                    <div class="text-center py-10 text-sub">暂无数据</div>
+                    <div class="text-center py-10 text-sub">
+                        {window.t("stats.noData")}
+                    </div>
                 {/if}
                 {#each sorted as it, i (it.id + (it._orphan ? "-o" : ""))}
                     {@const bg =
@@ -423,14 +429,14 @@
                                         : 'text-sub'}"
                                 >
                                     {#if entry === undefined}
-                                        加载中…
+                                        {window.t("stats.loadingEntry")}
                                     {:else if entry && entry.name}
                                         {window.primaryName(
                                             entry.name,
                                             entry.name_cn
                                         )}
                                     {:else}
-                                        无标题
+                                        {window.t("stats.noTitle")}
                                     {/if}
                                     {#if entry !== undefined && entry && entry.name}
                                         {#if window.subName(entry.name, entry.name_cn)}
@@ -445,7 +451,7 @@
                                         {/if}
                                     {:else if entry !== undefined}
                                         <div class="text-xs text-sub truncate">
-                                            未能读取此条目的数据
+                                            {window.t("stats.readFailed")}
                                         </div>
                                     {/if}
                                 </div>
