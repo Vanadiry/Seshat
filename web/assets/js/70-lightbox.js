@@ -40,6 +40,8 @@ function showLightbox(src) {
     overlay.appendChild(bar);
     overlay.appendChild(wrap);
     document.body.appendChild(overlay);
+    // 先提交初始样式，确保后续 rAF 修改能触发过渡动画
+    overlay.getBoundingClientRect();
     lockScroll();
     closeBtn.focus();
     // 入场动画

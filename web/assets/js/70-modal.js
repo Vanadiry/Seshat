@@ -151,6 +151,8 @@ function showModal(html, wide, opts) {
         html +
         "</div>";
     document.body.appendChild(el);
+    // 先提交初始样式，确保后续 rAF 修改能触发过渡动画
+    el.getBoundingClientRect();
     lockScroll();
     function focusInitial() {
         var preferred = el.querySelector("[data-autofocus]");
