@@ -172,7 +172,7 @@
                         {row.num}
                     </span>
                     <div
-                        class="absolute bottom-full mb-1.5 ep-tip z-50 {isOpen(
+                        class="absolute bottom-full mb-1.5 ep-tip z-[60] {isOpen(
                             index
                         )
                             ? ''
