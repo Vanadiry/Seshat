@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 const maxEpisodesLimit = 200
@@ -15,12 +16,12 @@ func handleEpisodes(dd string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		sid := r.URL.Query().Get("subject_id")
 		if sid == "" {
-			writeError(w, r, http.StatusBadRequest, "subject_id 不能为空")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.subjectIDEmpty", nil))
 			return
 		}
 		id, err := strconv.Atoi(sid)
 		if err != nil {
-			writeError(w, r, http.StatusBadRequest, "subject_id 不合法")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.subjectIDInvalid", nil))
 			return
 		}
 
@@ -28,7 +29,7 @@ func handleEpisodes(dd string) http.HandlerFunc {
 		if t := r.URL.Query().Get("type"); t != "" {
 			v, err := strconv.Atoi(t)
 			if err != nil || v < 0 {
-				writeError(w, r, http.StatusBadRequest, "type 不合法")
+				writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "type"}))
 				return
 			}
 			typeFilter = v
@@ -38,7 +39,7 @@ func handleEpisodes(dd string) http.HandlerFunc {
 		if l := r.URL.Query().Get("limit"); l != "" {
 			v, err := strconv.Atoi(l)
 			if err != nil || v < 1 || v > maxEpisodesLimit {
-				writeError(w, r, http.StatusBadRequest, "limit 不合法")
+				writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "limit"}))
 				return
 			}
 			limit = v
@@ -48,7 +49,7 @@ func handleEpisodes(dd string) http.HandlerFunc {
 		if o := r.URL.Query().Get("offset"); o != "" {
 			v, err := strconv.Atoi(o)
 			if err != nil || v < 0 {
-				writeError(w, r, http.StatusBadRequest, "offset 不合法")
+				writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "offset"}))
 				return
 			}
 			offset = v
@@ -57,7 +58,7 @@ func handleEpisodes(dd string) http.HandlerFunc {
 		episodes := []json.RawMessage{}
 		if data, err := store.Get(dd, store.Key("subjects", id, "episodes.json")); err == nil {
 			if json.Unmarshal(data, &episodes) != nil {
-				writeError(w, r, http.StatusInternalServerError, "剧集数据解析失败")
+				writeError(w, r, http.StatusInternalServerError, locales.Get("errors.episodeParseFailed", nil))
 				return
 			}
 		}

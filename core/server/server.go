@@ -15,6 +15,7 @@ import (
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func New(cfg *config.Config, embedFS fs.FS) http.Handler {
@@ -33,6 +34,7 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 		log.Error("create images dir failed", "err", err)
 	}
 	config.LoadPreferences() // ensure settings dir and preferences.json exist at startup
+	config.InitLanguage()
 
 	bg := bangumi.NewClient(cfg.Upstream.UserAgent, cfg.Upstream.BaseURL, func() string {
 		return cfg.Access.Token
@@ -44,6 +46,7 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 	r.page("GET /assets/app.min.js", serveAppJS(cfg, embedFS))
 	// 其他静态资源
 	r.page("GET /assets/{path...}", serveAsset(embedFS))
+	r.page("GET /locales/{path...}", serveLocale)
 	r.page("GET /", serveIndex(embedFS))
 
 	// SSE 事件
@@ -53,7 +56,7 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 	r.feature("task", "POST /api/v0/task/cancel/{task_id}", func(w http.ResponseWriter, r *http.Request) {
 		p := getProgress(r.PathValue("task_id"))
 		if p == nil || p.Closed() {
-			writeError(w, r, http.StatusNotFound, "task not found")
+			writeError(w, r, http.StatusNotFound, locales.Get("errors.taskNotFound", nil))
 			return
 		}
 		p.Cancel()

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/vanadiry/seshat/core/config"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // withCORS 按监听地址决定跨源策略
@@ -35,7 +36,7 @@ func withCORS(cfg *config.Config) func(http.Handler) http.Handler {
 				return
 			}
 			if !allowed {
-				writeError(w, r, http.StatusForbidden, "来源不合法")
+				writeError(w, r, http.StatusForbidden, locales.Get("errors.originInvalid", nil))
 				return
 			}
 			next.ServeHTTP(w, r)

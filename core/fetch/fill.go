@@ -9,6 +9,7 @@ import (
 	"github.com/vanadiry/seshat/core/bangumi"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // SubjectListFill 只重拉不完整条目，并补齐已有条目的角色和人物详情
@@ -34,7 +35,7 @@ func SubjectListFill(ids []int, bg *bangumi.Client, dd, imgDir string, p Progres
 		return success
 	}
 	if p != nil {
-		p.SendPhaseStatus("补齐关联数据")
+		p.SendPhaseStatus(locales.Get("events.relatedFill", nil))
 	}
 	fillRelatedGaps(dd, bg, ids, p, dedup)
 	return success
@@ -68,7 +69,7 @@ func fillRelatedGaps(dd string, bg *bangumi.Client, ids []int, p Progress, dedup
 						}
 						log.Warn("gap character fetch failed", "id", c.ID, "err", e)
 						if p != nil {
-							p.SetError(fmt.Sprintf("角色 #%d：%v", c.ID, e))
+							p.SetError(locales.Get("events.characterFailed", map[string]any{"id": c.ID, "detail": e}))
 						}
 						continue
 					}
@@ -98,7 +99,7 @@ func fillRelatedGaps(dd string, bg *bangumi.Client, ids []int, p Progress, dedup
 						}
 						log.Warn("gap person fetch failed", "id", pp.ID, "err", e)
 						if p != nil {
-							p.SetError(fmt.Sprintf("人物 #%d：%v", pp.ID, e))
+							p.SetError(locales.Get("events.personFailed", map[string]any{"id": pp.ID, "detail": e}))
 						}
 						continue
 					}

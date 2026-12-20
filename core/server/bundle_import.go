@@ -16,6 +16,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/config"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 const (
@@ -27,14 +28,14 @@ const (
 func handleBundleImport(cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if taskLocked() {
-			writeError(w, r, http.StatusConflict, "已有任务正在运行")
+			writeError(w, r, http.StatusConflict, locales.Get("errors.taskRunning", nil))
 			return
 		}
 		if !bundleMu.TryLock() {
-			writeError(w, r, http.StatusConflict, "数据包操作正在进行")
+			writeError(w, r, http.StatusConflict, locales.Get("errors.bundleBusy", nil))
 			return
 		}
-		p := newProgress(100, "bundle_import", "导入数据包")
+		p := newProgress(100, "bundle_import", locales.Get("progress.importBundle", nil))
 		p.SetPlan(bundleImportPhasePlan())
 		ok := false
 		defer func() {
@@ -46,12 +47,12 @@ func handleBundleImport(cfg *config.Config) http.HandlerFunc {
 
 		importsDir := filepath.Join(config.Dir(), "imports")
 		if err := os.MkdirAll(importsDir, 0o755); err != nil {
-			writeError(w, r, http.StatusInternalServerError, "无法创建导入目录")
+			writeError(w, r, http.StatusInternalServerError, locales.Get("errors.importDirFailed", nil))
 			return
 		}
 		tmp, err := os.CreateTemp(importsDir, "upload-*.tar")
 		if err != nil {
-			writeError(w, r, http.StatusInternalServerError, "无法创建临时文件")
+			writeError(w, r, http.StatusInternalServerError, locales.Get("errors.tempFileFailed", nil))
 			return
 		}
 		tmpPath := tmp.Name()
@@ -61,21 +62,21 @@ func handleBundleImport(cfg *config.Config) http.HandlerFunc {
 			os.Remove(tmpPath)
 			var maxErr *http.MaxBytesError
 			if errors.As(err, &maxErr) {
-				writeError(w, r, http.StatusRequestEntityTooLarge, "数据包不能超过 1 GiB")
+				writeError(w, r, http.StatusRequestEntityTooLarge, locales.Get("errors.bundleTooLarge", nil))
 				return
 			}
-			writeError(w, r, http.StatusBadRequest, "读取数据包失败")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.readBundleFailed", nil))
 			return
 		}
 		if err := tmp.Close(); err != nil {
 			os.Remove(tmpPath)
-			writeError(w, r, http.StatusInternalServerError, "写入临时文件失败")
+			writeError(w, r, http.StatusInternalServerError, locales.Get("errors.writeTempFailed", nil))
 			return
 		}
 		stat, err := os.Stat(tmpPath)
 		if err != nil || stat.Size() == 0 {
 			os.Remove(tmpPath)
-			writeError(w, r, http.StatusBadRequest, "数据包为空")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.bundleEmpty", nil))
 			return
 		}
 
@@ -91,14 +92,14 @@ func processBundleImport(cfg *config.Config, tarPath string, p *Progress) {
 	defer os.Remove(tarPath)
 	defer func() {
 		if r := recover(); r != nil {
-			p.Send("error", 0, 0, fmt.Sprintf("导入失败：%v", r))
+			p.Send("error", 0, 0, locales.Get("errors.importFailed", map[string]any{"detail": r}))
 		}
 	}()
 
 	importsDir := filepath.Join(config.Dir(), "imports")
 	staging, err := os.MkdirTemp(importsDir, "unpack-*")
 	if err != nil {
-		p.Send("error", 0, 0, "无法创建解包目录")
+		p.Send("error", 0, 0, locales.Get("errors.unpackDirFailed", nil))
 		return
 	}
 	defer os.RemoveAll(staging)
@@ -166,8 +167,8 @@ func processBundleImport(cfg *config.Config, tarPath string, p *Progress) {
 }
 
 func bundleImportPhasePlan() []phaseSpec {
-	specs := splitPhaseRanges(0, 95, "解包", "写入")
-	return append(specs, phaseSpec{Name: "重建索引", Start: 95, End: 100})
+	specs := splitPhaseRanges(0, 95, locales.Get("progress.unpack", nil), locales.Get("progress.write", nil))
+	return append(specs, phaseSpec{Name: locales.Get("progress.rebuildIndex", nil), Start: 95, End: 100})
 }
 
 type countingReader struct {
@@ -222,40 +223,40 @@ func extractBundleTar(tarPath, staging string, progress func(read, total int64),
 			break
 		}
 		if err != nil {
-			return fmt.Errorf("读取 tar 失败：%w", err)
+			return fmt.Errorf("%s", locales.Get("errors.tarReadFailed", map[string]any{"detail": err}))
 		}
 		name := path.Clean(h.Name)
 		if name == "." || path.IsAbs(name) || strings.HasPrefix(name, "../") ||
 			strings.Contains(h.Name, "\\") || strings.ContainsRune(h.Name, 0) {
-			return fmt.Errorf("数据包路径不合法：%s", h.Name)
+			return fmt.Errorf("%s", locales.Get("errors.bundlePathInvalid", map[string]any{"name": h.Name}))
 		}
 		if h.Typeflag == tar.TypeDir {
 			continue
 		}
 		if h.Typeflag != tar.TypeReg {
-			return fmt.Errorf("不支持的条目类型：%s", h.Name)
+			return fmt.Errorf("%s", locales.Get("errors.unsupportedEntryType", map[string]any{"name": h.Name}))
 		}
 		if !safeBundleFile(name) {
-			return fmt.Errorf("不允许的数据文件：%s", name)
+			return fmt.Errorf("%s", locales.Get("errors.disallowedDataFile", map[string]any{"name": name}))
 		}
 		if seen[name] {
-			return fmt.Errorf("重复条目：%s", name)
+			return fmt.Errorf("%s", locales.Get("errors.duplicateEntry", map[string]any{"name": name}))
 		}
 		seen[name] = true
 		if h.Size < 0 || h.Size > bundleImportMax {
-			return fmt.Errorf("文件过大：%s", name)
+			return fmt.Errorf("%s", locales.Get("errors.fileTooLarge", map[string]any{"name": name}))
 		}
 		total += h.Size
 		if total > bundleImportMax {
-			return fmt.Errorf("解包后体积超过 1 GiB")
+			return fmt.Errorf("%s", locales.Get("errors.unpackTooLarge", nil))
 		}
 		files++
 		if files > bundleMaxEntries {
-			return fmt.Errorf("文件数量超过限制")
+			return fmt.Errorf("%s", locales.Get("errors.tooManyFiles", nil))
 		}
 		if name == "manifest.json" {
 			if h.Size > bundleManifestMax {
-				return fmt.Errorf("manifest 过大")
+				return fmt.Errorf("%s", locales.Get("errors.manifestTooLarge", nil))
 			}
 			hasManifest = true
 		} else if strings.HasPrefix(name, "api/") || strings.HasPrefix(name, "images/") {
@@ -264,7 +265,7 @@ func extractBundleTar(tarPath, staging string, progress func(read, total int64),
 
 		target := filepath.Join(staging, filepath.FromSlash(name))
 		if !pathWithin(staging, target) {
-			return fmt.Errorf("数据包路径不合法：%s", name)
+			return fmt.Errorf("%s", locales.Get("errors.bundlePathInvalid", map[string]any{"name": name}))
 		}
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 			return err
@@ -275,7 +276,7 @@ func extractBundleTar(tarPath, staging string, progress func(read, total int64),
 		}
 		if _, err := io.CopyN(out, tr, h.Size); err != nil {
 			out.Close()
-			return fmt.Errorf("读取文件失败：%s", name)
+			return fmt.Errorf("%s", locales.Get("errors.readFileFailed", map[string]any{"name": name}))
 		}
 		if err := out.Close(); err != nil {
 			return err
@@ -284,10 +285,10 @@ func extractBundleTar(tarPath, staging string, progress func(read, total int64),
 	}
 	report(true)
 	if !hasManifest {
-		return fmt.Errorf("缺少 manifest.json")
+		return fmt.Errorf("%s", locales.Get("errors.manifestMissing", nil))
 	}
 	if !hasData {
-		return fmt.Errorf("数据包没有可导入的数据")
+		return fmt.Errorf("%s", locales.Get("errors.bundleNoData", nil))
 	}
 	data, err := os.ReadFile(filepath.Join(staging, "manifest.json"))
 	if err != nil {
@@ -297,7 +298,7 @@ func extractBundleTar(tarPath, staging string, progress func(read, total int64),
 		Format string `json:"format"`
 	}
 	if json.Unmarshal(data, &m) != nil || m.Format != bundleFormat {
-		return fmt.Errorf("manifest 格式不合法")
+		return fmt.Errorf("%s", locales.Get("errors.manifestInvalid", nil))
 	}
 	return nil
 }
@@ -413,7 +414,7 @@ func commitBundle(staging, dd string, progress func(done, total int), canceled f
 		case strings.HasPrefix(rel, "images/"):
 			target = filepath.Join(dd, filepath.FromSlash(rel))
 		default:
-			return fmt.Errorf("未知数据文件：%s", rel)
+			return fmt.Errorf("%s", locales.Get("errors.unknownDataFile", map[string]any{"name": rel}))
 		}
 		data, err := os.ReadFile(path)
 		if err != nil {

@@ -12,6 +12,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/locales"
 )
 
 type phaseSpec struct {
@@ -29,7 +30,7 @@ type Progress struct {
 	Label        string `json:"label"`  // e.g. "拉取动画 #51", "刷新全部"
 	Phase        int    `json:"phase"`  // current phase number (1-based)
 	Phases       int    `json:"phases"` // total number of phases
-	PhaseName    string `json:"name"`   // human-readable phase name, e.g. "下载角色图像"
+	PhaseName    string `json:"name"`   // human-readable phase name, e.g. locales.Get("progress.downloadCharacterImages", nil)
 	Percent      int    `json:"percent"`
 	started      time.Time
 	closed       bool
@@ -272,7 +273,7 @@ func (p *Progress) Send(step string, done, total int, status string) {
 	})
 	if e != nil {
 		log.Error("progress send marshal", "err", e)
-		events.Bus.Error("进度数据序列化失败")
+		events.Bus.Error(locales.Get("events.progressSerializeFailed", nil))
 		return
 	}
 	select {
@@ -330,7 +331,7 @@ func (p *Progress) sendProgress(percent int, done, total int, status string, has
 	data, e := json.Marshal(payload)
 	if e != nil {
 		log.Error("progress send marshal", "err", e)
-		events.Bus.Error("进度数据序列化失败")
+		events.Bus.Error(locales.Get("events.progressSerializeFailed", nil))
 		return
 	}
 	select {
@@ -419,7 +420,7 @@ func handleActiveTasks(w http.ResponseWriter, r *http.Request) {
 func handleProgress(w http.ResponseWriter, r *http.Request) {
 	p := getProgress(r.PathValue("id"))
 	if p == nil {
-		writeError(w, r, http.StatusNotFound, "task not found")
+		writeError(w, r, http.StatusNotFound, locales.Get("errors.taskNotFound", nil))
 		return
 	}
 	w.Header().Set("Content-Type", "text/event-stream")

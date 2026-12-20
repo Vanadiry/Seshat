@@ -20,6 +20,7 @@ import (
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // seshatTrackerMu 串行化 _seshat.json 的读改写，避免并发追加互相覆盖
@@ -228,8 +229,8 @@ func forceRefresh(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, p *
 }
 
 func trackerPhasePlan() []phaseSpec {
-	specs := splitPhaseRanges(0, 95, "拉取动画数据", "下载条目图像", "下载角色图像", "下载人物图像")
-	return append(specs, phaseSpec{Name: "建立索引", Start: 95, End: 100})
+	specs := splitPhaseRanges(0, 95, locales.Get("progress.fetchAnimeData", nil), locales.Get("progress.downloadSubjectImages", nil), locales.Get("progress.downloadCharacterImages", nil), locales.Get("progress.downloadPersonImages", nil))
+	return append(specs, phaseSpec{Name: locales.Get("progress.buildIndex", nil), Start: 95, End: 100})
 }
 
 // refreshAllTrackers 刷新全部 Tracker 列表
@@ -281,7 +282,7 @@ func addToSeshatTracker(sid int) {
 	path := filepath.Join(config.Dir(), "tracker", "_seshat.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		log.Error("tracker mkdir", "err", err)
-		events.Bus.Error("Tracker 写入失败")
+		events.Bus.Error(locales.Get("events.trackerWriteFailed", nil))
 		return
 	}
 	var data struct {
@@ -292,12 +293,12 @@ func addToSeshatTracker(sid int) {
 	if err != nil {
 		if !os.IsNotExist(err) {
 			log.Error("tracker read", "sid", sid, "err", err)
-			events.Bus.Error("Tracker 写入失败")
+			events.Bus.Error(locales.Get("events.trackerWriteFailed", nil))
 			return
 		}
 	} else if err := json.Unmarshal(raw, &data); err != nil {
 		log.Error("tracker parse", "sid", sid, "err", err)
-		events.Bus.Error("Tracker 文件格式错误，已忽略")
+		events.Bus.Error(locales.Get("events.trackerFormatInvalid", nil))
 		return
 	}
 	if data.Name == "" {
@@ -312,12 +313,12 @@ func addToSeshatTracker(sid int) {
 	result, err := json.MarshalIndent(data, "", "  ")
 	if err != nil {
 		log.Error("tracker marshal indent", "sid", sid, "err", err)
-		events.Bus.Error("Tracker 写入失败")
+		events.Bus.Error(locales.Get("events.trackerWriteFailed", nil))
 		return
 	}
 	if err := store.WriteAtomic(path, result, 0o644); err != nil {
 		log.Error("tracker write", "sid", sid, "err", err)
-		events.Bus.Error("Tracker 写入失败")
+		events.Bus.Error(locales.Get("events.trackerWriteFailed", nil))
 	}
 }
 
@@ -443,17 +444,17 @@ func handleTrackerCreate(cfg *config.Config) http.HandlerFunc {
 			id = name
 		}
 		if id == "" || !validTrackerName(id) {
-			writeError(w, r, 400, "Tracker ID 不合法，仅允许大小写字母、数字、短横线和下划线")
+			writeError(w, r, 400, locales.Get("errors.trackerIDInvalid", nil))
 			return
 		}
 		if reservedTrackerID(id) {
-			writeError(w, r, 400, "Tracker ID 为保留名称")
+			writeError(w, r, 400, locales.Get("errors.trackerReserved", nil))
 			return
 		}
 		td := cfg.TrackerDir()
 		for _, ext := range []string{".toml", ".json"} {
 			if _, err := os.Stat(filepath.Join(td, id+ext)); err == nil {
-				writeError(w, r, 409, "Tracker 已存在")
+				writeError(w, r, 409, locales.Get("errors.trackerExists", nil))
 				return
 			}
 		}
@@ -461,13 +462,13 @@ func handleTrackerCreate(cfg *config.Config) http.HandlerFunc {
 			name = id
 		}
 		if err := os.MkdirAll(td, 0o755); err != nil {
-			writeError(w, r, 500, "无法创建 Tracker 目录")
+			writeError(w, r, 500, locales.Get("errors.createTrackerDirFailed", nil))
 			return
 		}
 		tmpl := config.TrackerFileContent(id, name)
 		if err := store.WriteAtomic(filepath.Join(td, id+".toml"), []byte(tmpl), 0o644); err != nil {
 			log.Error("tracker create write", "err", err)
-			writeError(w, r, 500, "无法写入 Tracker 文件")
+			writeError(w, r, 500, locales.Get("errors.writeTrackerFailed", nil))
 			return
 		}
 		writeJSON(w, map[string]string{"status": "created", "id": id, "name": name})
@@ -484,7 +485,7 @@ func handleImportCollections(dd string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		data, err := os.ReadFile(filepath.Join(userDir(dd), "collections.json"))
 		if err != nil {
-			writeError(w, r, 400, "collections not found")
+			writeError(w, r, 400, locales.Get("errors.collectionsNotFound", nil))
 			return
 		}
 		var coll struct {
@@ -494,7 +495,7 @@ func handleImportCollections(dd string) http.HandlerFunc {
 			} `json:"data"`
 		}
 		if json.Unmarshal(data, &coll) != nil {
-			writeError(w, r, 400, "invalid collections data")
+			writeError(w, r, 400, locales.Get("errors.invalidCollectionsData", nil))
 			return
 		}
 		seen := map[int]bool{}
@@ -508,19 +509,19 @@ func handleImportCollections(dd string) http.HandlerFunc {
 		}
 		td := filepath.Join(config.Dir(), "tracker")
 		if err := os.MkdirAll(td, 0o755); err != nil {
-			writeError(w, r, 500, "无法创建 Tracker 目录")
+			writeError(w, r, 500, locales.Get("errors.createTrackerDirFailed", nil))
 			return
 		}
 		trackerData, err := json.Marshal(map[string]any{"name": "user", "subjects": ids})
 		if err != nil {
 			log.Error("import collections marshal", "err", err)
-			events.Bus.Error("收藏列表同步失败")
-			writeError(w, r, 500, "internal error")
+			events.Bus.Error(locales.Get("events.collectionsSyncFailed", nil))
+			writeError(w, r, 500, locales.Get("errors.internalError", nil))
 			return
 		}
 		if err := store.WriteAtomic(filepath.Join(td, "user.json"), trackerData, 0o644); err != nil {
 			log.Error("import collections write", "err", err)
-			writeError(w, r, 500, "无法写入 Tracker 文件")
+			writeError(w, r, 500, locales.Get("errors.writeTrackerFailed", nil))
 			return
 		}
 		writeJSON(w, map[string]any{"status": "ok", "count": len(ids)})

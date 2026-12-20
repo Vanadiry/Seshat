@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"net/http"
 	"path/filepath"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func handleFetchAll(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) http.HandlerFunc {
@@ -38,20 +38,20 @@ func handleFetchDeep(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) 
 			return
 		}
 		if !req.ConfirmClean {
-			writeError(w, r, http.StatusBadRequest, "重建全部需要确认")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.rebuildConfirm", nil))
 			return
 		}
 		if taskLocked() {
-			writeError(w, r, 409, "已有任务正在运行")
+			writeError(w, r, 409, locales.Get("errors.taskRunning", nil))
 			return
 		}
-		p := newProgress(100, "rebuild_all", "重建全部")
+		p := newProgress(100, "rebuild_all", locales.Get("progress.rebuildAll", nil))
 		go func() {
 			defer p.Finish()
 			defer func() {
 				if r := recover(); r != nil {
 					log.Error("goroutine panic", "panic", r)
-					events.Bus.Error(fmt.Sprintf("任务发生意外错误：%v", r))
+					events.Bus.Error(locales.Get("events.taskPanic", map[string]any{"detail": r}))
 				}
 			}()
 			forceRefresh(cfg, bg.WithContext(p.Context()), dd, imgDir, p)
@@ -94,17 +94,17 @@ func handleFetchUser(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) 
 			return
 		}
 		if taskLocked() {
-			writeError(w, r, 409, "已有任务正在运行")
+			writeError(w, r, 409, locales.Get("errors.taskRunning", nil))
 			return
 		}
-		p := newProgress(100, "fetch_user", "拉取用户数据")
-		p.SetPlan(splitPhaseRanges(0, 100, "拉取用户信息", "拉取用户头像", "拉取用户收藏"))
+		p := newProgress(100, "fetch_user", locales.Get("progress.fetchUserData", nil))
+		p.SetPlan(splitPhaseRanges(0, 100, locales.Get("progress.fetchUserInfo", nil), locales.Get("progress.fetchUserAvatar", nil), locales.Get("progress.fetchUserCollections", nil)))
 		go func() {
 			defer p.Finish()
 			defer func() {
 				if r := recover(); r != nil {
 					log.Error("goroutine panic", "panic", r)
-					events.Bus.Error(fmt.Sprintf("任务发生意外错误：%v", r))
+					events.Bus.Error(locales.Get("events.taskPanic", map[string]any{"detail": r}))
 				}
 			}()
 			taskBg := bg.WithContext(p.Context())
@@ -115,8 +115,8 @@ func handleFetchUser(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) 
 					return
 				}
 				log.Warn("user info fetch failed", "user", uname, "err", err)
-				p.SetError("拉取用户信息失败")
-				p.SendPhaseStep(1, 1, "失败")
+				p.SetError(locales.Get("progress.fetchUserInfoFailed", nil))
+				p.SendPhaseStep(1, 1, locales.Get("progress.failed", nil))
 			} else {
 				p.SendPhaseStep(1, 1, "")
 			}
@@ -131,8 +131,8 @@ func handleFetchUser(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) 
 					return
 				}
 				log.Warn("user avatar fetch failed", "user", uname, "err", err)
-				p.SetError("拉取用户头像失败")
-				p.SendPhaseStep(1, 1, "失败")
+				p.SetError(locales.Get("progress.fetchUserAvatarFailed", nil))
+				p.SendPhaseStep(1, 1, locales.Get("progress.failed", nil))
 			} else {
 				p.SendPhaseStep(1, 1, "")
 			}
@@ -147,8 +147,8 @@ func handleFetchUser(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) 
 					return
 				}
 				log.Warn("user collections fetch failed", "user", uname, "err", err)
-				p.SetError("拉取收藏列表失败")
-				p.SendPhaseStep(1, 1, "失败")
+				p.SetError(locales.Get("progress.fetchCollectionsFailed", nil))
+				p.SendPhaseStep(1, 1, locales.Get("progress.failed", nil))
 			} else {
 				p.SendPhaseStep(1, 1, "")
 			}
@@ -193,23 +193,23 @@ func handleFetchUpdate(cfg *config.Config, bg *bangumi.Client, dd, imgDir string
 func handleFetchIndex(dd string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if taskLocked() {
-			writeError(w, r, 409, "已有任务正在运行")
+			writeError(w, r, 409, locales.Get("errors.taskRunning", nil))
 			return
 		}
-		p := newProgress(100, "rebuild_index", "重建索引")
+		p := newProgress(100, "rebuild_index", locales.Get("progress.rebuildIndex", nil))
 		p.SetPlan([]phaseSpec{
-			{Name: "扫描条目", Start: 0, End: 40},
-			{Name: "扫描角色", Start: 40, End: 55},
-			{Name: "扫描人物", Start: 55, End: 70},
-			{Name: "保存标签和名称索引", Start: 70, End: 80},
-			{Name: "重建图片索引", Start: 80, End: 100},
+			{Name: locales.Get("events.scanSubjects", nil), Start: 0, End: 40},
+			{Name: locales.Get("events.scanCharacters", nil), Start: 40, End: 55},
+			{Name: locales.Get("events.scanPersons", nil), Start: 55, End: 70},
+			{Name: locales.Get("progress.saveTagsNames", nil), Start: 70, End: 80},
+			{Name: locales.Get("events.rebuildImageIndex", nil), Start: 80, End: 100},
 		})
 		go func() {
 			defer p.Finish()
 			defer func() {
 				if r := recover(); r != nil {
 					log.Error("goroutine panic", "panic", r)
-					events.Bus.Error(fmt.Sprintf("任务发生意外错误：%v", r))
+					events.Bus.Error(locales.Get("events.taskPanic", map[string]any{"detail": r}))
 				}
 			}()
 			buildIndexesPhased(dd, p)

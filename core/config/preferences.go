@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // Preferences 运行时的扁平偏好结构
@@ -15,6 +16,7 @@ type Preferences struct {
 	Username      string
 	SubjectSort   string
 	AutoLinkNames string
+	Language      string
 }
 
 // prefsDefaults 偏好项的默认值
@@ -24,12 +26,24 @@ var prefsDefaults = map[string]string{
 	"username":        "",
 	"subject_sort":    "elo",
 	"auto_link_names": "true",
+	"language":        "auto",
 }
 
 var DefaultPreferences = Preferences{
 	PreferLang:    "original",
 	SubjectSort:   "elo",
 	AutoLinkNames: "true",
+	Language:      "auto",
+}
+
+// InitLanguage 在配置校验前根据偏好初始化当前语言
+func InitLanguage() {
+	pref, err := LoadPreferences()
+	lang := "auto"
+	if err == nil && pref != nil && pref.Language != "" {
+		lang = pref.Language
+	}
+	locales.SetCurrent(locales.Resolve(lang))
 }
 
 func PrefDir() string  { return filepath.Join(Dir(), "user", "settings") }
@@ -84,6 +98,7 @@ func LoadPreferences() (*Preferences, error) {
 		Username:      defMap["username"],
 		SubjectSort:   defMap["subject_sort"],
 		AutoLinkNames: defMap["auto_link_names"],
+		Language:      defMap["language"],
 	}, nil
 }
 

@@ -10,6 +10,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // TagInfo 标签的条目数量和条目 ID
@@ -36,12 +37,12 @@ func SaveJSON(path string, v any) {
 	data, err := json.Marshal(v)
 	if err != nil {
 		log.Error("saveJSON marshal", "path", path, "err", err)
-		events.Bus.Error("索引文件保存失败")
+		events.Bus.Error(locales.Get("events.indexSaveFailed", nil))
 		return
 	}
 	if err := store.WriteAtomic(path, data, 0o644); err != nil {
 		log.Error("saveJSON write", "path", path, "err", err)
-		events.Bus.Error("索引文件保存失败")
+		events.Bus.Error(locales.Get("events.indexSaveFailed", nil))
 		return
 	}
 	ClearCache(path)
@@ -93,7 +94,7 @@ func Build(dd string, report func(step, total int, name string), canceled func()
 	tags := map[string]TagInfo{}
 
 	// 扫描条目
-	reportStep(0, 5, "扫描条目")
+	reportStep(0, 5, locales.Get("events.scanSubjects", nil))
 	ScanAPIDir(dd, "subjects", func(path string) {
 		if stopped() {
 			return
@@ -132,7 +133,7 @@ func Build(dd string, report func(step, total int, name string), canceled func()
 		return
 	}
 	// 扫描角色
-	reportStep(1, 5, "扫描角色")
+	reportStep(1, 5, locales.Get("events.scanCharacters", nil))
 	ScanAPIDir(dd, "characters", func(path string) {
 		if stopped() {
 			return
@@ -169,7 +170,7 @@ func Build(dd string, report func(step, total int, name string), canceled func()
 		return
 	}
 	// 扫描人物
-	reportStep(2, 5, "扫描人物")
+	reportStep(2, 5, locales.Get("events.scanPersons", nil))
 	ScanAPIDir(dd, "persons", func(path string) {
 		if stopped() {
 			return
@@ -206,7 +207,7 @@ func Build(dd string, report func(step, total int, name string), canceled func()
 		return
 	}
 	// 保存标签
-	reportStep(3, 5, "保存标签")
+	reportStep(3, 5, locales.Get("events.saveTags", nil))
 	SaveJSON(store.IndexFile(dd, "tags.json"), tags)
 	buildNameIndex(dd, "subjects")
 	buildNameIndex(dd, "characters")
@@ -216,7 +217,7 @@ func Build(dd string, report func(step, total int, name string), canceled func()
 		return
 	}
 	// 从磁盘重建图片索引
-	reportStep(4, 5, "重建图片索引")
+	reportStep(4, 5, locales.Get("events.rebuildImageIndex", nil))
 	RebuildImageIndex(dd)
 
 	log.Info("rebuild complete", "subjects", len(subjects), "chars", len(chars), "persons", len(persons), "tags", len(tags))
@@ -241,13 +242,13 @@ func buildPersonNames(dd string) {
 	result, err := json.Marshal(m)
 	if err != nil {
 		log.Error("persons name index marshal", "err", err)
-		events.Bus.Error("人物名称索引生成失败")
+		events.Bus.Error(locales.Get("events.personNamesGenFailed", nil))
 		return
 	}
 	namePath := store.IndexFile(dd, "persons_name.json")
 	if err := store.WriteAtomic(namePath, result, 0o644); err != nil {
 		log.Error("persons name index write", "err", err)
-		events.Bus.Error("人物名称索引写入失败")
+		events.Bus.Error(locales.Get("events.personNamesWriteFailed", nil))
 	}
 	ClearCache(namePath)
 	log.Info("persons_name.json built", "count", len(m))
@@ -272,13 +273,13 @@ func buildNameIndex(dd, domain string) {
 	result, err := json.Marshal(m)
 	if err != nil {
 		log.Error("name index marshal", "domain", domain, "err", err)
-		events.Bus.Error("名称索引生成失败")
+		events.Bus.Error(locales.Get("events.namesGenFailed", nil))
 		return
 	}
 	namePath := store.IndexFile(dd, domain+"_name.json")
 	if err := store.WriteAtomic(namePath, result, 0o644); err != nil {
 		log.Error("name index write", "domain", domain, "err", err)
-		events.Bus.Error("名称索引写入失败")
+		events.Bus.Error(locales.Get("events.namesWriteFailed", nil))
 	}
 	ClearCache(namePath)
 	log.Info("name index built", "domain", domain, "count", len(m))

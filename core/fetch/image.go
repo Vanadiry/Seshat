@@ -13,6 +13,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func DownloadImages(dd string, bg *bangumi.Client, p Progress, phaseBase, concurrency int) {
@@ -244,7 +245,7 @@ func dlMissingSizes(bg *bangumi.Client, kind string, id int, sizes []string, img
 				if !strings.Contains(err.Error(), "placeholder") && !strings.Contains(err.Error(), "HTTP 404") {
 					log.Warn("image download failed", "kind", kind, "id", id, "size", size, "err", err)
 					if p != nil {
-						p.SetError(fmt.Sprintf("图片 %s #%d %s：%v", kind, id, size, err))
+						p.SetError(locales.Get("events.imageFailed", map[string]any{"kind": kind, "id": id, "size": size, "detail": err}))
 					}
 				}
 				return
@@ -257,7 +258,7 @@ func dlMissingSizes(bg *bangumi.Client, kind string, id int, sizes []string, img
 			}
 			if err := store.WriteAtomic(fullPath, data, 0o644); err != nil {
 				log.Error("image write failed", "kind", kind, "id", id, "size", size, "err", err)
-				events.Bus.Error(fmt.Sprintf("图片写入失败 %s #%d %s", kind, id, size))
+				events.Bus.Error(locales.Get("events.imageWriteFailed", map[string]any{"kind": kind, "id": id, "size": size}))
 				return
 			}
 			results <- result{size, relPath}

@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/locales"
 )
 
 const maxBodySize = 1 << 20
@@ -103,12 +104,12 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, v any) bool {
 	if err := json.NewDecoder(r.Body).Decode(v); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			writeError(w, r, http.StatusRequestEntityTooLarge, "请求体过大", map[string]any{
+			writeError(w, r, http.StatusRequestEntityTooLarge, locales.Get("errors.requestBodyTooLarge", nil), map[string]any{
 				"max_bytes": maxErr.Limit,
 			})
 			return false
 		}
-		writeError(w, r, http.StatusBadRequest, "请求体不合法")
+		writeError(w, r, http.StatusBadRequest, locales.Get("errors.requestBodyInvalid", nil))
 		return false
 	}
 	return true

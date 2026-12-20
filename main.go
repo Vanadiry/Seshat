@@ -15,6 +15,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/server"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func openBrowser(url string) {
@@ -38,15 +39,16 @@ func openBrowser(url string) {
 
 // runSeshat 初始化配置并启动服务，返回用于优雅关闭的 http.Server
 func runSeshat() (*http.Server, string) {
+	config.InitLanguage()
 	cfg, err := config.Load()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "SESHAT_ERROR=配置有误")
+		fmt.Fprintf(os.Stderr, "SESHAT_ERROR=%s\n", locales.Get("startup.configInvalid", nil))
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 	if errs := cfg.Validate(); len(errs) > 0 {
 		// SESHAT_ERROR=<标题> 指定错误页标题，其余行作为正文
-		fmt.Fprintln(os.Stderr, "SESHAT_ERROR=配置有误")
+		fmt.Fprintf(os.Stderr, "SESHAT_ERROR=%s\n", locales.Get("startup.configInvalid", nil))
 		for _, e := range errs {
 			fmt.Fprintln(os.Stderr, e)
 		}
@@ -55,12 +57,12 @@ func runSeshat() (*http.Server, string) {
 
 	dd := cfg.DataDir()
 	if err := os.MkdirAll(dd, 0o755); err != nil {
-		fmt.Fprintln(os.Stderr, "SESHAT_ERROR=数据目录不可用")
+		fmt.Fprintf(os.Stderr, "SESHAT_ERROR=%s\n", locales.Get("startup.dataDirUnavailable", nil))
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 	if err := os.MkdirAll(cfg.TrackerDir(), 0o755); err != nil {
-		fmt.Fprintln(os.Stderr, "SESHAT_ERROR=Tracker 目录不可用")
+		fmt.Fprintf(os.Stderr, "SESHAT_ERROR=%s\n", locales.Get("startup.trackerDirUnavailable", nil))
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -82,7 +84,7 @@ func runSeshat() (*http.Server, string) {
 	addr := fmt.Sprintf("%s:%d", cfg.Server.BindAddr, cfg.Server.Port)
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "SESHAT_ERROR=无法监听端口")
+		fmt.Fprintf(os.Stderr, "SESHAT_ERROR=%s\n", locales.Get("startup.listenFailed", nil))
 		fmt.Fprintln(os.Stderr, fmt.Sprintf("%s: %v", addr, err))
 		os.Exit(1)
 	}

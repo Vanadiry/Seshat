@@ -10,6 +10,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 const eloDefault = 1500
@@ -88,9 +89,9 @@ func eloExcludePath() string {
 	return filepath.Join(config.Dir(), "user", "elo", "exclude.toml")
 }
 
-const excludeTemplate = `# ELO 排除名单，此文件中的条目不会被列入评分配对
-ids = []
-`
+func excludeTemplate() string {
+	return locales.Get("elo.excludeHeader", nil) + "\nids = []\n"
+}
 
 // EnsureExcludeFile 确保 ELO 排除文件存在
 func EnsureExcludeFile() {
@@ -98,12 +99,12 @@ func EnsureExcludeFile() {
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			log.Error("elo mkdir", "err", err)
-			events.Bus.Error("ELO 排除列表初始化失败")
+			events.Bus.Error(locales.Get("events.eloExcludeInitFailed", nil))
 			return
 		}
-		if err := store.WriteAtomic(path, []byte(excludeTemplate), 0o644); err != nil {
+		if err := store.WriteAtomic(path, []byte(excludeTemplate()), 0o644); err != nil {
 			log.Error("elo exclude write", "err", err)
-			events.Bus.Error("ELO 排除列表初始化失败")
+			events.Bus.Error(locales.Get("events.eloExcludeInitFailed", nil))
 		}
 	}
 }
@@ -140,18 +141,18 @@ func loadEloData() eloData {
 func saveEloData(d eloData) {
 	if err := os.MkdirAll(filepath.Join(config.Dir(), "user", "elo"), 0o755); err != nil {
 		log.Error("saveEloData mkdir", "err", err)
-		events.Bus.Error("ELO 数据保存失败")
+		events.Bus.Error(locales.Get("events.eloSaveFailed", nil))
 		return
 	}
 	data, err := json.Marshal(d)
 	if err != nil {
 		log.Error("saveEloData marshal", "err", err)
-		events.Bus.Error("ELO 数据保存失败")
+		events.Bus.Error(locales.Get("events.eloSaveFailed", nil))
 		return
 	}
 	if err := store.WriteAtomic(eloDataPath(), data, 0o644); err != nil {
 		log.Error("saveEloData write", "err", err)
-		events.Bus.Error("ELO 数据保存失败")
+		events.Bus.Error(locales.Get("events.eloSaveFailed", nil))
 	}
 }
 
@@ -171,17 +172,17 @@ func loadELOHistory() []eloHistory {
 func saveELOHistory(h []eloHistory) {
 	if err := os.MkdirAll(filepath.Join(config.Dir(), "user", "elo"), 0o755); err != nil {
 		log.Error("saveELOHistory mkdir", "err", err)
-		events.Bus.Error("ELO 历史保存失败")
+		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 		return
 	}
 	data, err := json.Marshal(h)
 	if err != nil {
 		log.Error("saveELOHistory marshal", "err", err)
-		events.Bus.Error("ELO 历史保存失败")
+		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 		return
 	}
 	if err := store.WriteAtomic(eloHistoryPath(), data, 0o644); err != nil {
 		log.Error("saveELOHistory write", "err", err)
-		events.Bus.Error("ELO 历史保存失败")
+		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 	}
 }

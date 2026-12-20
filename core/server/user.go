@@ -12,6 +12,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func userDir(dd string) string { return filepath.Join(dd, "user") }
@@ -28,12 +29,12 @@ func configuredUsername() (string, bool) {
 func requirePathUsername(w http.ResponseWriter, r *http.Request) (string, bool) {
 	want, ok := configuredUsername()
 	if !ok {
-		writeError(w, r, http.StatusInternalServerError, "读取用户配置失败")
+		writeError(w, r, http.StatusInternalServerError, locales.Get("errors.userConfigReadFailed", nil))
 		return "", false
 	}
 	got := r.PathValue("username")
 	if want == "" || got != want {
-		writeNotFound(w, r, "用户不存在")
+		writeNotFound(w, r, locales.Get("errors.userNotFound", nil))
 		return "", false
 	}
 	return got, true
@@ -47,12 +48,12 @@ func handleUser(dd string) http.HandlerFunc {
 		}
 		data, err := os.ReadFile(filepath.Join(userDir(dd), "info.json"))
 		if err != nil {
-			writeNotFound(w, r, "用户信息不存在")
+			writeNotFound(w, r, locales.Get("errors.userInfoNotFound", nil))
 			return
 		}
 		var m map[string]any
 		if json.Unmarshal(data, &m) != nil {
-			writeError(w, r, http.StatusInternalServerError, "用户信息解析失败")
+			writeError(w, r, http.StatusInternalServerError, locales.Get("errors.userInfoParseFailed", nil))
 			return
 		}
 		delete(m, "avatar")
@@ -66,7 +67,7 @@ func handleUser(dd string) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		if err := json.NewEncoder(w).Encode(m); err != nil {
 			log.Error("user json encode", "err", err)
-			events.Bus.Error("用户数据响应失败")
+			events.Bus.Error(locales.Get("events.userResponseFailed", nil))
 		}
 	}
 }
@@ -83,7 +84,7 @@ func serveUserAvatar(dd string) http.HandlerFunc {
 				return
 			}
 		}
-		writeNotFound(w, r, "用户头像不存在")
+		writeNotFound(w, r, locales.Get("errors.avatarNotFound", nil))
 	}
 }
 
@@ -138,7 +139,7 @@ func handleCollectionSummary(w http.ResponseWriter, r *http.Request, dd string) 
 	}
 	var coll collectionFile
 	if json.Unmarshal(data, &coll) != nil {
-		writeError(w, r, http.StatusInternalServerError, "收藏数据解析失败")
+		writeError(w, r, http.StatusInternalServerError, locales.Get("errors.collectionsParseFailed", nil))
 		return
 	}
 	list := make([]map[string]any, 0, len(coll.Data))
@@ -160,7 +161,7 @@ func handleUserCollections(dd string) http.HandlerFunc {
 		}
 		view := r.URL.Query().Get("view")
 		if view != "" && view != "summary" {
-			writeError(w, r, http.StatusBadRequest, "view 不合法")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "view"}))
 			return
 		}
 		if view == "summary" {
@@ -175,28 +176,28 @@ func handleUserCollections(dd string) http.HandlerFunc {
 		}
 		var coll collectionFile
 		if json.Unmarshal(data, &coll) != nil {
-			writeError(w, r, http.StatusInternalServerError, "收藏数据解析失败")
+			writeError(w, r, http.StatusInternalServerError, locales.Get("errors.collectionsParseFailed", nil))
 			return
 		}
 
 		subjectType, ok := queryInt(r, "subject_type", -1, 0, -1)
 		if !ok {
-			writeError(w, r, http.StatusBadRequest, "subject_type 不合法")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "subject_type"}))
 			return
 		}
 		collType, ok := queryInt(r, "type", -1, 0, -1)
 		if !ok {
-			writeError(w, r, http.StatusBadRequest, "type 不合法")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "type"}))
 			return
 		}
 		limit, ok := queryInt(r, "limit", -1, 1, 100)
 		if !ok {
-			writeError(w, r, http.StatusBadRequest, "limit 不合法")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "limit"}))
 			return
 		}
 		offset, ok := queryInt(r, "offset", 0, 0, -1)
 		if !ok {
-			writeError(w, r, http.StatusBadRequest, "offset 不合法")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "offset"}))
 			return
 		}
 

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"github.com/vanadiry/seshat/locales"
 )
 
 func writePrefs(t *testing.T, m map[string]string) {
@@ -107,4 +109,28 @@ func TestBuildPrefsKV(t *testing.T) {
 	if kv["prefer_lang"] != "original" {
 		t.Fatalf("空值应回落到默认值: %q", kv["prefer_lang"])
 	}
+}
+
+func TestPreferencesLanguage(t *testing.T) {
+	t.Setenv("SESHAT_HOME", t.TempDir())
+	pref, err := LoadPreferences()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pref.Language != "auto" {
+		t.Fatalf("默认语言 = %q", pref.Language)
+	}
+	writePrefs(t, map[string]string{"language": "en-US"})
+	pref, err = LoadPreferences()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pref.Language != "en-US" {
+		t.Fatalf("语言 = %q", pref.Language)
+	}
+	InitLanguage()
+	if got := locales.Current(); got != "en-US" {
+		t.Fatalf("当前语言 = %q", got)
+	}
+	locales.SetCurrent(locales.Default)
 }

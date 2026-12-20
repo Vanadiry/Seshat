@@ -3,12 +3,12 @@ package fetch
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"sync"
 
 	"github.com/vanadiry/seshat/core/bangumi"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // putData 写入数据并在失败时上报，返回是否成功
@@ -16,7 +16,7 @@ func putData(dd, key string, data []byte, p Progress) bool {
 	if err := store.Put(dd, key, data); err != nil {
 		log.Error("data write failed", "key", key, "err", err)
 		if p != nil {
-			p.SetError(fmt.Sprintf("数据写入失败 %s：%v", key, err))
+			p.SetError(locales.Get("events.dataWriteFailed", map[string]any{"key": key, "detail": err}))
 		}
 		return false
 	}

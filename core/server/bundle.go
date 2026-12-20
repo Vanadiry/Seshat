@@ -18,6 +18,7 @@ import (
 	"github.com/vanadiry/seshat/core/config"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 const bundleFormat = "seshat-bundle"
@@ -85,11 +86,11 @@ type bundleCollector struct {
 func handleBundleExport(cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if taskLocked() {
-			writeError(w, r, http.StatusConflict, "已有任务正在运行")
+			writeError(w, r, http.StatusConflict, locales.Get("errors.taskRunning", nil))
 			return
 		}
 		if !bundleMu.TryLock() {
-			writeError(w, r, http.StatusConflict, "数据包操作正在进行")
+			writeError(w, r, http.StatusConflict, locales.Get("errors.bundleBusy", nil))
 			return
 		}
 		defer bundleMu.Unlock()
@@ -104,7 +105,7 @@ func handleBundleExport(cfg *config.Config) http.HandlerFunc {
 			return
 		}
 		if len(ids) == 0 {
-			writeError(w, r, http.StatusBadRequest, "没有可导出的条目")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.noExportEntries", nil))
 			return
 		}
 		result, err := exportBundle(r.Context(), cfg, ids, strings.TrimSpace(req.Description))
@@ -113,18 +114,18 @@ func handleBundleExport(cfg *config.Config) http.HandlerFunc {
 				return
 			}
 			if err == errNoBundleData {
-				writeError(w, r, http.StatusBadRequest, "没有可导出的本地条目")
+				writeError(w, r, http.StatusBadRequest, locales.Get("errors.noExportLocalEntries", nil))
 				return
 			}
 			log.Error("bundle export", "err", err)
-			writeError(w, r, http.StatusInternalServerError, "导出数据包失败")
+			writeError(w, r, http.StatusInternalServerError, locales.Get("errors.exportFailed", nil))
 			return
 		}
 		writeJSON(w, result)
 	}
 }
 
-var errNoBundleData = fmt.Errorf("没有可导出的本地条目")
+var errNoBundleData = errors.New("no bundle data")
 
 func bundleRootIDs(cfg *config.Config, req bundleExportRequest) ([]int, error) {
 	seen := map[int]bool{}
@@ -132,11 +133,11 @@ func bundleRootIDs(cfg *config.Config, req bundleExportRequest) ([]int, error) {
 	switch req.Source {
 	case "ids":
 		if len(req.IDs) == 0 {
-			return nil, fmt.Errorf("ids 不能为空")
+			return nil, errors.New(locales.Get("errors.idsEmpty", nil))
 		}
 		for _, id := range req.IDs {
 			if id <= 0 {
-				return nil, fmt.Errorf("ID 必须大于 0")
+				return nil, errors.New(locales.Get("errors.idPositive", nil))
 			}
 			if !seen[id] {
 				seen[id] = true
@@ -145,15 +146,15 @@ func bundleRootIDs(cfg *config.Config, req bundleExportRequest) ([]int, error) {
 		}
 	case "trackers":
 		if len(req.Trackers) == 0 {
-			return nil, fmt.Errorf("trackers 不能为空")
+			return nil, errors.New(locales.Get("errors.trackersEmpty", nil))
 		}
 		for _, name := range req.Trackers {
 			if !validTrackerName(name) {
-				return nil, fmt.Errorf("Tracker 名称不合法：%s", name)
+				return nil, fmt.Errorf("%s", locales.Get("errors.trackerNameInvalid", map[string]any{"name": name}))
 			}
 		}
 		if missing := missingTrackerNames(cfg, req.Trackers); len(missing) > 0 {
-			return nil, fmt.Errorf("未找到 Tracker：%s", strings.Join(missing, "、"))
+			return nil, fmt.Errorf("%s", locales.Get("errors.trackerNotFound", map[string]any{"names": strings.Join(missing, locales.Get("common.listSeparator", nil))}))
 		}
 		for _, id := range trackerIDsByNames(cfg, req.Trackers) {
 			if id > 0 && !seen[id] {
@@ -162,7 +163,7 @@ func bundleRootIDs(cfg *config.Config, req bundleExportRequest) ([]int, error) {
 			}
 		}
 	default:
-		return nil, fmt.Errorf("source 不合法")
+		return nil, errors.New(locales.Get("errors.sourceInvalid", nil))
 	}
 	sort.Ints(ids)
 	return ids, nil

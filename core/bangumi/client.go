@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/locales"
 )
 
 var defaultTransport = &http.Transport{
@@ -23,6 +25,13 @@ var defaultTransport = &http.Transport{
 	// 缺少此项时 ALPN 仍协商出 h2，响应按 HTTP/1.x 解析，报 malformed HTTP response
 	ForceAttemptHTTP2: true,
 }
+
+var ErrTokenExpired error = tokenExpiredError{}
+
+type tokenExpiredError struct{}
+
+func (tokenExpiredError) Error() string        { return locales.Get("errors.tokenExpired", nil) }
+func (tokenExpiredError) Is(target error) bool { return target == ErrTokenExpired }
 
 type Client struct {
 	http      *http.Client
@@ -161,7 +170,7 @@ func (c *Client) GetRaw(urlPath string) ([]byte, error) {
 		if strings.Contains(err.Error(), "HTTP 404") || strings.Contains(err.Error(), "HTTP 400") {
 			return nil, err
 		}
-		if strings.Contains(err.Error(), "令牌") {
+		if errors.Is(err, ErrTokenExpired) {
 			return nil, err
 		}
 	}
@@ -188,7 +197,7 @@ func (c *Client) doGetRaw(url string) ([]byte, error) {
 		}
 		err := fmt.Errorf("HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 		if resp.StatusCode == http.StatusUnauthorized && c.tokenFunc != nil && c.tokenFunc() != "" {
-			err = fmt.Errorf("令牌已失效，任务无法继续")
+			err = ErrTokenExpired
 		}
 		return nil, err
 	}
@@ -224,7 +233,7 @@ func (c *Client) PostRaw(urlPath string, body any) ([]byte, error) {
 		if strings.Contains(err.Error(), "HTTP 404") || strings.Contains(err.Error(), "HTTP 400") {
 			return nil, err
 		}
-		if strings.Contains(err.Error(), "令牌") {
+		if errors.Is(err, ErrTokenExpired) {
 			return nil, err
 		}
 	}
@@ -252,7 +261,7 @@ func (c *Client) doPostRaw(url string, payload []byte) ([]byte, error) {
 		}
 		err := fmt.Errorf("HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 		if resp.StatusCode == http.StatusUnauthorized && c.tokenFunc != nil && c.tokenFunc() != "" {
-			err = fmt.Errorf("令牌已失效，任务无法继续")
+			err = ErrTokenExpired
 		}
 		return nil, err
 	}

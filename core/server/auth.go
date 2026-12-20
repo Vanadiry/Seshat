@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/vanadiry/seshat/core/config"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // withAPIToken 校验本地 API 的 POST 请求令牌
@@ -20,7 +21,7 @@ func withAPIToken(cfg *config.Config) func(http.Handler) http.Handler {
 			}
 			got := r.Header.Get("X-Seshat-Token")
 			if subtle.ConstantTimeCompare([]byte(got), []byte(token)) != 1 {
-				writeError(w, r, http.StatusForbidden, "缺少 API 令牌或令牌不合法")
+				writeError(w, r, http.StatusForbidden, locales.Get("errors.missingAPIToken", nil))
 				return
 			}
 			next.ServeHTTP(w, r)

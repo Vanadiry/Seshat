@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/vanadiry/seshat/locales"
 	"net/http"
 	"net/url"
 	"os/exec"
@@ -30,12 +31,12 @@ func handleOpenURL(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if body.URL == "" {
-		writeError(w, r, http.StatusBadRequest, "missing url")
+		writeError(w, r, http.StatusBadRequest, locales.Get("errors.missingURL", nil))
 		return
 	}
 	u, ok := parseHTTPURL(body.URL)
 	if !ok {
-		writeError(w, r, http.StatusBadRequest, "only http/https URLs are allowed")
+		writeError(w, r, http.StatusBadRequest, locales.Get("errors.onlyHTTP", nil))
 		return
 	}
 	OpenBrowser(u.String())

@@ -8,6 +8,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/bangumi"
 	"github.com/vanadiry/seshat/core/config"
+	"github.com/vanadiry/seshat/locales"
 )
 
 type upstreamSearchItem struct {
@@ -21,7 +22,7 @@ type upstreamSearchItem struct {
 func handleUpstreamSearch(cfg *config.Config, bg *bangumi.Client) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if cfg.Upstream.BaseURL == "" {
-			writeError(w, r, http.StatusBadRequest, "未配置上游地址")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.upstreamNotConfigured", nil))
 			return
 		}
 		var req struct {
@@ -35,7 +36,7 @@ func handleUpstreamSearch(cfg *config.Config, bg *bangumi.Client) http.HandlerFu
 		}
 		keyword := strings.TrimSpace(req.Keyword)
 		if keyword == "" {
-			writeError(w, r, http.StatusBadRequest, "关键词不能为空")
+			writeError(w, r, http.StatusBadRequest, locales.Get("errors.keywordEmpty", nil))
 			return
 		}
 		limit := req.Limit
@@ -58,14 +59,14 @@ func handleUpstreamSearch(cfg *config.Config, bg *bangumi.Client) http.HandlerFu
 		}
 		data, err := bg.PostRaw(path, payload)
 		if err != nil {
-			writeError(w, r, http.StatusBadGateway, "上游搜索失败", map[string]any{
+			writeError(w, r, http.StatusBadGateway, locales.Get("errors.upstreamSearchFailed", nil), map[string]any{
 				"upstream": err.Error(),
 			})
 			return
 		}
 		items, total, err := parseUpstreamSearch(data)
 		if err != nil {
-			writeError(w, r, http.StatusBadGateway, "上游响应不合法", map[string]any{
+			writeError(w, r, http.StatusBadGateway, locales.Get("errors.upstreamResponseInvalid", nil), map[string]any{
 				"upstream": err.Error(),
 			})
 			return

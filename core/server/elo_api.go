@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/vanadiry/seshat/locales"
 	"math"
 	"net/http"
 )
@@ -9,7 +10,7 @@ func handleELOPair(dd string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		pair := getELOPair(dd)
 		if pair == nil {
-			writeError(w, r, http.StatusConflict, "至少需要 2 个本地条目")
+			writeError(w, r, http.StatusConflict, locales.Get("errors.atLeastTwoLocal", nil))
 			return
 		}
 		// pair 类型为 []eloPairEntry
@@ -28,7 +29,7 @@ func handleELOCompare(dd string) http.HandlerFunc {
 			return
 		}
 		if req.Winner == 0 || req.Loser == 0 {
-			writeError(w, r, 400, "winner and loser required")
+			writeError(w, r, 400, locales.Get("errors.winnerLoserRequired", nil))
 			return
 		}
 		updateELO(dd, req.Winner, req.Loser)

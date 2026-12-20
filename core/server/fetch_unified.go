@@ -12,6 +12,7 @@ import (
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 const (
@@ -42,34 +43,34 @@ func (r *fetchRequest) validate() error {
 	case fetchSourceTrackerNew, fetchSourceTrackerAll, fetchSourceLocal:
 	case fetchSourceTrackerNames:
 		if len(r.Names) == 0 {
-			return fmt.Errorf("source=tracker_names 时 names 不能为空")
+			return fmt.Errorf("%s", locales.Get("errors.namesEmpty", nil))
 		}
 		for _, name := range r.Names {
 			if !validTrackerName(name) {
-				return fmt.Errorf("Tracker 名称不合法：%s", name)
+				return fmt.Errorf("%s", locales.Get("errors.trackerNameInvalid", map[string]any{"name": name}))
 			}
 		}
 	case fetchSourceIDs:
 		if len(r.IDs) == 0 {
-			return fmt.Errorf("source=ids 时 ids 不能为空")
+			return fmt.Errorf("%s", locales.Get("errors.idsRequired", nil))
 		}
 		for _, id := range r.IDs {
 			if id <= 0 {
-				return fmt.Errorf("ID 必须大于 0")
+				return fmt.Errorf("%s", locales.Get("errors.idPositive", nil))
 			}
 		}
 	default:
-		return fmt.Errorf("source 不合法")
+		return fmt.Errorf("%s", locales.Get("errors.sourceInvalid", nil))
 	}
 	switch r.JSON {
 	case fetchJSONFill, fetchJSONOverwrite:
 	default:
-		return fmt.Errorf("json 不合法")
+		return fmt.Errorf("%s", locales.Get("errors.jsonInvalid", nil))
 	}
 	switch r.Images {
 	case fetchImagesNone, fetchImagesFill, fetchImagesOverwrite:
 	default:
-		return fmt.Errorf("images 不合法")
+		return fmt.Errorf("%s", locales.Get("errors.imagesInvalid", nil))
 	}
 	return nil
 }
@@ -109,11 +110,11 @@ func resolveFetchIDs(cfg *config.Config, dd string, req fetchRequest) ([]int, er
 		return allTrackerIDs(cfg), nil
 	case fetchSourceTrackerNames:
 		if missing := missingTrackerNames(cfg, req.Names); len(missing) > 0 {
-			return nil, fmt.Errorf("未找到 Tracker：%s", strings.Join(missing, "、"))
+			return nil, fmt.Errorf("%s", locales.Get("errors.trackerNotFound", map[string]any{"names": strings.Join(missing, locales.Get("common.listSeparator", nil))}))
 		}
 		ids := trackerIDsByNames(cfg, req.Names)
 		if len(ids) == 0 {
-			return nil, fmt.Errorf("Tracker 为空")
+			return nil, fmt.Errorf("%s", locales.Get("errors.trackerEmpty", nil))
 		}
 		return ids, nil
 	case fetchSourceIDs:
@@ -121,7 +122,7 @@ func resolveFetchIDs(cfg *config.Config, dd string, req fetchRequest) ([]int, er
 	case fetchSourceLocal:
 		return collectAllSubjectIDs(dd), nil
 	default:
-		return nil, fmt.Errorf("source 不合法")
+		return nil, fmt.Errorf("%s", locales.Get("errors.sourceInvalid", nil))
 	}
 }
 
@@ -148,16 +149,16 @@ func serveFetchRequest(w http.ResponseWriter, r *http.Request, cfg *config.Confi
 func fetchPhasePlan(withImages bool) []phaseSpec {
 	var specs []phaseSpec
 	if withImages {
-		specs = splitPhaseRanges(0, 95, "拉取条目", "下载条目图像", "下载角色图像", "下载人物图像")
+		specs = splitPhaseRanges(0, 95, locales.Get("progress.fetchSubjects", nil), locales.Get("progress.downloadSubjectImages", nil), locales.Get("progress.downloadCharacterImages", nil), locales.Get("progress.downloadPersonImages", nil))
 	} else {
-		specs = splitPhaseRanges(0, 95, "拉取条目")
+		specs = splitPhaseRanges(0, 95, locales.Get("progress.fetchSubjects", nil))
 	}
-	return append(specs, phaseSpec{Name: "重建索引", Start: 95, End: 100})
+	return append(specs, phaseSpec{Name: locales.Get("progress.rebuildIndex", nil), Start: 95, End: 100})
 }
 
 func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, req fetchRequest) (map[string]any, int, error) {
 	if cfg.Upstream.BaseURL == "" {
-		return nil, http.StatusBadRequest, fmt.Errorf("base_url 未配置")
+		return nil, http.StatusBadRequest, fmt.Errorf("%s", locales.Get("errors.baseURLMissing", nil))
 	}
 	if err := req.validate(); err != nil {
 		return nil, http.StatusBadRequest, err
@@ -167,13 +168,13 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 		return nil, http.StatusBadRequest, err
 	}
 	if taskLocked() {
-		return nil, http.StatusConflict, fmt.Errorf("已有任务正在运行")
+		return nil, http.StatusConflict, fmt.Errorf("%s", locales.Get("errors.taskRunning", nil))
 	}
 	if len(ids) == 0 {
 		return map[string]any{"status": "done", "count": 0}, http.StatusOK, nil
 	}
 
-	p := newProgress(100, "fetch", "拉取数据")
+	p := newProgress(100, "fetch", locales.Get("progress.fetchData", nil))
 	p.SetPlan(fetchPhasePlan(req.Images != fetchImagesNone))
 	log.Info("unified fetch", "source", req.Source, "count", len(ids), "json", req.JSON, "images", req.Images)
 	go func() {
@@ -181,7 +182,7 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 		defer func() {
 			if r := recover(); r != nil {
 				log.Error("goroutine panic", "panic", r)
-				events.Bus.Error(fmt.Sprintf("任务发生意外错误：%v", r))
+				events.Bus.Error(locales.Get("events.taskPanic", map[string]any{"detail": r}))
 			}
 		}()
 		taskBg := bg.WithContext(p.Context())

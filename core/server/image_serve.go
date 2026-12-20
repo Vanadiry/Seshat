@@ -8,6 +8,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 // imageSizeOrder 返回请求尺寸的尝试顺序，优先临近的更高档位
@@ -59,5 +60,5 @@ func serveImage(w http.ResponseWriter, r *http.Request, dd, kind, size string) {
 		}
 	}
 	// 404 触发前端 onerror 回退
-	writeNotFound(w, r, "图片不存在")
+	writeNotFound(w, r, locales.Get("errors.imageNotFound", nil))
 }

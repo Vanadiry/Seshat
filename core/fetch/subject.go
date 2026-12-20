@@ -10,6 +10,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/log"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 type subjectChar struct {
@@ -147,7 +148,7 @@ func fetchSubjectLists(dd string, sid int, bg *bangumi.Client, p Progress, overw
 			log.Warn("subject characters fetch failed", "subject", sid, "err", err)
 			requiredFailed.Store(true)
 			if p != nil {
-				p.SetError(fmt.Sprintf("拉取角色列表失败 #%d：%v", sid, err))
+				p.SetError(locales.Get("events.fetchCharactersFailed", map[string]any{"id": sid, "detail": err}))
 			}
 			return
 		}
@@ -155,7 +156,7 @@ func fetchSubjectLists(dd string, sid int, bg *bangumi.Client, p Progress, overw
 			log.Warn("unmarshal chars failed", "subject", sid, "err", err)
 			requiredFailed.Store(true)
 			if p != nil {
-				p.SetError(fmt.Sprintf("解析角色列表失败 #%d：%v", sid, err))
+				p.SetError(locales.Get("events.parseCharactersFailed", map[string]any{"id": sid, "detail": err}))
 			}
 		}
 	}()
@@ -182,7 +183,7 @@ func fetchSubjectLists(dd string, sid int, bg *bangumi.Client, p Progress, overw
 			log.Warn("subject persons fetch failed", "subject", sid, "err", err)
 			requiredFailed.Store(true)
 			if p != nil {
-				p.SetError(fmt.Sprintf("拉取人物列表失败 #%d：%v", sid, err))
+				p.SetError(locales.Get("events.fetchPersonsFailed", map[string]any{"id": sid, "detail": err}))
 			}
 			return
 		}
@@ -190,7 +191,7 @@ func fetchSubjectLists(dd string, sid int, bg *bangumi.Client, p Progress, overw
 			log.Warn("unmarshal persons failed", "subject", sid, "err", err)
 			requiredFailed.Store(true)
 			if p != nil {
-				p.SetError(fmt.Sprintf("解析人物列表失败 #%d：%v", sid, err))
+				p.SetError(locales.Get("events.parsePersonsFailed", map[string]any{"id": sid, "detail": err}))
 			}
 		}
 	}()
@@ -384,7 +385,7 @@ func fetchSubjectEpisodes(sid int, dd string, bg *bangumi.Client, p Progress, ov
 		if err != nil {
 			log.Error("marshal episodes failed", "subject", sid, "err", err)
 			requiredFailed.Store(true)
-			events.Bus.Error(fmt.Sprintf("剧集数据序列化失败 #%d", sid))
+			events.Bus.Error(locales.Get("events.episodeSerializeFailed", map[string]any{"id": sid}))
 			return len(allEps)
 		}
 		if !putData(dd, store.Key("subjects", sid, "episodes.json"), store.StripImages(result), p) {

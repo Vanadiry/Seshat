@@ -15,6 +15,7 @@ import (
 	"github.com/pelletier/go-toml/v2"
 
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 type ServerConfig struct {
@@ -85,30 +86,31 @@ func Load() (*Config, error) {
 			// 首次创建时生成一次 API 令牌，之后不再修改配置文件
 			data = []byte(defaultConfigWithToken())
 			if err := os.MkdirAll(Dir(), 0o755); err != nil {
-				fmt.Fprintf(os.Stderr, "创建配置目录失败：%v\n", err)
+				fmt.Fprintf(os.Stderr, "%s\n", locales.Get("config.createDirFailed", map[string]any{"detail": err}))
 			} else if err := store.WriteAtomic(path, data, 0o644); err != nil {
-				fmt.Fprintf(os.Stderr, "写入默认配置失败：%v\n", err)
+				fmt.Fprintf(os.Stderr, "%s\n", locales.Get("config.writeDefaultFailed", map[string]any{"detail": err}))
 			}
 		} else {
-			return nil, fmt.Errorf("读取配置失败：%w", err)
+			return nil, fmt.Errorf("%s", locales.Get("config.readFailed", map[string]any{"detail": err}))
 		}
 	}
 	var cfg Config
 	if err := toml.Unmarshal(store.TrimBOM(data), &cfg); err != nil {
-		return nil, fmt.Errorf("解析配置失败：%w", err)
+		return nil, fmt.Errorf("%s", locales.Get("config.parseFailed", map[string]any{"detail": err}))
 	}
 	return &cfg, nil
 }
 
 // defaultConfigWithToken 在默认配置里填入一个随机令牌
 func defaultConfigWithToken() string {
+	template := defaultConfigTemplate()
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
-		return DefaultConfigTOML
+		return template
 	}
 	token := hex.EncodeToString(b)
 	return strings.Replace(
-		DefaultConfigTOML,
+		template,
 		`api_token = ""`,
 		fmt.Sprintf("api_token = %q", token),
 		1,
@@ -119,43 +121,43 @@ func defaultConfigWithToken() string {
 func (c *Config) Validate() []string {
 	var errs []string
 	if c.Server.BindAddr == "" {
-		errs = append(errs, "bind_addr 为空")
+		errs = append(errs, locales.Get("config.bindAddrEmpty", nil))
 	}
 	if c.Server.Port < 1 || c.Server.Port > 65535 {
-		errs = append(errs, fmt.Sprintf("port 必须在 1-65535 之间，当前 %d", c.Server.Port))
+		errs = append(errs, locales.Get("config.portRange", map[string]any{"value": c.Server.Port}))
 	}
 	if c.Server.ConcurrencyInfo < 1 {
-		errs = append(errs, fmt.Sprintf("concurrency_info 必须 >= 1，当前 %d", c.Server.ConcurrencyInfo))
+		errs = append(errs, locales.Get("config.concurrencyInfoMin", map[string]any{"value": c.Server.ConcurrencyInfo}))
 	}
 	if c.Server.ConcurrencyImage < 1 {
-		errs = append(errs, fmt.Sprintf("concurrency_image 必须 >= 1，当前 %d", c.Server.ConcurrencyImage))
+		errs = append(errs, locales.Get("config.concurrencyImageMin", map[string]any{"value": c.Server.ConcurrencyImage}))
 	}
 	if strings.Contains(c.Server.BindAddr, "://") || strings.Contains(c.Server.BindAddr, "/") {
-		errs = append(errs, "bind_addr 包含协议或路径")
+		errs = append(errs, locales.Get("config.bindAddrScheme", nil))
 	} else if _, _, err := net.SplitHostPort(c.Server.BindAddr); err == nil {
-		errs = append(errs, "bind_addr 包含端口")
+		errs = append(errs, locales.Get("config.bindAddrPort", nil))
 	}
 	if strings.Count(c.Server.BindAddr, ":") > 1 && !strings.HasPrefix(c.Server.BindAddr, "[") {
-		errs = append(errs, "bind_addr 的 IPv6 地址缺少方括号")
+		errs = append(errs, locales.Get("config.bindAddrIPv6", nil))
 	}
 	if c.Server.DataHome != "" {
 		if st, err := os.Stat(c.Server.DataHome); err == nil && !st.IsDir() {
-			errs = append(errs, "data_home 指向的不是目录")
+			errs = append(errs, locales.Get("config.dataHomeNotDir", nil))
 		}
 	}
 	if c.Proxy.Host == "" && c.Proxy.Port != 0 {
-		errs = append(errs, "填写了 proxy.port 但缺少 proxy.host")
+		errs = append(errs, locales.Get("config.proxyPortWithoutHost", nil))
 	} else if c.Proxy.Host != "" && (c.Proxy.Port < 1 || c.Proxy.Port > 65535) {
-		errs = append(errs, fmt.Sprintf("proxy.port 必须在 1-65535 之间，当前 %d", c.Proxy.Port))
+		errs = append(errs, locales.Get("config.proxyPortRange", map[string]any{"value": c.Proxy.Port}))
 	}
 	if c.Upstream.BaseURL != "" && !validHTTPURL(c.Upstream.BaseURL) {
-		errs = append(errs, "upstream.base_url 不合法，应当为 http 或 https 地址")
+		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "upstream.base_url"}))
 	}
 	if c.Frontend.BackendURL != "" && !validHTTPURL(c.Frontend.BackendURL) {
-		errs = append(errs, "frontend.backend_url 不合法，应当为 http 或 https 地址")
+		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.backend_url"}))
 	}
 	if c.Frontend.FallbackURL != "" && !validHTTPURL(c.Frontend.FallbackURL) {
-		errs = append(errs, "frontend.fallback_url 不合法，应当为 http 或 https 地址")
+		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.fallback_url"}))
 	}
 	return errs
 }
@@ -176,22 +178,22 @@ func validHTTPURL(raw string) bool {
 func (c *Config) Warnings() []string {
 	w := []string{}
 	if c.Upstream.BaseURL == "" {
-		w = append(w, "未配置 base_url，无法拉取数据")
+		w = append(w, locales.Get("config.warnBaseURL", nil))
 	}
 	if c.Upstream.UserAgent == "" {
-		w = append(w, "未设置 user_agent，上游可能拒绝请求")
+		w = append(w, locales.Get("config.warnUserAgent", nil))
 	}
 	if strings.TrimSpace(c.Server.APIToken) == "" {
 		if isLoopbackBind(c.Server.BindAddr) {
-			w = append(w, "未设置 api_token，POST 请求不会校验来源")
+			w = append(w, locales.Get("config.warnAPITokenLoopback", nil))
 		} else {
-			w = append(w, "未设置 api_token，局域网内可以调用 POST 修改数据")
+			w = append(w, locales.Get("config.warnAPITokenLAN", nil))
 		}
 	}
 	switch strings.ToLower(strings.TrimSpace(c.Server.LogLevel)) {
 	case "", "debug", "info", "warn", "warning", "error":
 	default:
-		w = append(w, fmt.Sprintf("log_level %q 无法识别，会使用 info", c.Server.LogLevel))
+		w = append(w, locales.Get("config.warnLogLevel", map[string]any{"value": strconv.Quote(c.Server.LogLevel)}))
 	}
 	return w
 }

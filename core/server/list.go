@@ -7,6 +7,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func loadNameList(path string) []store.NameEntry {
@@ -57,31 +58,31 @@ func handleDataReader(dd string) http.HandlerFunc {
 		path := strings.TrimPrefix(r.URL.Path, "/api/v0/")
 		parts := strings.Split(strings.Trim(path, "/"), "/")
 		if len(parts) < 2 || len(parts) > 3 {
-			writeNotFound(w, r, "数据路径不合法")
+			writeNotFound(w, r, locales.Get("errors.dataPathInvalid", nil))
 			return
 		}
 		domain := parts[0]
 		files, ok := dataRelatedFiles[domain]
 		if !ok {
-			writeNotFound(w, r, "数据路径不合法")
+			writeNotFound(w, r, locales.Get("errors.dataPathInvalid", nil))
 			return
 		}
 		id, err := strconv.Atoi(parts[1])
 		if err != nil || id <= 0 {
-			writeNotFound(w, r, "条目 ID 不合法")
+			writeNotFound(w, r, locales.Get("errors.itemIDInvalid", nil))
 			return
 		}
 		file := "info.json"
 		if len(parts) == 3 {
 			file = parts[2] + ".json"
 			if !files[file] {
-				writeNotFound(w, r, "数据路径不合法")
+				writeNotFound(w, r, locales.Get("errors.dataPathInvalid", nil))
 				return
 			}
 		}
 		data, err := store.Get(dd, store.Key(domain, id, file))
 		if err != nil {
-			writeNotFound(w, r, "数据不存在")
+			writeNotFound(w, r, locales.Get("errors.dataNotFound", nil))
 			return
 		}
 		data = injectImages(data, domain, file, id, r, dd)

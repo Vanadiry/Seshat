@@ -3,7 +3,42 @@ package config
 import (
 	"fmt"
 	"strings"
+
+	"github.com/vanadiry/seshat/locales"
 )
+
+var englishConfigTOML = `# Seshat configuration
+# See documentation for details
+
+[server]
+bind_addr = "127.0.0.1"     # listen address; 0.0.0.0 exposes the service to LAN
+port = 12500                # listen port
+api_token = ""              # local API token, generated on first creation; empty disables POST verification
+concurrency_info = 4        # info fetch concurrency
+concurrency_image = 16      # image download concurrency
+data_home = ""              # data directory; empty uses SESHAT_HOME/data
+log_level = "warn"          # log level: "debug" / "info" / "warn" / "error"
+
+[upstream]
+# Upstream URL used by the backend. Empty disables fetching data.
+base_url = "https://api.bgm.tv"
+user_agent = "Vanadiry/Seshat/v%s (https://github.com/Vanadiry/Seshat)"
+
+[proxy]
+# HTTP proxy for upstream requests. Empty disables the proxy.
+host = ""
+port = 0
+
+[frontend]
+# Backend URL. Empty uses local /api/v0. Set to https://api.bgm.tv to connect directly to Bangumi.
+backend_url = ""
+# Fallback URL used when local requests return 404. Empty disables fallback.
+fallback_url = ""
+
+[access]
+# Personal access token for restricted entries: https://next.bgm.tv/demo/access-token
+bangumi_access_token = ""
+`
 
 var DefaultConfigTOML = fmt.Sprintf(`# Seshat 配置
 # 配置说明见文档
@@ -37,6 +72,13 @@ fallback_url = ""
 # 个人访问令牌，用于拉取受限条目。生成地址 https://next.bgm.tv/demo/access-token
 bangumi_access_token = ""
 `, Version)
+
+func defaultConfigTemplate() string {
+	if locales.Current() == "en-US" {
+		return fmt.Sprintf(englishConfigTOML, Version)
+	}
+	return DefaultConfigTOML
+}
 
 // TrackerFileContent 生成空 Tracker 的 TOML 内容
 func TrackerFileContent(id, name string) string {
