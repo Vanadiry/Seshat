@@ -13,9 +13,6 @@ function showLightbox(src) {
         "fixed inset-0 z-[400] flex items-center justify-center bg-scrim-soft backdrop-blur-sm" +
         (reduceMotion ? "" : " transition-opacity duration-200");
     overlay.style.opacity = reduceMotion ? "1" : "0";
-    overlay.onclick = function (e) {
-        if (e.target === overlay) closeLightbox();
-    };
     var wrap = document.createElement("div");
     wrap.style.cssText =
         "position:relative;display:inline-block;max-width:90vw;max-height:90vh;max-height:min(90vh,90dvh)";
@@ -57,11 +54,6 @@ function showLightbox(src) {
     }, motionDuration(300));
     var lightboxClosed = false;
     function handleLightboxKey(e) {
-        if (e.key === "Escape") {
-            e.preventDefault();
-            closeLightbox();
-            return;
-        }
         if (e.key === "Tab") {
             e.preventDefault();
             closeBtn.focus();
