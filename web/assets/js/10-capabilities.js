@@ -28,12 +28,17 @@ function capLabels(features) {
     for (var i = 0; i < features.length; i++) on[features[i]] = true;
     var out = [];
     for (var j = 0; j < CAPS.length; j++) {
-        if (on[CAPS[j].key]) out.push(window.t(CAPS[j].i18n));
+        if (on[CAPS[j].key]) {
+            out.push(window.t(CAPS[j].i18n));
+            delete on[CAPS[j].key];
+        }
     }
     for (var k = 0; k < features.length; k++) {
-        if (CAPS_LABELS[features[k]])
-            out.push(window.t(CAPS_LABELS[features[k]]));
-        else out.push(features[k]);
+        var key = features[k];
+        if (!on[key]) continue;
+        delete on[key];
+        if (CAPS_LABELS[key]) out.push(window.t(CAPS_LABELS[key]));
+        else out.push(key);
     }
     return out;
 }
