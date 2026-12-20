@@ -12,6 +12,7 @@ import (
 // Preferences 运行时的扁平偏好结构
 type Preferences struct {
 	Theme         string
+	ThemeColor    string
 	PreferLang    string
 	Username      string
 	SubjectSort   string
@@ -22,6 +23,7 @@ type Preferences struct {
 // prefsDefaults 偏好项的默认值
 var prefsDefaults = map[string]string{
 	"theme":           "auto",
+	"theme_color":     "default",
 	"prefer_lang":     "original",
 	"username":        "",
 	"subject_sort":    "elo",
@@ -30,6 +32,7 @@ var prefsDefaults = map[string]string{
 }
 
 var DefaultPreferences = Preferences{
+	ThemeColor:    "default",
 	PreferLang:    "original",
 	SubjectSort:   "elo",
 	AutoLinkNames: "true",
@@ -94,6 +97,7 @@ func LoadPreferences() (*Preferences, error) {
 
 	return &Preferences{
 		Theme:         defMap["theme"],
+		ThemeColor:    defMap["theme_color"],
 		PreferLang:    defMap["prefer_lang"],
 		Username:      defMap["username"],
 		SubjectSort:   defMap["subject_sort"],

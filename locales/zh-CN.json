@@ -381,7 +381,9 @@
         "capsNone": "未提供能力清单",
         "loading": "加载中…",
         "capsSeparator": "、",
-        "thirdPartyLicenses": "第三方许可"
+        "thirdPartyLicenses": "第三方许可",
+        "themeColor": "主题色",
+        "themeColorDefault": "默认"
     },
     "linkify": {
         "gender": "性别",

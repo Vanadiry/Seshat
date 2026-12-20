@@ -381,7 +381,9 @@
         "capsNone": "No capability list provided",
         "loading": "Loading...",
         "capsSeparator": ", ",
-        "thirdPartyLicenses": "Third-party Licenses"
+        "thirdPartyLicenses": "Third-party Licenses",
+        "themeColor": "Theme Color",
+        "themeColorDefault": "Default"
     },
     "linkify": {
         "gender": "Gender",

@@ -19,6 +19,14 @@
             section: window.t("settings.appearance")
         },
         {
+            key: "theme_color",
+            label: window.t("settings.themeColor"),
+            choices: [
+                { k: "default", l: window.t("settings.themeColorDefault") }
+            ],
+            section: window.t("settings.appearance")
+        },
+        {
             key: "language",
             label: window.t("settings.language"),
             choices: [
@@ -140,6 +148,9 @@
         if (key === "theme") {
             window.setThemePreference(value, false);
         }
+        if (key === "theme_color") {
+            window.setThemeColorPreference(value, false);
+        }
     }
 
     function scrollToHash() {
@@ -180,6 +191,7 @@
             languages = data.languages;
         }
         window.setThemePreference(prefs.theme || "auto", true);
+        window.setThemeColorPreference(prefs.theme_color || "default", true);
         loaded = true;
         await tick();
         scrollToHash();
@@ -219,6 +231,9 @@
             }
             if (updates.theme) {
                 window.setThemePreference(updates.theme, true);
+            }
+            if (updates.theme_color) {
+                window.setThemeColorPreference(updates.theme_color, true);
             }
             if ((prefs.language || "auto") !== oldLanguage) {
                 window.location.reload();
