@@ -644,9 +644,9 @@ body.task-overlay-active .toast-task {
     filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
 }
 
-/* 角色卡：图片和名称作为同一个悬停目标 */
-.character-card:has(.character-link:hover) .character-name,
-.character-card:has(.character-link:focus-visible) .character-name {
+/* 列表卡片：图片和名称作为同一个悬停目标 */
+.card-hover-group:has(.card-hover-link:hover) .card-hover-name,
+.card-hover-group:has(.card-hover-link:focus-visible) .card-hover-name {
     color: var(--c-pink);
 }
 

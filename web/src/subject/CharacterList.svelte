@@ -54,12 +54,15 @@
 </script>
 
 {#snippet card(c)}
-    <div class="character-card border-t border-bord-light" style="height:128px">
+    <div
+        class="card-hover-group border-t border-bord-light"
+        style="height:128px"
+    >
         <div class="flex items-center gap-3 h-full">
             <a
                 href={"/character?id=" + c.id}
                 aria-label={c.name}
-                class="character-link shrink-0 rounded overflow-hidden bg-surface"
+                class="card-hover-link shrink-0 rounded overflow-hidden bg-surface"
                 style="width:80px;aspect-ratio:1/1.414"
             >
                 <img
@@ -76,7 +79,7 @@
             <div class="flex-1 min-w-0 py-2 ml-1">
                 <a
                     href={"/character?id=" + c.id}
-                    class="character-link character-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
+                    class="card-hover-link card-hover-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
                 >
                     {c.name}
                 </a>

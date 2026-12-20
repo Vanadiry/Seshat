@@ -35,17 +35,14 @@
 
 {#snippet card(item)}
     <div
-        tabindex="0"
-        role="link"
-        data-href={"/subject?id=" + item.id}
-        onkeydown={(e) => window.cardKeyNav(e)}
-        onclick={() => (location.href = "/subject?id=" + item.id)}
-        class="border-t border-bord-light overflow-hidden cursor-pointer"
+        class="card-hover-group border-t border-bord-light overflow-hidden"
         style="height:80px"
     >
         <div class="flex items-center gap-3 h-full">
-            <div
-                class="relative shrink-0 rounded overflow-hidden bg-surface cursor-pointer"
+            <a
+                href={"/subject?id=" + item.id}
+                aria-label={window.primaryName(item.name, item.name_cn)}
+                class="card-hover-link relative shrink-0 rounded overflow-hidden bg-surface"
                 style="width:64px;aspect-ratio:1"
             >
                 <img
@@ -67,13 +64,14 @@
                         {window.MSG.subjectTypes[item.type]}
                     </span>
                 {/if}
-            </div>
+            </a>
             <div class="flex-1 min-w-0">
-                <div
-                    class="font-semibold text-[14px] cursor-pointer hover:text-pink truncate"
+                <a
+                    href={"/subject?id=" + item.id}
+                    class="card-hover-link card-hover-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
                 >
                     {window.primaryName(item.name, item.name_cn)}
-                </div>
+                </a>
                 {#if window.subName(item.name, item.name_cn)}
                     <div class="text-xs text-sub truncate mt-0.5">
                         {window.subName(item.name, item.name_cn)}
@@ -93,13 +91,15 @@
                     role="link"
                     data-href={"/person?id=" + item.person_id}
                     onkeydown={(e) => window.cardKeyNav(e)}
-                    class="flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
+                    class="group flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
                     onclick={(e) => {
                         e.stopPropagation();
                         location.href = "/person?id=" + item.person_id;
                     }}
                 >
-                    <span class="text-[14px] font-semibold hover:text-pink">
+                    <span
+                        class="text-[14px] font-semibold transition-colors group-hover:text-pink"
+                    >
                         {item.person_name}
                     </span>
                     <img

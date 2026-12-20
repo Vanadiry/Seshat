@@ -72,17 +72,17 @@
 
 {#snippet card(item)}
     <div
-        tabindex="0"
-        role="link"
-        data-href={"/subject?id=" + subjectId(item)}
-        onkeydown={(e) => window.cardKeyNav(e)}
-        onclick={() => (location.href = "/subject?id=" + subjectId(item))}
-        class="border-t border-bord-light overflow-hidden cursor-pointer"
+        class="card-hover-group border-t border-bord-light overflow-hidden"
         style="height:80px"
     >
         <div class="flex items-center gap-3 h-full">
-            <div
-                class="relative shrink-0 rounded overflow-hidden bg-surface cursor-pointer"
+            <a
+                href={"/subject?id=" + subjectId(item)}
+                aria-label={window.primaryName(
+                    subjectName(item),
+                    subjectNameCn(item)
+                )}
+                class="card-hover-link relative shrink-0 rounded overflow-hidden bg-surface"
                 style="width:64px;aspect-ratio:1"
             >
                 <img
@@ -104,13 +104,14 @@
                         {window.MSG.subjectTypes[subjectType(item)]}
                     </span>
                 {/if}
-            </div>
+            </a>
             <div class="flex-1 min-w-0">
-                <div
-                    class="font-semibold text-[14px] cursor-pointer hover:text-pink truncate"
+                <a
+                    href={"/subject?id=" + subjectId(item)}
+                    class="card-hover-link card-hover-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
                 >
                     {window.primaryName(subjectName(item), subjectNameCn(item))}
-                </div>
+                </a>
                 {#if window.subName(subjectName(item), subjectNameCn(item))}
                     <div class="text-xs text-sub truncate mt-0.5">
                         {window.subName(subjectName(item), subjectNameCn(item))}
@@ -130,13 +131,15 @@
                     role="link"
                     data-href={"/character?id=" + item.id}
                     onkeydown={(e) => window.cardKeyNav(e)}
-                    class="flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
+                    class="group flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
                     onclick={(e) => {
                         e.stopPropagation();
                         location.href = "/character?id=" + item.id;
                     }}
                 >
-                    <span class="text-[14px] font-semibold hover:text-pink">
+                    <span
+                        class="text-[14px] font-semibold transition-colors group-hover:text-pink"
+                    >
                         {item.name}
                     </span>
                     <img
