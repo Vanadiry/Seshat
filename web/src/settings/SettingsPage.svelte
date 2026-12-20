@@ -159,6 +159,12 @@
         if (el) el.scrollIntoView();
     }
 
+    function shortenHomePath(path) {
+        return String(path || "")
+            .replace(/^\/(?:Users|home)\/[^/]+/, "~")
+            .replace(/^[A-Za-z]:\\Users\\[^\\]+/, "~");
+    }
+
     function computeCaps() {
         if (!window.BACKEND_URL) {
             return window
@@ -373,6 +379,10 @@
                             >
                                 {#if config[k]}
                                     {String(config[k])}
+                                {:else if k === "data_home"}
+                                    {shortenHomePath(
+                                        window.SESHAT_HOME || "~/.vSoft/Seshat"
+                                    ) + "/data"}
                                 {:else}
                                     <span class="italic text-sub">
                                         {window.t("settings.notSet")}
