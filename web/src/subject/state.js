@@ -76,7 +76,10 @@ async function loadSubject() {
         patch({ subject, infoItems, myColl, notFound: false });
         return true;
     } catch (e) {
-        patch({ error: e.message || "加载失败", loading: false });
+        patch({
+            error: e.message || window.t("common.loadFailed"),
+            loading: false
+        });
         return false;
     }
 }
@@ -165,7 +168,7 @@ async function loadTab() {
         else if (tab === "chars") await loadCharacters();
         else if (tab === "persons") await loadPersons();
     } catch (e) {
-        patch({ error: e.message || "加载失败" });
+        patch({ error: e.message || window.t("common.loadFailed") });
     }
 }
 
@@ -180,10 +183,10 @@ export async function exportBundle() {
     const id = get(subjectState).sid;
     if (!id) return;
     window.confirmDialog(
-        "导出 #" + id + " 的本地数据包？",
+        window.t("subject.exportConfirm", { id: id }),
         async function () {
             patch({ exporting: true });
-            window.showInfo("正在导出数据包");
+            window.showInfo(window.t("subject.exporting"));
             try {
                 const res = await fetch(API_BASE + "/v0/bundle/export", {
                     method: "POST",
@@ -199,21 +202,22 @@ export async function exportBundle() {
                     return;
                 }
                 window.showSuccess(
-                    "已导出 " +
-                        window.escapeHtml(d.filename) +
-                        "<br><span class='text-xs'>路径：" +
-                        window.escapeHtml(d.path) +
-                        "</span>"
+                    window.escapeHtml(
+                        window.t("subject.exportDone", {
+                            filename: d.filename,
+                            path: d.path
+                        })
+                    )
                 );
             } catch (_) {
-                window.showError("导出失败");
+                window.showError(window.t("subject.exportFailed"));
             } finally {
                 patch({ exporting: false });
             }
         },
         {
-            title: "导出数据包",
-            okText: "导出"
+            title: window.t("subject.exportTitle"),
+            okText: window.t("subject.exportOk")
         }
     );
 }

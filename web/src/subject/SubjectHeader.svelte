@@ -2,10 +2,10 @@
     import { subjectState, switchTab, exportBundle } from "./state.js";
 
     const tabs = [
-        ["overview", "概览"],
-        ["ep", "剧集"],
-        ["chars", "角色"],
-        ["persons", "制作人员"]
+        ["overview", window.t("subject.tabOverview")],
+        ["ep", window.t("subject.tabEpisodes")],
+        ["chars", window.t("subject.tabCharacters")],
+        ["persons", window.t("subject.tabStaff")]
     ];
 
     // tab 和导出按钮共用同一套盒子样式，保证高度一致
@@ -95,9 +95,9 @@
         onclick={onExport}
         disabled={$subjectState.exporting}
         class="{TAB_CLS} shrink-0 border-0 bg-transparent text-sub hover:text-text cursor-pointer disabled:opacity-50 disabled:cursor-default {cls}"
-        title="导出数据包"
+        title={window.t("subject.export")}
     >
-        导出
+        {window.t("subject.exportButton")}
     </button>
 {/snippet}
 
@@ -127,7 +127,7 @@
                 href="/"
                 onclick={(e) => window.backNav(e)}
                 class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-                title="返回"
+                title={window.t("common.back")}
             >
                 ←
             </a>
@@ -236,8 +236,8 @@
                         <div class="flex gap-2">
                             <span class="text-sub shrink-0">
                                 {window.PREFER_LANG === "chinese"
-                                    ? "原名"
-                                    : "中文名"}
+                                    ? window.t("common.originalName")
+                                    : window.t("common.chineseName")}
                             </span>
                             <span class="select-text break-all">{sub}</span>
                         </div>

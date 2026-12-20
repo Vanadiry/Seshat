@@ -43,9 +43,9 @@
 
 {#snippet card(e)}
     <div class="border-t border-bord-light py-3 flex gap-2">
-        <span class="text-pink text-sm font-bold w-8 shrink-0"
-            >{epLabel(e)}</span
-        >
+        <span class="text-pink text-sm font-bold w-8 shrink-0">
+            {epLabel(e)}
+        </span>
         <div class="flex-1 min-w-0">
             <div class="font-semibold text-[14px]">
                 {window.primaryName(e.name || "", e.name_cn || "")}
@@ -56,10 +56,11 @@
                 </div>
             {/if}
             <div class="text-xs text-sub mt-1">
-                {e.airdate ? "首播：" + e.airdate : ""}{e.airdate &&
-                e.duration
-                    ? "，"
-                    : ""}{e.duration ? "时长：" + e.duration : ""}
+                {e.airdate
+                    ? window.t("subject.airDate", { date: e.airdate })
+                    : ""}{e.airdate && e.duration ? "，" : ""}{e.duration
+                    ? window.t("subject.duration", { duration: e.duration })
+                    : ""}
             </div>
             {#if e.desc}
                 <div class="text-[13px] text-sub mt-1 leading-relaxed">
@@ -72,12 +73,14 @@
 
 <div class="select-text fade-in">
     {#if !eps.length}
-        <div class="text-center py-10 text-sub">暂无剧集</div>
+        <div class="text-center py-10 text-sub">
+            {window.t("subject.noEpisodes")}
+        </div>
     {:else}
         {#if main.length}
             <div class="mb-6">
                 <div class="text-sm text-sub font-semibold mb-3">
-                    本篇 {main.length}
+                    {window.t("subject.mainEpisodes", { count: main.length })}
                 </div>
                 {#each epPairs(main) as pair}
                     <div class="flex flex-col md:flex-row md:gap-4">
@@ -95,7 +98,7 @@
         {#if sp.length}
             <div class="mb-6">
                 <div class="text-sm text-sub font-semibold mb-3">
-                    SP / 其他 {sp.length}
+                    {window.t("subject.spEpisodes", { count: sp.length })}
                 </div>
                 {#each epPairs(sp) as pair}
                     <div class="flex flex-col md:flex-row md:gap-4">

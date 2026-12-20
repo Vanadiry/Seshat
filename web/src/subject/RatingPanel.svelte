@@ -87,7 +87,9 @@
             >
                 {#if hasElo}
                     <div class="min-[450px]:flex-1 md:flex-none">
-                        <div class="text-xs text-sub text-center">ELO 评分</div>
+                        <div class="text-xs text-sub text-center">
+                            {window.t("nav.rating")}
+                        </div>
                         <div class="flex items-baseline justify-center">
                             <span class="text-3xl font-bold">
                                 {eloInfo.rating.toFixed(1)}
@@ -111,7 +113,9 @@
                 {#if hasMy}
                     <div class="min-[450px]:flex-1 md:flex-none">
                         <div class="flex items-center justify-center gap-2">
-                            <span class="text-xs text-sub">我的状态</span>
+                            <span class="text-xs text-sub">
+                                {window.t("subject.myStatus")}
+                            </span>
                             {#if myType}
                                 <span class="text-xs text-sub">{myType}</span>
                             {/if}
@@ -134,19 +138,24 @@
             class="flex flex-col min-[450px]:grid min-[450px]:grid-cols-2 min-[450px]:items-center min-[450px]:gap-3 md:flex md:flex-col md:items-stretch md:gap-0"
         >
             <div>
-                <div class="text-xs text-sub text-center">番组计划评分</div>
+                <div class="text-xs text-sub text-center">
+                    {window.t("subject.bangumiRating")}
+                </div>
                 <div class="flex items-baseline justify-center">
                     <span class="text-3xl font-bold">{score}</span>
                     <span class="text-xs text-sub ml-1">/ 10</span>
                 </div>
                 <div class="text-xs text-sub text-center mt-1">
-                    {total} 人评分，排名 {rank}
+                    {window.t("subject.ratingCount", {
+                        total: total,
+                        rank: rank
+                    })}
                 </div>
                 {#if count}
                     <div
                         class="hidden min-[450px]:block md:hidden text-xs text-sub text-center mt-1"
                     >
-                        标准差：{stddev}
+                        {window.t("subject.stddev", { stddev: stddev })}
                     </div>
                 {/if}
             </div>
@@ -163,7 +172,11 @@
                                 data-bar={bar.score}
                                 role="button"
                                 tabindex="0"
-                                aria-label="{bar.score} 分，{bar.pct}%，{bar.value} 人"
+                                aria-label={window.t("subject.barLabel", {
+                                    score: bar.score,
+                                    pct: bar.pct,
+                                    value: bar.value
+                                })}
                                 onclick={() =>
                                     (activeBar =
                                         activeBar === bar.score
@@ -197,8 +210,12 @@
                                     <div
                                         class="bg-surface-raised border border-bord-strong rounded-control px-2 py-1 text-xs whitespace-nowrap shadow-overlay"
                                     >
-                                        {bar.score} 分，{bar.pct}%，{bar.value}
-                                        人
+                                        {window.t("subject.barScore", {
+                                            score: bar.score,
+                                            pct: bar.pct,
+                                            value: bar.value
+                                        })}
+                                        {window.t("common.peopleCount")}
                                     </div>
                                 </div>
                             </div>
@@ -216,7 +233,7 @@
                     <div
                         class="text-xs text-sub text-center mt-2 min-[450px]:hidden md:block"
                     >
-                        标准差：{stddev}
+                        {window.t("subject.stddev", { stddev: stddev })}
                     </div>
                 </div>
             {/if}

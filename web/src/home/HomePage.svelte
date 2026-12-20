@@ -142,7 +142,7 @@
             await enrichSubjects(subjects);
             finishLoad(subjects);
         } catch (e) {
-            error = "连接失败";
+            error = window.t("common.connectionFailed");
             loading = false;
         }
     }
@@ -155,7 +155,7 @@
                 "/v0/search?q=" + encodeURIComponent(q) + "&type=subjects"
             );
             if (!d) {
-                error = "搜索出错";
+                error = window.t("common.searchError");
                 loading = false;
                 return;
             }
@@ -164,7 +164,7 @@
             items = subjects;
             searchEmpty = !items.length;
         } catch (_) {
-            error = "连接失败";
+            error = window.t("common.connectionFailed");
         }
         loading = false;
     }
@@ -180,7 +180,9 @@
         class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
     >
         <div class="col-span-full text-center py-20 text-sub">
-            <span class="spin"></span>{searchMode ? "搜索中…" : "加载中…"}
+            <span class="spin"></span>{searchMode
+                ? window.t("common.searching")
+                : window.t("common.loading")}
         </div>
     </div>
 {:else if error}
@@ -193,14 +195,18 @@
     <div
         class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
     >
-        <div class="col-span-full text-center py-20 text-sub">未找到结果</div>
+        <div class="col-span-full text-center py-20 text-sub">
+            {window.t("common.noResults")}
+        </div>
     </div>
 {:else if !items.length}
     <div
         class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
     >
         <div class="col-span-full text-center py-20 text-sub">
-            暂无数据。点击“管理数据”添加。<br /><br />首次使用请阅读<a
+            {window.t("home.emptyHint")}<br /><br />{window.t(
+                "home.guidePrefix"
+            )}<a
                 href="https://github.com/Vanadiry/Seshat/blob/main/docs/guide.md"
                 onclick={(e) => {
                     e.preventDefault();
@@ -210,7 +216,7 @@
                 }}
                 class="text-pink hover:underline ml-1 select-text"
             >
-                用户指南
+                {window.t("home.guide")}
             </a>
         </div>
     </div>
@@ -275,14 +281,20 @@
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
                                 title={s._my && s.score
-                                    ? "Bangumi 社区均分｜我的评分"
+                                    ? window.t("home.comboTitle")
                                     : s._my
-                                      ? "我的 Bangumi 评分"
-                                      : "Bangumi 社区均分"}
+                                      ? window.t("home.myTitle")
+                                      : window.t("home.communityTitle")}
                             >
-                                {#if s._my && s.score}评分 {s.score.toFixed(
+                                {#if s._my && s.score}{window.t(
+                                        "home.scoreLabel"
+                                    )}
+                                    {s.score.toFixed(
                                         1
-                                    )}｜{s._my}{:else if s._my}评分 {s._my}{:else}评分
+                                    )}｜{s._my}{:else if s._my}{window.t(
+                                        "home.scoreLabel"
+                                    )}
+                                    {s._my}{:else}{window.t("home.scoreLabel")}
                                     {s.score.toFixed(1)}{/if}
                             </span>
                         {/if}
@@ -306,11 +318,14 @@
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                共 {items.length} 个条目
+                {window.t("common.totalEntries", { count: items.length })}
             </span>
         {:else}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                当前展示 {visible.length}，共 {items.length} 个条目
+                {window.t("common.showingEntries", {
+                    shown: visible.length,
+                    total: items.length
+                })}
             </span>
             {#if visible.length < items.length}
                 <button
@@ -318,14 +333,14 @@
                     onclick={() => (showing += 100)}
                     class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    展开更多
+                    {window.t("common.showMore")}
                 </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
                     class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    展开全部
+                    {window.t("common.showAll")}
                 </button>
             {/if}
         {/if}

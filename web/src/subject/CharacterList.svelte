@@ -8,7 +8,7 @@
     let relCounts = $derived.by(() => {
         var counts = {};
         for (var i = 0; i < chars.length; i++) {
-            var rel = chars[i].relation || "其他";
+            var rel = chars[i].relation || window.t("character.other");
             counts[rel] = (counts[rel] || 0) + 1;
         }
         return counts;
@@ -19,7 +19,9 @@
     let visible = $derived(
         filter === "all"
             ? chars
-            : chars.filter((c) => (c.relation || "其他") === filter)
+            : chars.filter(
+                  (c) => (c.relation || window.t("character.other")) === filter
+              )
     );
 
     function pairs(list) {
@@ -32,7 +34,7 @@
 
     function charInfo(c) {
         var out = [];
-        if (c.gender) out.push("性别：" + c.gender);
+        if (c.gender) out.push(window.t("subject.gender", { value: c.gender }));
         if (c.infobox) {
             try {
                 var info = JSON.parse(c.infobox);
@@ -133,7 +135,9 @@
 
 <div class="select-text fade-in">
     {#if !chars.length}
-        <div class="text-center py-10 text-sub">暂无角色</div>
+        <div class="text-center py-10 text-sub">
+            {window.t("subject.noCharacters")}
+        </div>
     {:else}
         <div class="flex flex-wrap gap-1.5 mb-3">
             <span
@@ -146,7 +150,7 @@
                     ? 'bg-pink-solid text-white'
                     : 'bg-surface-alt text-sub hover:text-text'}"
             >
-                全部 {chars.length}
+                {window.t("subject.allCharacters", { count: chars.length })}
             </span>
             {#each relKeys as rel}
                 <span
@@ -166,7 +170,7 @@
         <div id="char-list">
             {#if !visible.length}
                 <div class="text-center py-10 text-sub">
-                    未找到符合条件的角色
+                    {window.t("subject.noMatchingCharacters")}
                 </div>
             {/if}
             {#each pairs(visible) as pair}

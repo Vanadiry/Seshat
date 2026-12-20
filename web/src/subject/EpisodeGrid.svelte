@@ -184,7 +184,10 @@
                             class="select-text bg-surface-raised border border-bord-strong rounded-control px-3 py-2 text-xs shadow-overlay relative"
                         >
                             <div class="text-sub">
-                                第 {row.epNum} 话，{row.typeLabel}
+                                {window.t("subject.episodeTip", {
+                                    ep: row.epNum,
+                                    type: row.typeLabel
+                                })}
                             </div>
                             <div class="text-sm font-semibold mt-1">
                                 {row.name}
@@ -194,11 +197,17 @@
                             {/if}
                             {#if row.airdate}
                                 <div class="text-sub mt-1">
-                                    首播：{row.airdate}
+                                    {window.t("subject.airDate", {
+                                        date: row.airdate
+                                    })}
                                 </div>
                             {/if}
                             {#if row.duration}
-                                <div class="text-sub">时长：{row.duration}</div>
+                                <div class="text-sub">
+                                    {window.t("subject.duration", {
+                                        duration: row.duration
+                                    })}
+                                </div>
                             {/if}
                             {#if pinned === index}
                                 <button

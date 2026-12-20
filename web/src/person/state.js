@@ -51,6 +51,9 @@ export async function initPerson() {
         ]);
         patch({ characters, subjects, loading: false });
     } catch (e) {
-        patch({ error: e.message || "加载失败", loading: false });
+        patch({
+            error: e.message || window.t("common.loadFailed"),
+            loading: false
+        });
     }
 }

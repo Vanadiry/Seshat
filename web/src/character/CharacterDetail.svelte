@@ -33,7 +33,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label="查看大图"
+            aria-label={window.t("character.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -58,7 +58,7 @@
             <div class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1 min-w-0">
                     {#if character.summary}
-                        <SectionTitle text="简介" />
+                        <SectionTitle text={window.t("character.profile")} />
                         <p
                             class="select-text text-[14px] leading-relaxed text-sub"
                         >
@@ -73,7 +73,9 @@
                         class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card overflow-hidden"
                     >
                         <div class="bg-surface-alt px-4 py-2">
-                            <span class="font-bold text-sm">收藏</span>
+                            <span class="font-bold text-sm">
+                                {window.t("character.collection")}
+                            </span>
                         </div>
                         <div class="border-t border-bord-mid"></div>
                         <div class="px-4 pt-3 pb-3">
@@ -81,7 +83,7 @@
                                 <span class="text-2xl font-bold">
                                     {character.stat.collects}
                                 </span><span class="text-xs text-sub ml-1">
-                                    人
+                                    {window.t("common.peopleCount")}
                                 </span>
                             </div>
                         </div>
@@ -92,7 +94,10 @@
 
         {#if character.actors && character.actors.length}
             <div>
-                <SectionTitle text="声优" extra={remoteExtra} />
+                <SectionTitle
+                    text={window.t("character.voiceActor")}
+                    extra={remoteExtra}
+                />
                 <div class="flex flex-wrap gap-2">
                     {#each character.actors as a}
                         <a

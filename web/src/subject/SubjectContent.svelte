@@ -10,9 +10,7 @@
         state.myColl && state.myColl.rate > 0 ? Number(state.myColl.rate) : 0
     );
     let myType = $derived(
-        state.myColl
-            ? (window.COLL_TYPES[state.myColl.type] || "")
-            : ""
+        state.myColl ? window.COLL_TYPES[state.myColl.type] || "" : ""
     );
 </script>
 
@@ -20,11 +18,13 @@
     <div class="text-center py-20 text-sub"><span class="spin"></span></div>
 {:else if state.notFound}
     <div class="select-text fade-in">
-        <p class="text-sub text-center py-20">未找到</p>
+        <p class="text-sub text-center py-20">{window.t("subject.notFound")}</p>
     </div>
 {:else if state.error}
     <div class="select-text fade-in">
-        <p class="text-sub text-center py-20">渲染出错：{state.error}</p>
+        <p class="text-sub text-center py-20">
+            {window.t("common.renderError", { detail: state.error })}
+        </p>
     </div>
 {:else if state.subject && state.tab === "overview"}
     <Overview

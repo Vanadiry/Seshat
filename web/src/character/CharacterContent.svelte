@@ -8,11 +8,15 @@
 {#if state.loading}
     <div class="text-center py-20 text-sub"><span class="spin"></span></div>
 {:else if state.missing}
-    <p class="text-sub text-center py-20">缺少角色 ID</p>
+    <p class="text-sub text-center py-20">{window.t("character.missingID")}</p>
 {:else if state.notFound}
-    <p class="text-sub text-center py-10">未找到该角色，ID 为 {state.id}</p>
+    <p class="text-sub text-center py-10">
+        {window.t("character.notFound", { id: state.id })}
+    </p>
 {:else if state.error}
-    <p class="text-sub text-center py-20">渲染出错：{state.error}</p>
+    <p class="text-sub text-center py-20">
+        {window.t("common.renderError", { detail: state.error })}
+    </p>
 {:else if state.character}
     <CharacterDetail
         character={state.character}

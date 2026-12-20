@@ -83,6 +83,9 @@ export async function initCharacter() {
         const appearances = await loadAppearances(id);
         patch({ appearances, loading: false });
     } catch (e) {
-        patch({ error: e.message || "加载失败", loading: false });
+        patch({
+            error: e.message || window.t("common.loadFailed"),
+            loading: false
+        });
     }
 }

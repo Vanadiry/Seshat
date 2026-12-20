@@ -31,7 +31,7 @@
 
 {#snippet leftBlock()}
     {#if career.length}
-        <SectionTitle text="职业" />
+        <SectionTitle text={window.t("person.occupation")} />
         <div class="flex flex-wrap gap-1.5">
             {#each career as c}
                 <span
@@ -44,7 +44,7 @@
     {/if}
     {#if person.summary}
         <div class={career.length ? "mt-4" : ""}>
-            <SectionTitle text="简介" />
+            <SectionTitle text={window.t("person.profile")} />
             <p class="select-text text-[14px] leading-relaxed text-sub">
                 {@html window.formatSummary(window.escapeHtml(person.summary))}
             </p>
@@ -66,7 +66,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label="查看大图"
+            aria-label={window.t("person.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -97,7 +97,9 @@
                         class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card overflow-hidden"
                     >
                         <div class="bg-surface-alt px-4 py-2">
-                            <span class="font-bold text-sm">收藏</span>
+                            <span class="font-bold text-sm">
+                                {window.t("person.collection")}
+                            </span>
                         </div>
                         <div class="border-t border-bord-mid"></div>
                         <div class="px-4 pt-3 pb-3">
@@ -105,7 +107,7 @@
                                 <span class="text-2xl font-bold">
                                     {person.stat.collects}
                                 </span><span class="text-xs text-sub ml-1">
-                                    人
+                                    {window.t("common.peopleCount")}
                                 </span>
                             </div>
                         </div>
@@ -118,13 +120,13 @@
 
         <CreditList
             items={characters}
-            title="出演角色"
+            title={window.t("person.roles")}
             kind="chars"
             id={person.id}
         />
         <CreditList
             items={subjects}
-            title="参与制作"
+            title={window.t("person.credits")}
             kind="subjects"
             id={person.id}
         />

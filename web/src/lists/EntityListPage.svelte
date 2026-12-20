@@ -1,7 +1,8 @@
 <script>
     import { imgFallback } from "../lib/img.js";
 
-    let { kind = "character", unit = "个角色" } = $props();
+    let { kind = "character", unit = window.t("lists.characterUnit") } =
+        $props();
 
     let items = $state([]);
     let loading = $state(true);
@@ -16,7 +17,7 @@
             const res = await window.apiFor("lists", "/v0/" + kind + "s/list");
             items = res && Array.isArray(res.data) ? res.data : [];
         } catch (e) {
-            error = e.message || "加载失败";
+            error = e.message || window.t("common.loadFailed");
         }
         loading = false;
     }
@@ -27,12 +28,16 @@
 {#if loading}
     <div class="text-center py-20 text-sub"><span class="spin"></span></div>
 {:else if error}
-    <div class="text-center py-20 text-sub">渲染出错：{error}</div>
+    <div class="text-center py-20 text-sub">
+        {window.t("common.renderError", { detail: error })}
+    </div>
 {:else if !items.length}
     <div
         class="grid grid-cols-1 min-[450px]:grid-cols-[repeat(auto-fill,minmax(min(220px,calc((100%_-_0.5rem)/2)),1fr))] gap-2"
     >
-        <div class="col-span-full text-center py-20 text-sub">暂无数据</div>
+        <div class="col-span-full text-center py-20 text-sub">
+            {window.t("common.noData")}
+        </div>
     </div>
 {:else}
     <div
@@ -71,12 +76,15 @@
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                共 {items.length}
+                {window.t("lists.characterCount", { count: items.length })}
                 {unit}
             </span>
         {:else}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                当前展示 {visible.length}，共 {items.length}
+                {window.t("lists.characterShowing", {
+                    shown: visible.length,
+                    total: items.length
+                })}
                 {unit}
             </span>
             {#if visible.length < items.length}
@@ -85,14 +93,14 @@
                     onclick={() => (showing += 100)}
                     class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    展开更多
+                    {window.t("common.showMore")}
                 </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
                     class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    展开全部
+                    {window.t("common.showAll")}
                 </button>
             {/if}
         {/if}

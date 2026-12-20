@@ -9,12 +9,14 @@
     <div class="text-center py-20 text-sub"><span class="spin"></span></div>
 {:else if state.missing}
     <div class="grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-4">
-        <div class="col-span-full text-center py-20 text-sub">缺少标签参数</div>
+        <div class="col-span-full text-center py-20 text-sub">
+            {window.t("tag.missing")}
+        </div>
     </div>
 {:else if state.error}
     <div class="grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-4">
         <div class="col-span-full text-center py-20 text-sub">
-            渲染出错：{state.error}
+            {window.t("common.renderError", { detail: state.error })}
         </div>
     </div>
 {:else if state.tag}

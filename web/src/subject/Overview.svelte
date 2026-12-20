@@ -19,7 +19,9 @@
     let posterSrc = $derived(window.img("subject", subject.id, "large"));
 
     let summaryHtml = $derived(
-        window.formatSummary(window.escapeHtml(subject.summary) || "暂无简介")
+        window.formatSummary(
+            window.escapeHtml(subject.summary) || window.t("subject.noSummary")
+        )
     );
 
     let epExtra = $derived(
@@ -35,7 +37,9 @@
         (window.isRemote("/v0/subjects/" + subject.id + "/characters")
             ? window.globeIcon("w-4 h-4")
             : "") +
-            '<a href="javascript:switchTab(\'chars\')" class="text-pink text-xs ml-auto no-underline">更多角色 &raquo;</a>'
+            '<a href="javascript:switchTab(\'chars\')" class="text-pink text-xs ml-auto no-underline">' +
+            window.t("subject.moreCharacters") +
+            "</a>"
     );
 
     let relExtra = $derived(
@@ -78,7 +82,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label="查看大图"
+            aria-label={window.t("common.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -104,14 +108,14 @@
                 {#if eps.length}
                     <div class="mb-4">
                         <SectionTitle
-                            text="剧集"
+                            text={window.t("subject.episodes")}
                             outer="mb-2"
                             extra={epExtra}
                         />
                         <EpisodeGrid {eps} />
                     </div>
                 {/if}
-                <SectionTitle text="简介" outer="mb-2" />
+                <SectionTitle text={window.t("subject.profile")} outer="mb-2" />
                 <p
                     class="select-text text-[14px] leading-relaxed text-sub mb-4"
                 >
@@ -119,7 +123,10 @@
                 </p>
                 {#if subject.tags && subject.tags.length}
                     <div class="mb-2">
-                        <SectionTitle text="标签" outer="mb-2" />
+                        <SectionTitle
+                            text={window.t("subject.tags")}
+                            outer="mb-2"
+                        />
                         <div class="flex flex-wrap gap-x-2 gap-y-1">
                             {#each subject.tags.slice(0, 20) as tag}
                                 <a
@@ -150,7 +157,10 @@
 
         {#if mainChars.length}
             <div>
-                <SectionTitle text="主要角色" extra={charExtra} />
+                <SectionTitle
+                    text={window.t("subject.mainCharacters")}
+                    extra={charExtra}
+                />
                 <div
                     class="-mx-6 px-6 md:mx-0 md:px-0 flex gap-3 overflow-x-auto pb-2 thin-scroll"
                     style="padding-top:4px"
@@ -203,7 +213,10 @@
 
         {#if sortedRels.length}
             <div>
-                <SectionTitle text="关联条目" extra={relExtra} />
+                <SectionTitle
+                    text={window.t("subject.related")}
+                    extra={relExtra}
+                />
                 <div
                     class="-mx-6 px-6 md:mx-0 md:px-0 flex items-start gap-3 overflow-x-auto pb-2 thin-scroll"
                     style="padding-top:4px"

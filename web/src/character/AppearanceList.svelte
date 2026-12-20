@@ -120,12 +120,20 @@
 
 {#if !items.length}
     <div>
-        <SectionTitle text="出演" extra={remoteExtra} />
-        <div class="text-center py-6 text-sub">暂无出演记录</div>
+        <SectionTitle
+            text={window.t("character.appearances")}
+            extra={remoteExtra}
+        />
+        <div class="text-center py-6 text-sub">
+            {window.t("character.noAppearances")}
+        </div>
     </div>
 {:else}
     <div>
-        <SectionTitle text="出演" extra={remoteExtra} />
+        <SectionTitle
+            text={window.t("character.appearances")}
+            extra={remoteExtra}
+        />
         {#each pairs(visible) as pair}
             <div class="flex flex-col">
                 <div class="flex-1 min-w-0">
@@ -139,7 +147,7 @@
         {#if items.length > 10}
             <div class="mt-3 text-center">
                 <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    共 {items.length} 个条目
+                    {window.t("common.totalEntries", { count: items.length })}
                 </span>
                 {#if visible.length < items.length}
                     <button
@@ -147,7 +155,7 @@
                         onclick={() => (showing += 10)}
                         class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                     >
-                        展开更多
+                        {window.t("common.showMore")}
                     </button>
                     {#if items.length - visible.length > 10}
                         <button
@@ -155,7 +163,7 @@
                             onclick={() => (showing = items.length)}
                             class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
-                            展开全部
+                            {window.t("common.showAll")}
                         </button>
                     {/if}
                 {/if}

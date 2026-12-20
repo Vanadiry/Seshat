@@ -6,7 +6,7 @@
     let groups = $derived.by(() => {
         var map = {};
         for (var i = 0; i < persons.length; i++) {
-            var key = persons[i].relation || "其他";
+            var key = persons[i].relation || window.t("person.other");
             if (!map[key]) map[key] = [];
             map[key].push(persons[i]);
         }
@@ -16,7 +16,9 @@
 
 <div class="select-text fade-in">
     {#if !persons.length}
-        <div class="text-center py-10 text-sub">暂无制作人员</div>
+        <div class="text-center py-10 text-sub">
+            {window.t("subject.noStaff")}
+        </div>
     {:else}
         <div class="flex gap-6">
             <div class="flex-1 columns-1 md:columns-2 gap-x-6">

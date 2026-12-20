@@ -12,7 +12,9 @@
     class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
 >
     {#if !items.length}
-        <div class="col-span-full text-center py-20 text-sub">暂无数据</div>
+        <div class="col-span-full text-center py-20 text-sub">
+            {window.t("tag.noData")}
+        </div>
     {:else}
         {#each visible as s}
             <a
@@ -42,7 +44,8 @@
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold"
                             >
-                                评分 {s.rating.score.toFixed(1)}
+                                {window.t("home.scoreLabel")}
+                                {s.rating.score.toFixed(1)}
                             </span>
                         {/if}
                         {#if s.platform}
@@ -62,11 +65,14 @@
 <div id="pager" class="mt-6 text-center">
     {#if items.length <= 100}
         <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-            共 {items.length} 个动画
+            {window.t("tag.total", { count: items.length })}
         </span>
     {:else}
         <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-            当前展示 {visible.length}，共 {items.length} 个动画
+            {window.t("tag.showing", {
+                shown: visible.length,
+                total: items.length
+            })}
         </span>
         {#if visible.length < items.length}
             <button
@@ -74,14 +80,14 @@
                 onclick={() => (showing += 100)}
                 class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
             >
-                展开更多
+                {window.t("common.showMore")}
             </button>
             <button
                 type="button"
                 onclick={() => (showing = items.length)}
                 class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
             >
-                展开全部
+                {window.t("common.showAll")}
             </button>
         {/if}
     {/if}

@@ -10,10 +10,12 @@
             href="/tags"
             onclick={(e) => window.backNav(e)}
             class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-            title="返回"
+            title={window.t("common.back")}
         >
             ←
         </a>
-        <span class="text-xl font-bold truncate">标签：{state.tag}</span>
+        <span class="text-xl font-bold truncate">
+            {window.t("tag.prefix", { tag: state.tag })}
+        </span>
     </div>
 {/if}

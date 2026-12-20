@@ -27,7 +27,7 @@ export async function initTag() {
             return;
         }
         patch({ tag });
-        document.title = tag + " - 标签";
+        document.title = window.t("tag.pageTitle", { tag: tag });
         const res = await window.apiFor(
             "tags",
             "/v0/tags/" + encodeURIComponent(tag) + "/subjects"
@@ -35,6 +35,9 @@ export async function initTag() {
         const items = res && Array.isArray(res.data) ? res.data : [];
         patch({ items, loading: false });
     } catch (e) {
-        patch({ error: e.message || "加载失败", loading: false });
+        patch({
+            error: e.message || window.t("common.loadFailed"),
+            loading: false
+        });
     }
 }

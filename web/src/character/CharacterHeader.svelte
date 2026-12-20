@@ -81,7 +81,7 @@
             href="/characters"
             onclick={(e) => window.backNav(e)}
             class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-            title="返回"
+            title={window.t("common.back")}
         >
             ←
         </a>
@@ -153,8 +153,8 @@
                         <div class="flex gap-2">
                             <span class="text-sub shrink-0">
                                 {window.PREFER_LANG === "chinese"
-                                    ? "原名"
-                                    : "中文名"}
+                                    ? window.t("common.originalName")
+                                    : window.t("common.chineseName")}
                             </span>
                             <span class="select-text break-all">{sub()}</span>
                         </div>
