@@ -19,12 +19,12 @@
         if (loading) return;
         const q = keyword.trim();
         if (!q) {
-            window.showError("关键词为空");
+            window.showError(window.t("upstream.keywordEmpty"));
             if (inputEl) inputEl.focus();
             return;
         }
         loading = true;
-        status = "搜索中…";
+        status = window.t("upstream.searching");
         if (!append) {
             items = [];
             total = 0;
@@ -42,7 +42,7 @@
             const d = await window.readJSON(res);
             if (!res.ok || !d) {
                 window.showError(window.errText(d, res.status));
-                status = "搜索失败";
+                status = window.t("upstream.searchFailed");
                 return;
             }
             const page = Array.isArray(d.data) ? d.data : [];
@@ -51,11 +51,14 @@
             if (append && !page.length) total = items.length;
             status =
                 items.length === 0
-                    ? "未找到结果"
-                    : "已显示 " + items.length + "，共 " + total + " 条";
+                    ? window.t("common.noResults")
+                    : window.t("upstream.shown", {
+                          shown: items.length,
+                          total: total
+                      });
         } catch (_) {
-            window.showError("搜索失败");
-            status = "搜索失败";
+            window.showError(window.t("upstream.searchFailed"));
+            status = window.t("upstream.searchFailed");
         } finally {
             loading = false;
         }
@@ -90,8 +93,8 @@
         fetchIds.set(ids.join(", "));
         fetchSource.set("ids");
         status = existed
-            ? "#" + id + " 已在拉取列表中"
-            : "已添加 #" + id + " 到拉取列表";
+            ? window.t("upstream.alreadyInList", { id: id })
+            : window.t("upstream.addedToList", { id: id });
         flash(id);
         flashStatus();
     }
@@ -105,16 +108,16 @@
     <section class="mb-8">
         <div class="flex items-center gap-2 mb-3">
             <span class="section-bar"></span>
-            <h2 class="font-bold text-sm">上游 ID 搜索</h2>
+            <h2 class="font-bold text-sm">{window.t("upstream.heading")}</h2>
         </div>
         <p class="text-xs text-sub mb-3">
-            从 Bangumi 搜索动画，把 ID 添加到拉取列表。
+            {window.t("upstream.hint")}
         </p>
         <div class="flex gap-2 mb-2">
             <input
                 bind:this={inputEl}
                 bind:value={keyword}
-                placeholder="关键词，例如 CLANNAD"
+                placeholder={window.t("upstream.placeholder")}
                 class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 onkeydown={(e) => {
                     if (e.key === "Enter") {
@@ -128,7 +131,7 @@
                 onclick={() => search(false)}
                 class="h-10 shrink-0 px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
             >
-                搜索
+                {window.t("upstream.search")}
             </button>
         </div>
         <div
@@ -181,8 +184,8 @@
                         type="button"
                         onclick={() => addID(item.id)}
                         class="h-9 w-9 md:h-8 md:w-8 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
-                        title="添加到拉取列表"
-                        aria-label="添加到拉取列表"
+                        title={window.t("upstream.add")}
+                        aria-label={window.t("upstream.add")}
                     >
                         +
                     </button>
@@ -194,7 +197,7 @@
                     onclick={() => search(true)}
                     class="h-8 w-full px-4 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    加载更多
+                    {window.t("upstream.loadMore")}
                 </button>
             {/if}
         </div>

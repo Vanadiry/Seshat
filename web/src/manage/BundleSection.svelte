@@ -26,7 +26,7 @@
     let showTrackerPicker = $derived($bundleSource === "trackers");
 
     async function ensureTrackers() {
-        trackerStatus = "加载中…";
+        trackerStatus = window.t("common.loading");
         await loadTrackers(false);
         trackerStatus = "";
     }
@@ -47,7 +47,7 @@
     let exportAbort = null;
 
     async function doExport(body) {
-        bundleExportStatus.set("导出中…");
+        bundleExportStatus.set(window.t("bundle.exporting"));
         exporting = true;
         exportAbort = new AbortController();
         try {
@@ -60,32 +60,34 @@
             const d = await window.readJSON(res);
             if (!res.ok || !d) {
                 window.showError(window.errText(d, res.status));
-                bundleExportStatus.set("导出失败");
+                bundleExportStatus.set(window.t("bundle.exportFailed"));
                 return;
             }
-            const lines = ["已导出 " + d.filename];
+            const lines = [
+                window.t("bundle.exported", { filename: d.filename })
+            ];
             if (d.counts) {
                 lines.push(
-                    "条目 " +
-                        d.counts.subjects +
-                        "，角色 " +
-                        d.counts.characters +
-                        "，人物 " +
-                        d.counts.persons +
-                        "，图片 " +
-                        d.counts.images
+                    window.t("bundle.summary", {
+                        subjects: d.counts.subjects,
+                        characters: d.counts.characters,
+                        persons: d.counts.persons,
+                        images: d.counts.images
+                    })
                 );
             }
-            lines.push("路径：" + d.path);
+            lines.push(window.t("bundle.path", { path: d.path }));
             bundleExportStatus.set(lines.join("\n"));
-            window.showSuccess("已导出 " + d.filename);
+            window.showSuccess(
+                window.t("bundle.exported", { filename: d.filename })
+            );
         } catch (e) {
             if (e && e.name === "AbortError") {
-                bundleExportStatus.set("导出已中止");
+                bundleExportStatus.set(window.t("bundle.exportAborted"));
                 return;
             }
-            window.showError("导出失败");
-            bundleExportStatus.set("导出失败");
+            window.showError(window.t("bundle.exportFailed"));
+            bundleExportStatus.set(window.t("bundle.exportFailed"));
         } finally {
             exporting = false;
             exportAbort = null;
@@ -103,15 +105,22 @@
             description: $bundleDescription.trim()
         };
         const lines = [
-            "来源：" + (source === "ids" ? "指定 ID" : "指定 Tracker")
+            window.t("bundle.source", {
+                source:
+                    source === "ids"
+                        ? window.t("bundle.sourceIDs")
+                        : window.t("bundle.sourceTrackers")
+            })
         ];
         if (source === "ids") {
             body.ids = splitIDs($bundleIds);
             if (!body.ids.length) {
-                window.showError("动画 ID 为空");
+                window.showError(window.t("bundle.idsEmpty"));
                 return;
             }
-            lines.push("ID：" + body.ids.join("、"));
+            lines.push(
+                "ID：" + body.ids.join(window.t("common.listSeparator"))
+            );
         } else {
             const trackers = [];
             const seen = {};
@@ -131,7 +140,7 @@
             }
             body.trackers = trackers;
             if (!trackers.length) {
-                window.showError("未选择 Tracker");
+                window.showError(window.t("bundle.noTracker"));
                 return;
             }
             for (let i = 0; i < trackers.length; i++) {
@@ -140,16 +149,26 @@
                     return;
                 }
             }
-            lines.push("Tracker：" + trackers.join("、"));
+            lines.push(
+                "Tracker：" + trackers.join(window.t("common.listSeparator"))
+            );
         }
-        if (body.description) lines.push("描述：" + body.description);
-        lines.push("确定导出？");
+        if (body.description)
+            lines.push(
+                window.t("bundle.description", {
+                    description: body.description
+                })
+            );
+        lines.push(window.t("bundle.confirmExport"));
         window.confirmDialog(
             lines.join("\n"),
             function () {
                 doExport(body);
             },
-            { title: "导出数据包", okText: "导出" }
+            {
+                title: window.t("bundle.exportTitle"),
+                okText: window.t("bundle.exportOk")
+            }
         );
     }
 
@@ -168,7 +187,9 @@
             xhr.upload.onprogress = function (e) {
                 if (!e.lengthComputable || !e.total) return;
                 bundleImportStatus.set(
-                    "上传中 " + Math.round((e.loaded / e.total) * 100) + "%"
+                    window.t("bundle.uploading", {
+                        percent: Math.round((e.loaded / e.total) * 100)
+                    })
                 );
             };
             xhr.onload = function () {
@@ -193,26 +214,26 @@
 
     async function startImport(file) {
         importing = true;
-        bundleImportStatus.set("上传中 0%");
+        bundleImportStatus.set(window.t("bundle.uploadingZero"));
         try {
             const res = await uploadBundle(file);
             if (!res.ok || !res.data) {
                 window.showError(window.errText(res.data, res.status));
-                bundleImportStatus.set("导入失败");
+                bundleImportStatus.set(window.t("bundle.importFailed"));
                 importing = false;
                 return;
             }
             if (res.data.task_id) {
                 bundleTaskId.set(res.data.task_id);
-                bundleImportStatus.set("导入中");
+                bundleImportStatus.set(window.t("bundle.importing"));
                 window.startProgress(res.data.task_id);
             } else {
-                bundleImportStatus.set("导入已开始");
+                bundleImportStatus.set(window.t("bundle.importStarted"));
                 importing = false;
             }
         } catch (_) {
-            window.showError("导入失败");
-            bundleImportStatus.set("导入失败");
+            window.showError(window.t("bundle.importFailed"));
+            bundleImportStatus.set(window.t("bundle.importFailed"));
             importing = false;
         }
     }
@@ -226,12 +247,12 @@
         const file = input.files && input.files[0];
         if (!file) return;
         if (!/\.tar$/i.test(file.name)) {
-            window.showError("未选择 .tar 文件");
+            window.showError(window.t("bundle.noTar"));
             input.value = "";
             return;
         }
         if (file.size > 1024 * 1024 * 1024) {
-            window.showError("数据包不能超过 1 GiB");
+            window.showError(window.t("bundle.tooLarge"));
             input.value = "";
             return;
         }
@@ -239,11 +260,15 @@
             file.name + "，" + Math.round(file.size / 1024) + " KB"
         );
         window.confirmDialog(
-            "会导入 " + file.name + "，覆盖同名文件并重建索引。",
+            window.t("bundle.confirmImport", { name: file.name }),
             function () {
                 startImport(file);
             },
-            { title: "导入数据包", okText: "导入", danger: true }
+            {
+                title: window.t("bundle.importTitle"),
+                okText: window.t("bundle.importOk"),
+                danger: true
+            }
         );
     }
 
@@ -260,10 +285,10 @@
             ) {
                 bundleImportStatus.set(
                     d.step === "error"
-                        ? "导入失败"
+                        ? window.t("bundle.importFailed")
                         : d.step === "cancelled"
-                          ? "导入已中止"
-                          : "导入完成"
+                          ? window.t("bundle.importAborted")
+                          : window.t("bundle.importDone")
                 );
                 bundleTaskId.set("");
                 importing = false;
@@ -272,7 +297,7 @@
         function onError(e) {
             const taskId = get(bundleTaskId);
             if (!taskId || e.detail.id !== taskId) return;
-            bundleImportStatus.set("导入失败");
+            bundleImportStatus.set(window.t("bundle.importFailed"));
             bundleTaskId.set("");
             importing = false;
         }
@@ -289,11 +314,13 @@
     <section class="mb-8">
         <div class="flex items-center gap-2 mb-3">
             <span class="section-bar"></span>
-            <h2 class="font-bold text-sm">数据包</h2>
+            <h2 class="font-bold text-sm">{window.t("bundle.title")}</h2>
         </div>
-        <p class="text-xs text-sub mb-3">导出本地数据包，或导入 tar 数据包。</p>
+        <p class="text-xs text-sub mb-3">{window.t("bundle.hint")}</p>
 
-        <div class="text-xs text-sub mb-2">导出</div>
+        <div class="text-xs text-sub mb-2">
+            {window.t("bundle.exportSection")}
+        </div>
         <div class="flex flex-col gap-2 mb-2">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -304,7 +331,7 @@
                     onchange={() => setSource("ids")}
                     class="radio-pink"
                 />
-                指定 ID
+                {window.t("bundle.sourceIDs")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -315,7 +342,7 @@
                     onchange={() => setSource("trackers")}
                     class="radio-pink"
                 />
-                指定 Tracker
+                {window.t("bundle.sourceTrackers")}
             </label>
         </div>
 
@@ -324,7 +351,7 @@
                 <TrackerPicker
                     selected={$bundleTrackerIds}
                     onchange={onTracker}
-                    emptyHint="可以直接填写 Tracker ID"
+                    emptyHint={window.t("bundle.trackerEmptyHint")}
                     status={trackerStatus}
                 />
             </div>
@@ -335,7 +362,7 @@
                 <input
                     value={$bundleIds}
                     oninput={(e) => bundleIds.set(e.currentTarget.value)}
-                    placeholder="动画 ID，逗号分隔"
+                    placeholder={window.t("bundle.idsPlaceholder")}
                     class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 />
             {:else}
@@ -343,14 +370,14 @@
                     value={$bundleTrackerText}
                     oninput={(e) =>
                         bundleTrackerText.set(e.currentTarget.value)}
-                    placeholder="也可以填写 Tracker ID，逗号分隔"
+                    placeholder={window.t("bundle.trackerPlaceholder")}
                     class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 />
             {/if}
             <input
                 value={$bundleDescription}
                 oninput={(e) => bundleDescription.set(e.currentTarget.value)}
-                placeholder="描述，可选"
+                placeholder={window.t("bundle.descriptionPlaceholder")}
                 class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
             />
             <div class="flex gap-2">
@@ -360,7 +387,7 @@
                     disabled={exporting}
                     class="h-10 flex-1 px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text disabled:opacity-50 disabled:cursor-default"
                 >
-                    导出数据包
+                    {window.t("bundle.exportButton")}
                 </button>
                 {#if exporting}
                     <button
@@ -368,7 +395,7 @@
                         onclick={cancelExport}
                         class="h-10 shrink-0 px-4 py-2 rounded-control border border-[#dc2626] bg-transparent text-[#dc2626] text-sm cursor-pointer hover:bg-pink-bg"
                     >
-                        取消
+                        {window.t("common.cancel")}
                     </button>
                 {/if}
             </div>
@@ -377,7 +404,9 @@
             </div>
         </div>
 
-        <div class="text-xs text-sub mb-2">导入</div>
+        <div class="text-xs text-sub mb-2">
+            {window.t("bundle.importSection")}
+        </div>
         <input
             bind:this={fileInput}
             type="file"
@@ -391,7 +420,7 @@
             disabled={importing}
             class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
         >
-            导入数据包
+            {window.t("bundle.importButton")}
         </button>
         <div class="text-xs text-sub mt-2">{$bundleImportStatus}</div>
     </section>

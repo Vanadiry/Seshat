@@ -27,7 +27,7 @@
     let showIds = $derived($fetchSource === "ids");
 
     async function ensureTrackers() {
-        trackerStatus = "加载中…";
+        trackerStatus = window.t("common.loading");
         await loadTrackers(false);
         trackerStatus = "";
     }
@@ -69,7 +69,7 @@
                 }
             }
             if (!names.length) {
-                window.showError("未选择 Tracker");
+                window.showError(window.t("fetch.noTracker"));
                 return null;
             }
             for (let i = 0; i < names.length; i++) {
@@ -83,14 +83,24 @@
             if ($trackersLoaded) {
                 const missing = names.filter((n) => !index[n]);
                 if (missing.length) {
-                    window.showError("未找到 Tracker：" + missing.join("、"));
+                    window.showError(
+                        window.t("fetch.trackerNotFound", {
+                            names: missing.join(
+                                window.t("common.listSeparator")
+                            )
+                        })
+                    );
                     return null;
                 }
                 const empty = names.filter(
                     (n) => index[n] && index[n].count === 0
                 );
                 if (empty.length) {
-                    window.showError("Tracker 为空：" + empty.join("、"));
+                    window.showError(
+                        window.t("fetch.trackerEmptyList", {
+                            names: empty.join(window.t("common.listSeparator"))
+                        })
+                    );
                     return null;
                 }
             }
@@ -99,7 +109,7 @@
         if (source === "ids") {
             body.ids = splitIDs($fetchIds);
             if (!body.ids.length) {
-                window.showError("动画 ID 为空");
+                window.showError(window.t("fetch.animeIDEmpty"));
                 return null;
             }
         }
@@ -108,35 +118,45 @@
 
     function summary(body) {
         const lines = [
-            "来源：" +
-                {
-                    tracker_new: "所有 Tracker 中的新增 ID",
-                    tracker_all: "所有 Tracker",
-                    tracker_names: "指定 Tracker",
-                    ids: "指定 ID",
-                    local: "本地存在的条目"
+            window.t("fetch.sourceLabel", {
+                value: {
+                    tracker_new: window.t("fetch.sourceNew"),
+                    tracker_all: window.t("fetch.sourceAll"),
+                    tracker_names: window.t("fetch.sourceNames"),
+                    ids: window.t("fetch.sourceIDs"),
+                    local: window.t("fetch.sourceLocal")
                 }[body.source]
+            })
         ];
         if (body.names && body.names.length) {
-            lines.push("Tracker：" + body.names.join("、"));
+            lines.push(
+                "Tracker：" + body.names.join(window.t("common.listSeparator"))
+            );
         }
         if (body.ids && body.ids.length) {
-            lines.push("ID：" + body.ids.join("、"));
+            lines.push(
+                "ID：" + body.ids.join(window.t("common.listSeparator"))
+            );
         }
         lines.push(
-            "详情数据：" +
-                (body.json === "fill" ? "补充缺失" : "全量拉取并覆盖")
+            window.t("fetch.jsonLabel", {
+                value:
+                    body.json === "fill"
+                        ? window.t("fetch.jsonFill")
+                        : window.t("fetch.jsonOverwrite")
+            })
         );
         lines.push(
-            "图片：" +
-                {
-                    none: "跳过",
-                    fill: "补充缺失",
-                    overwrite: "全量下载并覆盖"
+            window.t("fetch.imagesLabel", {
+                value: {
+                    none: window.t("fetch.imagesNone"),
+                    fill: window.t("fetch.imagesFill"),
+                    overwrite: window.t("fetch.imagesOverwrite")
                 }[body.images]
+            })
         );
         lines.push("");
-        lines.push("确定开始拉取？");
+        lines.push(window.t("fetch.confirmFetch"));
         return lines.join("\n");
     }
 
@@ -152,7 +172,7 @@
             return;
         }
         if (d.task_id) window.startProgress(d.task_id);
-        else window.showInfo("没有需要处理的条目");
+        else window.showInfo(window.t("fetch.nothingToProcess"));
     }
 
     function requestFetch() {
@@ -163,14 +183,14 @@
             function () {
                 startFetch(body);
             },
-            { title: "开始拉取", okText: "开始拉取" }
+            { title: window.t("fetch.title"), okText: window.t("fetch.ok") }
         );
     }
 
     async function addTrackers() {
         const names = splitList(manualTrackers);
         if (!names.length) {
-            window.showError("Tracker ID 为空");
+            window.showError(window.t("fetch.trackerIDEmpty"));
             return;
         }
         for (let i = 0; i < names.length; i++) {
@@ -180,7 +200,9 @@
             }
         }
         window.confirmDialog(
-            "会创建以下 Tracker：\n" + names.join("、") + "\n已存在的会跳过。",
+            window.t("fetch.confirmCreateTrackers", {
+                names: names.join(window.t("common.listSeparator"))
+            }),
             async function () {
                 let created = 0,
                     existed = 0,
@@ -197,26 +219,29 @@
                 }
                 if (failed > 0) {
                     window.showWarn(
-                        "已添加 " +
-                            created +
-                            " 个，已存在 " +
-                            existed +
-                            " 个，失败 " +
-                            failed +
-                            " 个"
+                        window.t("fetch.addedWarn", {
+                            created: created,
+                            existed: existed,
+                            failed: failed
+                        })
                     );
                 } else {
                     window.showSuccess(
-                        "已添加 " +
-                            created +
-                            " 个 Tracker" +
-                            (existed > 0 ? "，已存在 " + existed + " 个" : "")
+                        window.t("fetch.addedDone", { created: created }) +
+                            (existed > 0
+                                ? window.t("fetch.addedExisting", {
+                                      existed: existed
+                                  })
+                                : "")
                     );
                 }
                 manualTrackers = "";
                 await loadTrackers(true);
             },
-            { title: "创建 Tracker", okText: "创建" }
+            {
+                title: window.t("fetch.createTitle"),
+                okText: window.t("fetch.createOk")
+            }
         );
     }
 
@@ -229,10 +254,12 @@
     <section class="mb-8 md:mb-0">
         <div class="flex items-center gap-2 mb-3">
             <span class="section-bar"></span>
-            <h2 class="font-bold text-sm">拉取</h2>
+            <h2 class="font-bold text-sm">{window.t("fetch.heading")}</h2>
         </div>
 
-        <div class="text-xs text-sub mb-2">来源</div>
+        <div class="text-xs text-sub mb-2">
+            {window.t("fetch.sourceHeading")}
+        </div>
         <div class="flex flex-col gap-2 mb-3">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -243,7 +270,7 @@
                     onchange={() => setSource("tracker_new")}
                     class="radio-pink"
                 />
-                所有 Tracker 中的新增 ID
+                {window.t("fetch.sourceNew")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -254,7 +281,7 @@
                     onchange={() => setSource("tracker_all")}
                     class="radio-pink"
                 />
-                所有 Tracker
+                {window.t("fetch.sourceAll")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -265,14 +292,14 @@
                     onchange={() => setSource("tracker_names")}
                     class="radio-pink"
                 />
-                指定 Tracker
+                {window.t("fetch.sourceNames")}
             </label>
             {#if showNames}
                 <div class="ml-6 flex flex-col gap-2">
                     <TrackerPicker
                         selected={$fetchTrackerIds}
                         onchange={onTracker}
-                        emptyHint="可以直接填写 Tracker ID 或用加号创建"
+                        emptyHint={window.t("fetch.trackerEmptyHint")}
                         status={trackerStatus}
                     />
                     <div class="flex items-stretch gap-2">
@@ -280,14 +307,14 @@
                             value={manualTrackers}
                             oninput={(e) =>
                                 (manualTrackers = e.currentTarget.value)}
-                            placeholder="也可以填写 Tracker ID，逗号分隔"
+                            placeholder={window.t("fetch.trackerPlaceholder")}
                             class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
                         />
                         <button
                             type="button"
                             onclick={addTrackers}
-                            title="添加 Tracker"
-                            aria-label="添加 Tracker"
+                            title={window.t("fetch.addTracker")}
+                            aria-label={window.t("fetch.addTracker")}
                             class="h-10 w-10 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
                         >
                             +
@@ -304,14 +331,14 @@
                     onchange={() => setSource("ids")}
                     class="radio-pink"
                 />
-                指定 ID
+                {window.t("fetch.sourceIDs")}
             </label>
             {#if showIds}
                 <div class="ml-6">
                     <input
                         value={$fetchIds}
                         oninput={(e) => fetchIds.set(e.currentTarget.value)}
-                        placeholder="动画 ID，如 51 或 51, 288"
+                        placeholder={window.t("fetch.idsPlaceholder")}
                         class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                     />
                 </div>
@@ -325,11 +352,11 @@
                     onchange={() => setSource("local")}
                     class="radio-pink"
                 />
-                本地存在的条目
+                {window.t("fetch.sourceLocal")}
             </label>
         </div>
 
-        <div class="text-xs text-sub mb-2">详情数据</div>
+        <div class="text-xs text-sub mb-2">{window.t("fetch.jsonHeading")}</div>
         <div class="flex flex-col gap-2 mb-3">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -340,7 +367,7 @@
                     onchange={() => fetchJson.set("fill")}
                     class="radio-pink"
                 />
-                补充缺失
+                {window.t("fetch.jsonFill")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -351,11 +378,13 @@
                     onchange={() => fetchJson.set("overwrite")}
                     class="radio-pink"
                 />
-                全量拉取并覆盖
+                {window.t("fetch.jsonOverwrite")}
             </label>
         </div>
 
-        <div class="text-xs text-sub mb-2">图片</div>
+        <div class="text-xs text-sub mb-2">
+            {window.t("fetch.imagesHeading")}
+        </div>
         <div class="flex flex-col gap-2 mb-3">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -366,7 +395,7 @@
                     onchange={() => fetchImages.set("none")}
                     class="radio-pink"
                 />
-                跳过
+                {window.t("fetch.imagesNone")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -377,7 +406,7 @@
                     onchange={() => fetchImages.set("fill")}
                     class="radio-pink"
                 />
-                补充缺失
+                {window.t("fetch.jsonFill")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -388,7 +417,7 @@
                     onchange={() => fetchImages.set("overwrite")}
                     class="radio-pink"
                 />
-                全量下载并覆盖
+                {window.t("fetch.imagesOverwrite")}
             </label>
         </div>
 
@@ -397,7 +426,7 @@
             onclick={requestFetch}
             class="h-10 w-full px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
         >
-            开始拉取
+            {window.t("fetch.ok")}
         </button>
     </section>
 {/if}

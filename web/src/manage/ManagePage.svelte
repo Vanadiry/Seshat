@@ -24,7 +24,7 @@
         setState({
             visible: true,
             id: id,
-            label: label || "任务进行中",
+            label: label || window.t("manage.taskInProgress"),
             ...(same
                 ? {}
                 : {
@@ -49,7 +49,7 @@
 
         if (d.step === "complete" || d.step === "done") {
             setState({
-                phase: "完成",
+                phase: window.t("common.success"),
                 detail: "",
                 percent: 100,
                 color: "#22c55e"
@@ -62,7 +62,7 @@
         }
         if (d.step === "error") {
             setState({
-                phase: "任务失败",
+                phase: window.t("manage.taskFailed"),
                 detail: d.status || "",
                 percent: 100,
                 color: "var(--c-toast-error)"
@@ -91,18 +91,22 @@
             const parts = [];
             if (typeof d.done === "number" && d.total) {
                 let count = d.done + "/" + d.total;
-                if (d.speed) count += "，" + d.speed;
+                if (d.speed)
+                    count += window.t("common.listSeparator") + d.speed;
                 parts.push(count);
             }
             if (d.status) parts.push(d.status);
             parts.push(d.percent + "%");
-            setState({ percent: percent, detail: parts.join("，") });
+            setState({
+                percent: percent,
+                detail: parts.join(window.t("common.listSeparator"))
+            });
         } else if (typeof d.done === "number" && d.total) {
             const parts = [d.done + "/" + d.total];
             if (d.speed) parts.push(d.speed);
             setState({
                 percent: Math.round((d.done / d.total) * 100),
-                detail: parts.join("，")
+                detail: parts.join(window.t("common.listSeparator"))
             });
         } else if (d.status) {
             setState({ detail: d.status });
@@ -139,8 +143,8 @@
         function onError(e) {
             if (!activeId || e.detail.id !== activeId) return;
             setState({
-                phase: "进度连接中断",
-                detail: "进度连接已关闭"
+                phase: window.t("manage.progressDisconnected"),
+                detail: window.t("manage.progressClosed")
             });
         }
         function onTrackers() {

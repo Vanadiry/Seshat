@@ -5,17 +5,25 @@
 
     function rebuildIndex() {
         window.confirmDialog(
-            window.MSG.confirmRebuildIndex,
+            window.t("danger.confirmRebuildIndex"),
             window.doFetchIndex,
-            { title: "重建索引", okText: "重建", danger: true }
+            {
+                title: window.t("danger.rebuildIndex"),
+                okText: window.t("danger.rebuild"),
+                danger: true
+            }
         );
     }
 
     function rebuildElo() {
         window.confirmDialog(
-            "会清空当前 ELO 分数并从对战历史完整重建。",
+            window.t("danger.confirmRebuildElo"),
             window.doRebuildELO,
-            { title: "重建 ELO", okText: "重建", danger: true }
+            {
+                title: window.t("danger.rebuildElo"),
+                okText: window.t("danger.rebuild"),
+                danger: true
+            }
         );
     }
 
@@ -24,20 +32,24 @@
             const d = await window.api("/v0/tracker");
             let msg = window.MSG.confirmRebuildAll().replace(/。$/, "");
             if (d && typeof d.total === "number") {
-                msg += "，Tracker 数量：" + d.total;
+                msg += window.t("danger.trackerCount", { count: d.total });
             }
-            msg += "，此操作不可恢复。";
+            msg += window.t("danger.irreversible");
             window.confirmDialog(msg, window.doDeepRebuild, {
-                title: "重建全部",
-                okText: "重建全部",
+                title: window.t("danger.rebuildAll"),
+                okText: window.t("danger.rebuildAll"),
                 danger: true
             });
         } catch (_) {
             window.confirmDialog(
-                window.MSG.confirmRebuildAll().replace(/。$/, "") +
-                    "，此操作不可恢复。",
+                window.MSG.confirmRebuildAll().replace(/[.。]$/, "") +
+                    window.t("danger.irreversible"),
                 window.doDeepRebuild,
-                { title: "重建全部", okText: "重建全部", danger: true }
+                {
+                    title: window.t("danger.rebuildAll"),
+                    okText: window.t("danger.rebuildAll"),
+                    danger: true
+                }
             );
         }
     }
@@ -46,14 +58,25 @@
 <section class="mb-8">
     <div class="flex items-center gap-2 mb-3">
         <span class="w-[3px] h-[18px] bg-[#dc2626] rounded-sm"></span>
-        <h2 class="font-bold text-sm text-[#dc2626]">危险区</h2>
+        <h2 class="font-bold text-sm text-[#dc2626]">
+            {window.t("danger.heading")}
+        </h2>
     </div>
-    <p class="text-xs text-sub mb-3">这些操作会影响大量数据。</p>
+    <p class="text-xs text-sub mb-3">{window.t("danger.hint")}</p>
     <div class="flex flex-col gap-2">
-        <DangerButton label="重建索引" onConfirm={rebuildIndex} />
+        <DangerButton
+            label={window.t("danger.rebuildIndex")}
+            onConfirm={rebuildIndex}
+        />
         {#if eloVisible}
-            <DangerButton label="重建 ELO" onConfirm={rebuildElo} />
+            <DangerButton
+                label={window.t("danger.rebuildElo")}
+                onConfirm={rebuildElo}
+            />
         {/if}
-        <DangerButton label="重建全部" onConfirm={rebuildAll} />
+        <DangerButton
+            label={window.t("danger.rebuildAll")}
+            onConfirm={rebuildAll}
+        />
     </div>
 </section>

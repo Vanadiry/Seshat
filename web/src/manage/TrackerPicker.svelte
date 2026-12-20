@@ -19,12 +19,12 @@
     let statusText = $derived.by(() => {
         if (status) return status;
         if (!sorted.length) {
-            return "暂无 Tracker，" + emptyHint;
+            return window.t("tracker.none", { hint: emptyHint });
         }
         if (!available) {
-            return "暂无可用 Tracker，" + emptyHint;
+            return window.t("tracker.noneAvailable", { hint: emptyHint });
         }
-        return "已选择 " + count + " 个";
+        return window.t("tracker.selected", { count: count });
     });
 </script>
 
@@ -54,10 +54,14 @@
                 {/if}
             </span>
             <span class="ml-auto text-xs text-right shrink-0">
-                {t.count > 0 ? t.count + " 条" : "空"}
+                {t.count > 0
+                    ? window.t("tracker.entries", { count: t.count })
+                    : window.t("tracker.empty")}
             </span>
             <span class="w-7 md:w-8 text-right text-xs shrink-0">
-                {t.type === "auto" ? "自动" : "手动"}
+                {t.type === "auto"
+                    ? window.t("tracker.auto")
+                    : window.t("tracker.manual")}
             </span>
         </label>
     {/each}

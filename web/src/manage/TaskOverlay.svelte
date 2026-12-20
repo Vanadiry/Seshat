@@ -36,7 +36,7 @@
 
     function abortTask() {
         window.confirmDialog(
-            "会中止当前任务，已完成的数据保留。",
+            window.t("manage.confirmAbortTask"),
             function () {
                 var id = state.id || "";
                 var url =
@@ -45,13 +45,20 @@
                     (id ? "/" + encodeURIComponent(id) : "");
                 fetch(url, { method: "POST" })
                     .then(function (res) {
-                        if (!res.ok) window.showError("中止请求失败");
+                        if (!res.ok)
+                            window.showError(
+                                window.t("manage.abortRequestFailed")
+                            );
                     })
                     .catch(function () {
-                        window.showError("中止请求失败");
+                        window.showError(window.t("manage.abortRequestFailed"));
                     });
             },
-            { title: "中止任务", okText: "中止", danger: true }
+            {
+                title: window.t("manage.abortTask"),
+                okText: window.t("manage.abort"),
+                danger: true
+            }
         );
     }
 </script>
@@ -101,7 +108,7 @@
                 onclick={abortTask}
                 class="mt-5 h-10 px-5 py-2 rounded-control border border-toast-error/50 bg-transparent text-toast-error text-sm cursor-pointer hover:bg-warn-bg"
             >
-                中止任务
+                {window.t("manage.abortTask")}
             </button>
         </div>
     </div>
