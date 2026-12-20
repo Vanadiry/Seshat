@@ -1,5 +1,6 @@
 <script>
     import { subjectState, switchTab, exportBundle } from "./state.js";
+    import { onMount, tick } from "svelte";
 
     const tabs = [
         ["overview", window.t("subject.tabOverview")],
@@ -17,7 +18,93 @@
     let infoClosing = $state(false);
     let infoTimer = 0;
 
+    let headerWrap = $state(null);
+    let wideRow = $state(null);
+    let wideActions = $state(null);
+    let wideNameBtn = $state(null);
+    let measureName = $state(null);
+    let measureSub = $state(null);
+    let measurePlatform = $state(null);
+    let measureId = $state(null);
+    let wideInfoLeft = $state(16);
+    let hideSub = $state(false);
+    let hideId = $state(false);
+
     const MENU_ID = "detail-name";
+
+    function neededWidth(nextHideSub, nextHideId) {
+        var gap = 12;
+        var showMenu = nextHideSub || nextHideId;
+        var parts = [];
+        var nameW = measureName ? measureName.getBoundingClientRect().width : 0;
+        parts.push(nameW + (showMenu ? 18 : 0));
+        if (!nextHideSub && measureSub) {
+            parts.push(measureSub.getBoundingClientRect().width);
+        }
+        if (measurePlatform) {
+            parts.push(measurePlatform.getBoundingClientRect().width);
+        }
+        if (!nextHideId && measureId) {
+            parts.push(measureId.getBoundingClientRect().width);
+        }
+        parts.push(wideActions ? wideActions.getBoundingClientRect().width : 0);
+        var total = 0;
+        parts.forEach(function (w) {
+            total += w;
+        });
+        return total + gap * (parts.length - 1);
+    }
+
+    function updateWideLayout() {
+        if (!wideRow || window.innerWidth < 800) {
+            hideSub = false;
+            hideId = false;
+            return;
+        }
+        var rowW = wideRow.clientWidth;
+        var nextHideId = false;
+        var nextHideSub = false;
+        if (neededWidth(false, false) > rowW) {
+            nextHideId = true;
+            if (measureSub && neededWidth(false, true) > rowW) {
+                nextHideSub = true;
+            }
+        }
+        if (hideId !== nextHideId) hideId = nextHideId;
+        if (hideSub !== nextHideSub) hideSub = nextHideSub;
+        if (!hideId && !hideSub && infoOpen) setInfoOpen(false);
+    }
+
+    function placeWideInfo() {
+        if (!headerWrap || !wideNameBtn) return;
+        var wr = headerWrap.getBoundingClientRect();
+        var br = wideNameBtn.getBoundingClientRect();
+        var maxLeft = Math.max(16, wr.width - 336);
+        wideInfoLeft = Math.min(Math.max(16, br.left - wr.left), maxLeft);
+    }
+
+    onMount(function () {
+        var onResize = function () {
+            tick().then(updateWideLayout);
+        };
+        window.addEventListener("resize", onResize);
+        tick().then(updateWideLayout);
+        return function () {
+            window.removeEventListener("resize", onResize);
+        };
+    });
+
+    $effect(() => {
+        var state = $subjectState;
+        void state.subject;
+        void state.counts;
+        void state.tab;
+        void state.showBundle;
+        void state.exporting;
+        void window.PREFER_LANG;
+        void window.SESHAT_LOCALE;
+        tick().then(updateWideLayout);
+    });
 
     function setInfoOpen(open) {
         clearTimeout(infoTimer);
@@ -28,6 +115,7 @@
             window.dispatchEvent(
                 new CustomEvent("seshat-menu", { detail: MENU_ID })
             );
+            tick().then(placeWideInfo);
             return;
         }
         if (!infoMounted) return;
@@ -69,7 +157,10 @@
         var close = function (e) {
             var t = e.target;
             if (t instanceof Element && t.closest("#detail-name-btn")) return;
+            if (t instanceof Element && t.closest("#detail-name-btn-wide"))
+                return;
             if (t instanceof Element && t.closest("#detail-info")) return;
+            if (t instanceof Element && t.closest("#detail-info-wide")) return;
             setInfoOpen(false);
         };
         var onResize = function () {
@@ -121,7 +212,10 @@
 {#if $subjectState.subject}
     {@const subject = $subjectState.subject}
     {@const sub = window.subName(subject.name, subject.name_cn)}
-    <div class="max-w-[1200px] mx-auto px-4 md:px-6 relative">
+    <div
+        bind:this={headerWrap}
+        class="max-w-[1200px] mx-auto px-4 md:px-6 relative"
+    >
         <div class="h-12 py-0 flex items-center gap-2 md:gap-3 overflow-x-auto">
             <a
                 href="/"
@@ -174,38 +268,100 @@
                 </span>
             {/if}
 
-            <!-- 桌面：名称、次要名称、平台和 ID 保持一行 -->
-            <span
-                class="hidden md:inline select-text text-xl font-bold truncate"
+            <!-- 桌面：始终显示主要名称与平台，次要名称和 ID 按空间显示或收进下拉框 -->
+            <div
+                bind:this={wideRow}
+                class="hidden md:flex flex-1 min-w-0 items-center gap-3"
             >
+                {#if hideId || hideSub}
+                    <button
+                        id="detail-name-btn-wide"
+                        bind:this={wideNameBtn}
+                        type="button"
+                        onclick={toggleInfo}
+                        class="flex items-center gap-1 shrink-0 px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
+                        aria-expanded={infoOpen}
+                        aria-controls="detail-info-wide"
+                    >
+                        <span
+                            class="select-text text-xl font-bold whitespace-nowrap"
+                        >
+                            {window.primaryName(subject.name, subject.name_cn)}
+                        </span>
+                        <img
+                            src="/assets/svg/chevron-down.svg"
+                            alt=""
+                            draggable="false"
+                            class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
+                            style="transform:{infoOpen ? 'rotate(180deg)' : ''}"
+                        />
+                    </button>
+                {:else}
+                    <span
+                        class="select-text text-xl font-bold whitespace-nowrap shrink-0"
+                    >
+                        {window.primaryName(subject.name, subject.name_cn)}
+                    </span>
+                {/if}
+                {#if !hideSub && sub}
+                    <span
+                        class="select-text text-sm text-sub whitespace-nowrap shrink-0"
+                    >
+                        {sub}
+                    </span>
+                {/if}
+                {#if subject.platform}
+                    <span class="flex items-center gap-3 shrink-0">
+                        <span class="text-sub text-xs">｜</span>
+                        <span class="text-xs text-sub">
+                            {subject.platform}
+                        </span>
+                    </span>
+                {/if}
+                {#if !hideId}
+                    <span class="flex items-center gap-3 shrink-0">
+                        <span class="text-sub text-xs">｜</span>
+                        <span class="select-text text-xs text-sub">
+                            ID: {$subjectState.sid}
+                        </span>
+                    </span>
+                {/if}
+                <span
+                    bind:this={wideActions}
+                    class="flex gap-0 shrink-0 ml-auto"
+                >
+                    {@render tabItems(
+                        true
+                    )}{#if $subjectState.showBundle}{@render exportButton(
+                            ""
+                        )}{/if}
+                </span>
+            </div>
+        </div>
+
+        <!-- 宽屏布局测量（不可见） -->
+        <div
+            class="hidden md:flex pointer-events-none invisible absolute left-0 top-0 items-center gap-3 whitespace-nowrap"
+            aria-hidden="true"
+        >
+            <span bind:this={measureName} class="text-xl font-bold">
                 {window.primaryName(subject.name, subject.name_cn)}
             </span>
             {#if sub}
-                <span
-                    class="select-text text-sm text-sub truncate hidden md:inline"
-                >
-                    {sub}
-                </span>
+                <span bind:this={measureSub} class="text-sm">{sub}</span>
             {/if}
             {#if subject.platform}
-                <span class="text-sub text-xs shrink-0 hidden md:inline">
-                    ｜
-                </span><span class="text-xs text-sub shrink-0 hidden md:inline">
-                    {subject.platform}
+                <span
+                    bind:this={measurePlatform}
+                    class="flex items-center gap-3"
+                >
+                    <span class="text-xs">｜</span>
+                    <span class="text-xs">{subject.platform}</span>
                 </span>
             {/if}
-            <span class="text-sub text-xs shrink-0 hidden md:inline">
-                ｜
-            </span><span
-                class="select-text text-xs text-sub shrink-0 hidden md:inline"
-            >
-                ID: {$subjectState.sid}
-            </span>
-            <span class="flex-1"></span>
-            <span class="hidden md:flex gap-0 shrink-0 ml-2">
-                {@render tabItems(
-                    true
-                )}{#if $subjectState.showBundle}{@render exportButton("")}{/if}
+            <span bind:this={measureId} class="flex items-center gap-3">
+                <span class="text-xs">｜</span>
+                <span class="text-xs">ID: {$subjectState.sid}</span>
             </span>
         </div>
 
@@ -245,6 +401,36 @@
                         <span class="text-sub shrink-0">ID</span>
                         <span class="select-text">{$subjectState.sid}</span>
                     </div>
+                </div>
+            </div>
+        {/if}
+        {#if infoMounted && (hideId || hideSub)}
+            <div
+                id="detail-info-wide"
+                class="hidden md:block absolute top-full z-50 pt-1 {infoClosing
+                    ? 'nav-menu-closing'
+                    : 'nav-menu-open'}"
+                style="left:{wideInfoLeft}px"
+            >
+                <div
+                    class="bg-surface-raised border border-bord rounded-card shadow-overlay px-3 py-2 text-xs w-max max-w-[320px]"
+                >
+                    {#if hideSub && sub}
+                        <div class="flex gap-2">
+                            <span class="text-sub shrink-0">
+                                {window.PREFER_LANG === "chinese"
+                                    ? window.t("common.originalName")
+                                    : window.t("common.chineseName")}
+                            </span>
+                            <span class="select-text break-all">{sub}</span>
+                        </div>
+                    {/if}
+                    {#if hideId}
+                        <div class="flex gap-2 {hideSub && sub ? 'mt-1' : ''}">
+                            <span class="text-sub shrink-0">ID</span>
+                            <span class="select-text">{$subjectState.sid}</span>
+                        </div>
+                    {/if}
                 </div>
             </div>
         {/if}
