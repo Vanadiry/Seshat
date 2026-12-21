@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@vanadiry/web-base/style.css";
 
 @source "../src";
 
@@ -184,6 +185,50 @@ html.light[data-theme-color="miku"] {
     --c-history-alt: #edf5f4;
     --c-history-hover-light: #e2f0ee;
     --c-history-hover-dark: #d7e9e6;
+}
+
+/* 将 Seshat 主题变量映射到 web-base 变量 */
+:root {
+    --wb-bg: var(--c-bg);
+    --wb-surface: var(--c-surface);
+    --wb-surface-alt: var(--c-surface-alt);
+    --wb-surface-raised: var(--c-surface-raised);
+    --wb-input: var(--c-input);
+    --wb-active: var(--c-active);
+    --wb-active-raised: var(--c-active);
+    --wb-text: var(--c-text);
+    --wb-sub: var(--c-sub);
+    --wb-sub-dim: var(--c-sub-dim);
+    --wb-bord: var(--c-bord);
+    --wb-bord-light: var(--c-bord-light);
+    --wb-bord-mid: var(--c-bord-mid);
+    --wb-bord-strong: var(--c-bord-strong);
+    --wb-bord-xstrong: var(--c-bord-xstrong);
+    --wb-divider: var(--c-bord-light);
+    --wb-border-subtle: var(--c-bord-mid);
+    --wb-border-floating: var(--c-bord-mid);
+    --wb-border-control: var(--c-bord-strong);
+    --wb-primary: var(--c-pink);
+    --wb-primary-solid: var(--c-pink-solid);
+    --wb-primary-contrast: #fff;
+    --wb-primary-bg: var(--c-pink-bg);
+    --wb-primary-glow: var(--c-pink-glow);
+    --wb-success: var(--c-toast-success);
+    --wb-success-bg: var(--c-toast-success-bg);
+    --wb-warning: var(--c-toast-warning);
+    --wb-warning-bg: var(--c-toast-warning-bg);
+    --wb-danger: var(--c-warn);
+    --wb-danger-bg: var(--c-warn-bg);
+    --wb-toast-progress: var(--c-toast-progress);
+    --wb-toast-progress-bg: var(--c-toast-progress-bg);
+    --wb-toast-success: var(--c-toast-success);
+    --wb-toast-success-bg: var(--c-toast-success-bg);
+    --wb-toast-error: var(--c-toast-error);
+    --wb-toast-error-bg: var(--c-toast-error-bg);
+    --wb-toast-warning: var(--c-toast-warning);
+    --wb-toast-warning-bg: var(--c-toast-warning-bg);
+    --wb-scrim: var(--c-scrim);
+    --wb-scrim-soft: var(--c-scrim-soft);
 }
 
 @theme {
