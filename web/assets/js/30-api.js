@@ -80,8 +80,9 @@ async function apiNext(url) {
   window.beginLoading();
   try {
     var r = await fetch(NEXT_API + url, NEXT_API !== "/api" ? authOpts() : {});
-    if (!r.ok && window.FALLBACK_URL && window.FALLBACK_URL !== NEXT_API) {
-      var fr = await fetch(window.FALLBACK_URL + url, authOpts());
+    var nextFallback = window.NEXT_FALLBACK_URL || window.FALLBACK_URL || "";
+    if (!r.ok && nextFallback && nextFallback !== NEXT_API) {
+      var fr = await fetch(nextFallback + url, authOpts());
       if (fr.ok) {
         markRemote(url);
         return fr.json();

@@ -398,7 +398,8 @@
     "thirdPartyLicenses": "第三方许可",
     "themeColor": "主题色",
     "themeColorDefault": "默认",
-    "themeColorMiku": "葱绿"
+    "themeColorMiku": "葱绿",
+    "nextFallbackURL": "Next 回退地址"
   },
   "linkify": {
     "gender": "性别",

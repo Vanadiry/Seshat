@@ -38,6 +38,8 @@ backend_url = ""
 fallback_url = ""
 # Next API base URL used by the frontend. Empty follows backend_url; local mode uses /api/p1.
 next_backend_url = ""
+# Next API fallback URL. Empty follows fallback_url.
+next_fallback_url = ""
 
 [access]
 # Personal access token for restricted entries: https://next.bgm.tv/demo/access-token
@@ -75,6 +77,8 @@ backend_url = ""
 fallback_url = ""
 # 前端访问 next API 的地址。留空则跟随 backend_url；本地模式使用 /api/p1。
 next_backend_url = ""
+# next API 的回退地址。留空则跟随 fallback_url。
+next_fallback_url = ""
 
 [access]
 # 个人访问令牌，用于拉取受限条目。生成地址 https://next.bgm.tv/demo/access-token

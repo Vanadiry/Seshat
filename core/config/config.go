@@ -41,9 +41,10 @@ type ProxyConfig struct {
 }
 
 type FrontendConfig struct {
-	BackendURL     string `toml:"backend_url"`
-	FallbackURL    string `toml:"fallback_url"`
-	NextBackendURL string `toml:"next_backend_url"`
+	BackendURL      string `toml:"backend_url"`
+	FallbackURL     string `toml:"fallback_url"`
+	NextBackendURL  string `toml:"next_backend_url"`
+	NextFallbackURL string `toml:"next_fallback_url"`
 }
 
 type AccessConfig struct {
@@ -167,6 +168,9 @@ func (c *Config) Validate() []string {
 	if c.Frontend.NextBackendURL != "" && !validHTTPURL(c.Frontend.NextBackendURL) {
 		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.next_backend_url"}))
 	}
+	if c.Frontend.NextFallbackURL != "" && !validHTTPURL(c.Frontend.NextFallbackURL) {
+		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.next_fallback_url"}))
+	}
 	return errs
 }
 
@@ -249,6 +253,7 @@ func (c *Config) BuildConfigKV() map[string]any {
 		"backend_url":          c.Frontend.BackendURL,
 		"fallback_url":         c.Frontend.FallbackURL,
 		"next_backend_url":     c.Frontend.NextBackendURL,
+		"next_fallback_url":    c.Frontend.NextFallbackURL,
 		"bangumi_access_token": token,
 	}
 }

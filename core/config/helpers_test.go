@@ -62,8 +62,9 @@ func TestBuildConfigKVMasksToken(t *testing.T) {
 	cfg.Access.Token = "abcdefgh"
 	cfg.Upstream.NextBaseURL = "https://next.bgm.tv"
 	cfg.Frontend.NextBackendURL = "https://next.bgm.tv"
+	cfg.Frontend.NextFallbackURL = "https://fallback.bgm.tv"
 	kv := cfg.BuildConfigKV()
-	if kv["next_base_url"] != "https://next.bgm.tv" || kv["next_backend_url"] != "https://next.bgm.tv" {
+	if kv["next_base_url"] != "https://next.bgm.tv" || kv["next_backend_url"] != "https://next.bgm.tv" || kv["next_fallback_url"] != "https://fallback.bgm.tv" {
 		t.Fatalf("next 配置未包含在 BuildConfigKV: %v", kv)
 	}
 	if kv["bangumi_access_token"] != "abc***fgh" {

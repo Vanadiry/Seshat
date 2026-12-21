@@ -119,11 +119,17 @@
         },
         {
             title: window.wb.t("settings.frontend"),
-            keys: ["backend_url", "fallback_url", "next_backend_url"],
+            keys: [
+                "backend_url",
+                "fallback_url",
+                "next_backend_url",
+                "next_fallback_url"
+            ],
             labels: {
                 backend_url: window.wb.t("settings.backendURL"),
                 fallback_url: window.wb.t("settings.fallbackURL"),
-                next_backend_url: window.wb.t("settings.nextBackendURL")
+                next_backend_url: window.wb.t("settings.nextBackendURL"),
+                next_fallback_url: window.wb.t("settings.nextFallbackURL")
             }
         },
         {

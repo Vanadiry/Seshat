@@ -68,6 +68,8 @@ func TestServeAppJSInjectsConfig(t *testing.T) {
 	cfg.Server.APIToken = "tok"
 	cfg.Frontend.BackendURL = "https://api.bgm.tv"
 	cfg.Frontend.NextBackendURL = "https://next.bgm.tv"
+	cfg.Frontend.FallbackURL = "https://fallback.bgm.tv"
+	cfg.Frontend.NextFallbackURL = "https://next-fallback.bgm.tv"
 	h := serveAppJS(cfg, fsys)
 
 	w := httptest.NewRecorder()
@@ -78,6 +80,9 @@ func TestServeAppJSInjectsConfig(t *testing.T) {
 	}
 	if !strings.Contains(body, `window.NEXT_BACKEND_URL="https://next.bgm.tv"`) {
 		t.Fatalf("没有注入 NEXT_BACKEND_URL: %s", body)
+	}
+	if !strings.Contains(body, `window.NEXT_FALLBACK_URL="https://next-fallback.bgm.tv"`) {
+		t.Fatalf("没有注入 NEXT_FALLBACK_URL: %s", body)
 	}
 	if !strings.Contains(body, "console.log(1)") {
 		t.Fatal("没有返回脚本内容")

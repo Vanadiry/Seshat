@@ -79,6 +79,7 @@ func TestValidateURLs(t *testing.T) {
 	cfg.Frontend.BackendURL = "not-a-url"
 	cfg.Frontend.FallbackURL = "https://example.com"
 	cfg.Frontend.NextBackendURL = "ftp://next.bgm.tv"
+	cfg.Frontend.NextFallbackURL = "not-a-url"
 	errs := cfg.Validate()
 	if !hasError(errs, "upstream.base_url") {
 		t.Fatalf("base_url 应当报错: %v", errs)
@@ -94,6 +95,9 @@ func TestValidateURLs(t *testing.T) {
 	}
 	if !hasError(errs, "frontend.next_backend_url") {
 		t.Fatalf("next_backend_url 应当报错: %v", errs)
+	}
+	if !hasError(errs, "frontend.next_fallback_url") {
+		t.Fatalf("next_fallback_url 应当报错: %v", errs)
 	}
 }
 

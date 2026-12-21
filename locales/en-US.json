@@ -398,7 +398,8 @@
     "thirdPartyLicenses": "Third-party Licenses",
     "themeColor": "Theme Color",
     "themeColorDefault": "Default",
-    "themeColorMiku": "Miku Green"
+    "themeColorMiku": "Miku Green",
+    "nextFallbackURL": "Next Fallback URL"
   },
   "linkify": {
     "gender": "Gender",
