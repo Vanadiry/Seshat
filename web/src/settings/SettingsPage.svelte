@@ -330,7 +330,7 @@
                         type="button"
                         onclick={saveSettings}
                         disabled={saving}
-                        class="wb-btn wb-btn-primary wb-btn-lg mt-6"
+                        class="wb-btn wb-btn-primary mt-6"
                         style="--wb-btn-width:100%"
                     >
                         {window.wb.t("settings.save")}
