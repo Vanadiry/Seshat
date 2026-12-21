@@ -17,6 +17,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/config"
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/core/photos"
 	"github.com/vanadiry/seshat/core/store"
 	"github.com/vanadiry/seshat/locales"
 )
@@ -61,6 +62,7 @@ type bundleCounts struct {
 	Characters int `json:"characters"`
 	Persons    int `json:"persons"`
 	Images     int `json:"images"`
+	Photos     int `json:"photos"`
 }
 
 type bundleFile struct {
@@ -289,6 +291,12 @@ func exportBundle(ctx context.Context, cfg *config.Config, rootIDs []int, descri
 	for _, img := range c.images {
 		imageFiles += len(img.Sizes)
 	}
+	photoFiles := 0
+	for _, f := range c.files {
+		if strings.HasPrefix(f.tarPath, "photos/") {
+			photoFiles++
+		}
+	}
 	return map[string]any{
 		"status":   "ok",
 		"path":     finalPath,
@@ -299,6 +307,7 @@ func exportBundle(ctx context.Context, cfg *config.Config, rootIDs []int, descri
 			Characters: len(c.characters),
 			Persons:    len(c.persons),
 			Images:     imageFiles,
+			Photos:     photoFiles,
 		},
 		"missing": c.missing,
 	}, nil
@@ -366,6 +375,7 @@ func (c *bundleCollector) addCharacters(sid int) {
 			continue
 		}
 		c.addImages("character", "characters", ch.ID)
+		c.addPhotos(photos.KindCharacter, ch.ID)
 		for _, actor := range ch.Actors {
 			c.addPerson(actor.ID)
 		}
@@ -404,6 +414,32 @@ func (c *bundleCollector) addPerson(id int) {
 		return
 	}
 	c.addImages("person", "persons", id)
+	c.addPhotos(photos.KindPerson, id)
+}
+
+func (c *bundleCollector) addPhotos(kind string, id int) {
+	images := photos.ScanEntity(c.dd, kind, id)
+	for _, photoID := range photos.SortedIDs(images) {
+		sizes := images[photoID]
+		for _, size := range photos.Sizes {
+			if c.ctx != nil && c.ctx.Err() != nil {
+				return
+			}
+			if (size == photos.SizeLarge && !sizes.Large) || (size == photos.SizeGrid && !sizes.Grid) {
+				continue
+			}
+			path := photos.ImagePath(c.dd, kind, id, photoID, size)
+			if _, err := os.Stat(path); err != nil {
+				continue
+			}
+			tarPath := photos.RelPath(kind, id, photoID, size)
+			if c.seenFile[tarPath] {
+				continue
+			}
+			c.seenFile[tarPath] = true
+			c.files = append(c.files, bundleFile{tarPath: tarPath, fsPath: path})
+		}
+	}
 }
 
 func (c *bundleCollector) addImages(kind, entity string, id int) {

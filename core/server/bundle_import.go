@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/vanadiry/seshat/core/config"
+	"github.com/vanadiry/seshat/core/photos"
 	"github.com/vanadiry/seshat/core/store"
 	"github.com/vanadiry/seshat/locales"
 )
@@ -259,7 +260,7 @@ func extractBundleTar(tarPath, staging string, progress func(read, total int64),
 				return fmt.Errorf("%s", locales.Get("errors.manifestTooLarge", nil))
 			}
 			hasManifest = true
-		} else if strings.HasPrefix(name, "api/") || strings.HasPrefix(name, "images/") {
+		} else if strings.HasPrefix(name, "api/") || strings.HasPrefix(name, "images/") || strings.HasPrefix(name, "photos/") {
 			hasData = true
 		}
 
@@ -326,6 +327,16 @@ func safeBundleFile(name string) bool {
 			return false
 		}
 		return strings.HasSuffix(parts[3], ".jpg")
+	}
+	if len(parts) == 5 && parts[0] == "photos" {
+		if parts[1] != photos.KindCharacter && parts[1] != photos.KindPerson {
+			return false
+		}
+		if !safeEntityDir(parts[2], parts[3]) {
+			return false
+		}
+		_, _, ok := photos.ParseFileName(parts[4])
+		return ok
 	}
 	return false
 }
@@ -412,6 +423,8 @@ func commitBundle(staging, dd string, progress func(done, total int), canceled f
 		case strings.HasPrefix(rel, "api/"):
 			target = filepath.Join(store.Dir(dd), filepath.FromSlash(strings.TrimPrefix(rel, "api/")))
 		case strings.HasPrefix(rel, "images/"):
+			target = filepath.Join(dd, filepath.FromSlash(rel))
+		case strings.HasPrefix(rel, "photos/"):
 			target = filepath.Join(dd, filepath.FromSlash(rel))
 		default:
 			return fmt.Errorf("%s", locales.Get("errors.unknownDataFile", map[string]any{"name": rel}))
