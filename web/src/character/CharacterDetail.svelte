@@ -89,7 +89,8 @@
                     {#each character.actors as a}
                         <a
                             href={"/person?id=" + a.id}
-                            class="bg-surface border border-bord rounded-control px-3 py-2 md:py-1.5 text-sm cursor-pointer hover:border-pink no-underline"
+                            class="wb-btn wb-btn-xs wb-hover-border no-underline"
+                            style="border-radius:var(--radius-pill)"
                         >
                             {a.name}
                         </a>
