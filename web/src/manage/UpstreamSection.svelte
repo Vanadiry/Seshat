@@ -157,41 +157,34 @@
                     .concat(item.platform ? [item.platform] : [])
                     .join("，")}
                 <div
-                    class="flex items-center gap-2 px-3 py-1.5 rounded-control border border-bord {flashId ===
+                    class="wb-card wb-card-row wb-card-bordered {flashId ===
                     item.id
                         ? 'upstream-flash'
                         : ''}"
+                    style="--wb-card-border-color:var(--wb-bord)"
                 >
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-baseline gap-1.5 min-w-0">
-                            <span
-                                class="text-sm leading-tight truncate min-w-0 max-w-[60%]"
-                            >
-                                {primary}
-                            </span>
-                            {#if secondary}
-                                <span
-                                    class="text-xs leading-tight text-sub truncate min-w-0 flex-1"
-                                >
-                                    {secondary}
-                                </span>
-                            {/if}
+                    <div class="wb-card-row-content">
+                        <div class="wb-card-main">
+                            <div class="wb-card-title-row">
+                                <span class="wb-card-title">{primary}</span>
+                                {#if secondary}
+                                    <span class="wb-card-subtitle">
+                                        {secondary}
+                                    </span>
+                                {/if}
+                            </div>
+                            <div class="wb-card-detail">{meta}</div>
                         </div>
-                        <div
-                            class="text-[11px] leading-tight text-sub truncate mt-0.5"
+                        <button
+                            type="button"
+                            onclick={() => addID(item.id)}
+                            class="wb-btn wb-btn-outline wb-btn-square shrink-0"
+                            title={window.wb.t("upstream.add")}
+                            aria-label={window.wb.t("upstream.add")}
                         >
-                            {meta}
-                        </div>
+                            +
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        onclick={() => addID(item.id)}
-                        class="wb-btn wb-btn-outline wb-btn-square shrink-0"
-                        title={window.wb.t("upstream.add")}
-                        aria-label={window.wb.t("upstream.add")}
-                    >
-                        +
-                    </button>
                 </div>
             {/each}
             {#if items.length < total}
