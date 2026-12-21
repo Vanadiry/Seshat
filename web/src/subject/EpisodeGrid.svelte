@@ -53,7 +53,13 @@
 
     function epStyle(type) {
         const meta = epTypeMeta(type);
-        return "background:" + meta.bg + ";color:" + meta.color;
+        return (
+            "background:" +
+            meta.bg +
+            ";color:" +
+            meta.color +
+            ";border-radius:0.25rem"
+        );
     }
 
     function epTypeLabel(type) {
