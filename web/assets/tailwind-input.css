@@ -482,7 +482,6 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fade-in,
   .nav-menu-open,
   .nav-menu-closing,
   .upstream-flash,
@@ -503,7 +502,6 @@ html {
     transform: none;
     width: 100%;
   }
-  .spin,
   #user-placeholder {
     animation: none !important;
   }
@@ -559,36 +557,6 @@ html {
 /* 加载动画 */
 .progress-fill {
   transition: width 0.2s linear;
-}
-
-.spin {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  vertical-align: -2px;
-  margin-right: 4px;
-  animation: spin 0.6s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes imgFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.fade-in {
-  animation: imgFadeIn 0.35s ease;
 }
 
 /* Toast 堆叠区域：固定底部，超出视口时内部滚动 */
