@@ -53,11 +53,15 @@
         </div>
         <div id="pager" class="mt-6 text-center">
             {#if items.length <= 200}
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                <span
+                    class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
+                >
                     {window.wb.t("lists.tagsTotal", { count: items.length })}
                 </span>
             {:else}
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+                <span
+                    class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
+                >
                     {window.wb.t("lists.tagsShowing", {
                         shown: visible.length,
                         total: items.length
@@ -67,14 +71,14 @@
                     <button
                         type="button"
                         onclick={() => (showing += 200)}
-                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                        class="wb-btn wb-btn-outline wb-btn-xs md:ml-3"
                     >
                         {window.wb.t("common.showMore")}
                     </button>
                     <button
                         type="button"
                         onclick={() => (showing = items.length)}
-                        class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                        class="wb-btn wb-btn-outline wb-btn-xs md:ml-2"
                     >
                         {window.wb.t("common.showAll")}
                     </button>

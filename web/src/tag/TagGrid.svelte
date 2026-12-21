@@ -42,14 +42,14 @@
             <button
                 type="button"
                 onclick={() => (showing += 100)}
-                class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                class="wb-btn wb-btn-outline wb-btn-xs md:ml-3"
             >
                 {window.wb.t("common.showMore")}
             </button>
             <button
                 type="button"
                 onclick={() => (showing = items.length)}
-                class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
+                class="wb-btn wb-btn-outline wb-btn-xs md:ml-2"
             >
                 {window.wb.t("common.showAll")}
             </button>

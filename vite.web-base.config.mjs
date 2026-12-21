@@ -10,11 +10,6 @@ export default defineConfig({
       formats: ["iife"],
       name: "SeshatWebBase",
       fileName: () => "web-base.js"
-    },
-    rollupOptions: {
-      output: {
-        inlineDynamicImports: true
-      }
     }
   }
 });
