@@ -6,6 +6,13 @@ wb.configure({
   icons: {
     close: "svg/close.svg"
   },
+  theme: {
+    storageKey: "theme",
+    colorStorageKey: "theme_color",
+    defaultMode: "auto",
+    defaultColor: "default",
+    colors: ["default", "miku"]
+  },
   t(key, params) {
     return window.t ? window.t(key, params) : key;
   },
@@ -63,3 +70,12 @@ window.initLoadBar = wb.initLoadBar;
 window.beginLoading = wb.beginLoading;
 window.endLoading = wb.endLoading;
 window.withLoading = wb.withLoading;
+
+window.initTheme = wb.initTheme;
+window.setThemePreference = wb.setThemePreference;
+window.getThemePreference = wb.getThemePreference;
+window.setThemeColorPreference = wb.setThemeColorPreference;
+window.getThemeColorPreference = wb.getThemeColorPreference;
+window.disposeTheme = wb.disposeTheme;
+
+wb.initTheme();
