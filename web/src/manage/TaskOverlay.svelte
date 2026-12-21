@@ -67,8 +67,8 @@
 
 {#if state.visible}
     <div
-        class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-center bg-scrim backdrop-blur-md p-6"
-        style="top: var(--topbar-h)"
+        class="progress-overlay progress-overlay-topbar z-20"
+        style="--wb-progress-top:var(--topbar-h)"
     >
         <div
             role="dialog"
@@ -76,14 +76,14 @@
             aria-labelledby="task-overlay-title"
             aria-describedby="task-overlay-phase task-overlay-detail"
             tabindex="-1"
-            class="w-full max-w-[440px] flex flex-col items-center text-center outline-none"
+            class="progress-card"
         >
-            <p id="task-overlay-title" class="text-lg font-bold text-text mb-3">
+            <p id="task-overlay-title" class="progress-title">
                 {state.label}
             </p>
-            <div id="task-overlay-phase" class="text-xs text-sub mb-3">
+            <p id="task-overlay-phase" class="progress-status">
                 {state.phase}
-            </div>
+            </p>
             <div
                 role="progressbar"
                 aria-labelledby="task-overlay-title"
@@ -91,24 +91,21 @@
                 aria-valuemax="100"
                 aria-valuenow={Math.round(state.percent)}
                 aria-valuetext={state.detail || Math.round(state.percent) + "%"}
-                class="w-full h-2 rounded-pill bg-bord overflow-hidden"
+                class="progress-track"
             >
                 <div
-                    class="h-full rounded-pill progress-fill"
+                    class="progress-fill"
                     style="width: {state.percent}%; background: {state.color}"
                 ></div>
             </div>
-            <div
-                id="task-overlay-detail"
-                class="text-xs text-sub mt-3 min-h-[1em]"
-            >
+            <div id="task-overlay-detail" class="progress-detail">
                 {state.detail}
             </div>
             <button
                 bind:this={abortBtn}
                 type="button"
                 onclick={abortTask}
-                class="wb-btn wb-btn-danger-outline mt-5"
+                class="wb-btn wb-btn-danger-outline progress-cancel"
             >
                 {window.wb.t("manage.abortTask")}
             </button>

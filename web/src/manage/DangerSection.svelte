@@ -62,9 +62,12 @@
 </script>
 
 <section class="mb-8">
-    <div class="flex items-center gap-2 mb-3">
-        <span class="w-[3px] h-[18px] bg-[#dc2626] rounded-sm"></span>
-        <h2 class="font-bold text-sm text-[#dc2626]">
+    <div
+        class="wb-section-title mb-3"
+        style="--wb-section-bar-color:var(--wb-danger);--wb-section-title-color:var(--wb-danger)"
+    >
+        <span class="wb-section-bar" aria-hidden="true"></span>
+        <h2 class="wb-section-title-label">
             {window.wb.t("danger.heading")}
         </h2>
     </div>
