@@ -1,92 +1,48 @@
 <script>
+    import { onDestroy } from "svelte";
+
     let { eps = [] } = $props();
 
-    let pinned = $state(null);
-    let hovered = $state(null);
-
-    let cells = [];
-    let tips = [];
-    let tipX = $state(0);
-    let tipW = $state(260);
-    let tipBelow = $state(false);
-
-    function isOpen(index) {
-        return pinned === index || (pinned === null && hovered === index);
+    function epTip(row) {
+        const lines = [
+            window.wb.t("subject.episodeTip", {
+                ep: row.epNum,
+                type: row.typeLabel
+            })
+        ];
+        if (row.airdate) {
+            lines.push(window.wb.t("subject.airDate", { date: row.airdate }));
+        }
+        if (row.duration) {
+            lines.push(
+                window.wb.t("subject.duration", { duration: row.duration })
+            );
+        }
+        const header = window.wb.tooltipHeader({
+            title: row.name,
+            subtitle: row.sub
+        });
+        const body = lines
+            .map(function (line) {
+                return "<div>" + window.wb.escapeHtml(line) + "</div>";
+            })
+            .join("");
+        return (
+            (header ? header + window.wb.tooltipDivider() : "") +
+            window.wb.tooltipBody(body)
+        );
     }
 
-    function toggle(index) {
-        pinned = pinned === index ? null : index;
-        hovered = null;
+    function showEpTip(e, row) {
+        window.wb.showTooltip({ target: e.currentTarget }, epTip(row));
     }
 
-    function tipTransition() {
-        var reduce = window.prefersReducedMotion
-            ? window.prefersReducedMotion()
-            : false;
-        var offset = tipBelow ? -4 : 4;
-        return {
-            duration: reduce ? 0 : 150,
-            css: function (t) {
-                return (
-                    "opacity:" +
-                    t +
-                    ";transform:translateY(" +
-                    (1 - t) * offset +
-                    "px)"
-                );
-            }
-        };
+    function toggleEpTip(e, row) {
+        window.wb.pinTooltip({ target: e.currentTarget }, epTip(row));
     }
 
-    // 提示框宽度受限，并水平夹在视口内；上方空间不足时改为向下展开，
-    // 避免被滚动容器顶部（顶栏下方）裁切
-    function place(index, target) {
-        var el = target || cells[index];
-        if (!el) return;
-        var r = el.getBoundingClientRect();
-        var vw = document.documentElement.clientWidth;
-        var w = Math.min(260, vw - 32);
-        var left = r.left + r.width / 2 - w / 2;
-        left = Math.max(16, Math.min(left, vw - w - 16));
-        var tip = tips[index];
-        var h = tip ? tip.offsetHeight : 0;
-        var page = document.getElementById("page-scroll");
-        var topBound = page ? page.getBoundingClientRect().top : 0;
-        var below = r.top - 6 - h < topBound + 4;
-        tipW = w;
-        tipX = left - r.left;
-        if (tipBelow !== below) tipBelow = below;
-    }
-
-    let active = $derived(pinned !== null ? pinned : hovered);
-
-    $effect(() => {
-        if (active === null) return;
-        place(active);
-    });
-
-    $effect(() => {
-        if (active === null) return;
-        var onResize = function () {
-            place(active);
-        };
-        window.addEventListener("resize", onResize);
-        return function () {
-            window.removeEventListener("resize", onResize);
-        };
-    });
-
-    $effect(() => {
-        if (pinned === null) return;
-        var onDocClick = function (e) {
-            var t = e.target;
-            if (t instanceof Element && t.closest(".ep-cell")) return;
-            pinned = null;
-        };
-        document.addEventListener("click", onDocClick);
-        return function () {
-            document.removeEventListener("click", onDocClick);
-        };
+    onDestroy(function () {
+        window.wb.closeTooltip();
     });
 
     const epCls = {
@@ -180,106 +136,27 @@
                     <span class="border-l border-current h-7"></span>{row.label}
                 </span>
             {:else}
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div
-                    class="relative ep-cell"
-                    bind:this={cells[index]}
-                    onmouseenter={(e) => {
-                        place(index, e.currentTarget);
-                        hovered = index;
+                <span
+                    tabindex="0"
+                    role="button"
+                    class="ep-num w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded text-xs font-semibold cursor-pointer {row.cls}"
+                    onmouseenter={(e) => showEpTip(e, row)}
+                    onmouseleave={() => window.wb.hideTooltip()}
+                    onfocus={(e) => showEpTip(e, row)}
+                    onblur={() => window.wb.hideTooltip()}
+                    onclick={(e) => {
+                        e.stopPropagation();
+                        toggleEpTip(e, row);
                     }}
-                    onmouseleave={() => {
-                        if (hovered === index) hovered = null;
+                    onkeydown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            toggleEpTip(e, row);
+                        }
                     }}
                 >
-                    <span
-                        tabindex="0"
-                        role="button"
-                        class="ep-num w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded text-xs font-semibold cursor-pointer {row.cls} {pinned ===
-                        index
-                            ? 'ring-1 ring-pink'
-                            : ''}"
-                        onclick={(e) => {
-                            e.stopPropagation();
-                            place(index);
-                            toggle(index);
-                        }}
-                        onkeydown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                place(index);
-                                toggle(index);
-                            }
-                        }}
-                    >
-                        {row.num}
-                    </span>
-                    {#if isOpen(index)}
-                        <div
-                            bind:this={tips[index]}
-                            transition:tipTransition
-                            class="absolute ep-tip z-[60] {tipBelow
-                                ? 'top-full mt-1.5'
-                                : 'bottom-full mb-1.5'}"
-                            style="left:{tipX}px;width:{tipW}px"
-                        >
-                            <div
-                                class="select-text bg-surface-raised border border-bord-strong rounded-control px-3 py-2 text-xs shadow-overlay relative"
-                            >
-                                <div
-                                    class="flex items-start justify-between gap-2"
-                                >
-                                    <div class="text-sub">
-                                        {window.wb.t("subject.episodeTip", {
-                                            ep: row.epNum,
-                                            type: row.typeLabel
-                                        })}
-                                    </div>
-                                    {#if pinned === index}
-                                        <button
-                                            type="button"
-                                            aria-label={window.wb.t(
-                                                "common.close"
-                                            )}
-                                            class="inline-flex items-center justify-center w-5 h-5 -my-1 -mr-1 shrink-0 rounded-control border-0 bg-transparent cursor-pointer hover:bg-active"
-                                            onclick={(e) => {
-                                                e.stopPropagation();
-                                                pinned = null;
-                                            }}
-                                        >
-                                            <img
-                                                src="/assets/svg/close.svg"
-                                                alt=""
-                                                draggable="false"
-                                                class="w-3.5 h-3.5 icon-svg-muted"
-                                            />
-                                        </button>
-                                    {/if}
-                                </div>
-                                <div class="text-sm font-semibold mt-1">
-                                    {row.name}
-                                </div>
-                                {#if row.sub}
-                                    <div class="text-sub mt-0.5">{row.sub}</div>
-                                {/if}
-                                {#if row.airdate}
-                                    <div class="text-sub mt-1">
-                                        {window.wb.t("subject.airDate", {
-                                            date: row.airdate
-                                        })}
-                                    </div>
-                                {/if}
-                                {#if row.duration}
-                                    <div class="text-sub">
-                                        {window.wb.t("subject.duration", {
-                                            duration: row.duration
-                                        })}
-                                    </div>
-                                {/if}
-                            </div>
-                        </div>
-                    {/if}
-                </div>
+                    {row.num}
+                </span>
             {/if}
         {/each}
     </div>
