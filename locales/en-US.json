@@ -165,7 +165,12 @@
     "badStatus": "Request failed, status code {status}",
     "characterAlbumInvalid": "Invalid character_album",
     "nextBaseURLMissing": "next_base_url is not configured; albums cannot be fetched",
-    "personAlbumInvalid": "Invalid person_album"
+    "personAlbumInvalid": "Invalid person_album",
+    "orphansTrackerEmpty": "The Tracker directory is empty; cleanup was cancelled",
+    "orphansTrackerReadFailed": "Failed to read the Tracker directory: {detail}",
+    "orphansTrackerParseFailed": "Failed to parse Tracker file {name}: {detail}",
+    "orphansJSONInvalid": "Corrupt JSON data found: {path}",
+    "orphansSubjectReferenceFailed": "Failed to read relation data for subject #{id}: {detail}"
   },
   "events": {
     "taskPanic": "Task encountered an unexpected error: {detail}",
@@ -251,7 +256,8 @@
     "fetchCharacterAlbums": "Fetching character albums",
     "downloadCharacterAlbums": "Downloading character album images",
     "fetchPersonAlbums": "Fetching person albums",
-    "downloadPersonAlbums": "Downloading person album images"
+    "downloadPersonAlbums": "Downloading person album images",
+    "cleanOrphans": "Cleaning orphaned data"
   },
   "nav": {
     "anime": "Anime",
@@ -639,7 +645,12 @@
     "trackerCount": ", Trackers: {count}",
     "irreversible": ". This action cannot be undone.",
     "heading": "Danger Zone",
-    "hint": "These actions affect large amounts of data."
+    "hint": "These actions affect large amounts of data.",
+    "cleanOrphans": "Clean Orphaned Data",
+    "cleanOrphansOk": "Clean",
+    "cleanOrphansConfirm": "The following orphaned data will be removed:\nSubjects: {subjects}\nSubject images: {subject_images}\nCharacters: {characters}\nCharacter images: {character_images}\nCharacter album photos: {character_photos}\nPersons: {persons}\nPerson images: {person_images}\nPerson album photos: {person_photos}\nAlbum JSON without images: {album_json}\nEmpty directories: {empty_dirs}\nTemp files: {temp_files}\n\nThis action cannot be undone.",
+    "cleanOrphansScanning": "Scanning orphaned data...",
+    "cleanOrphansCleaning": "Cleaning orphaned data..."
   },
   "tracker": {
     "none": "No Trackers, {hint}",

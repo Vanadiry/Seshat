@@ -165,7 +165,12 @@
     "badStatus": "请求失败，状态码 {status}",
     "characterAlbumInvalid": "character_album 不合法",
     "nextBaseURLMissing": "next_base_url 未配置，无法拉取相册",
-    "personAlbumInvalid": "person_album 不合法"
+    "personAlbumInvalid": "person_album 不合法",
+    "orphansTrackerEmpty": "Tracker 目录为空，已拒绝清理",
+    "orphansTrackerReadFailed": "读取 Tracker 目录失败：{detail}",
+    "orphansTrackerParseFailed": "解析 Tracker 文件失败 {name}：{detail}",
+    "orphansJSONInvalid": "存在损坏的 JSON 数据：{path}",
+    "orphansSubjectReferenceFailed": "读取 subject #{id} 的关联数据失败：{detail}"
   },
   "events": {
     "taskPanic": "任务发生意外错误：{detail}",
@@ -251,7 +256,8 @@
     "fetchCharacterAlbums": "拉取角色相册",
     "downloadCharacterAlbums": "下载角色相册图片",
     "fetchPersonAlbums": "拉取人物相册",
-    "downloadPersonAlbums": "下载人物相册图片"
+    "downloadPersonAlbums": "下载人物相册图片",
+    "cleanOrphans": "清理孤立数据"
   },
   "nav": {
     "anime": "动画",
@@ -639,7 +645,12 @@
     "trackerCount": "，Tracker 数量：{count}",
     "irreversible": "，此操作不可恢复。",
     "heading": "危险区",
-    "hint": "这些操作会影响大量数据。"
+    "hint": "这些操作会影响大量数据。",
+    "cleanOrphans": "清理孤立数据",
+    "cleanOrphansOk": "清理",
+    "cleanOrphansConfirm": "将清理以下孤立数据：\n条目：{subjects}\n条目图片：{subject_images}\n角色：{characters}\n角色图片：{character_images}\n角色相册图片：{character_photos}\n人物：{persons}\n人物图片：{person_images}\n人物相册图片：{person_photos}\n无图片相册 JSON：{album_json}\n空目录：{empty_dirs}\n临时文件：{temp_files}\n\n此操作不可恢复。",
+    "cleanOrphansScanning": "正在扫描孤立数据…",
+    "cleanOrphansCleaning": "正在清理孤立数据…"
   },
   "tracker": {
     "none": "暂无 Tracker，{hint}",

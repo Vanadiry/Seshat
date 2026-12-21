@@ -1,7 +1,9 @@
 <script>
     import DangerButton from "./DangerButton.svelte";
+    import { API_BASE } from "./store.js";
 
     let eloVisible = window.resolve("elo") !== "hidden";
+    let orphanBusy = $state("");
 
     function confirmRebuildAllText() {
         return window.wb.t("manage.confirmRebuildAll", {
@@ -31,6 +33,57 @@
                 danger: true
             }
         );
+    }
+
+    async function cleanOrphans() {
+        orphanBusy = window.wb.t("danger.cleanOrphansScanning");
+        try {
+            const res = await fetch(API_BASE + "/v0/orphans/preview", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: "{}"
+            });
+            const d = await window.readJSON(res);
+            orphanBusy = "";
+            if (!res.ok || !d) {
+                window.showError(window.errText(d, res.status));
+                return;
+            }
+            const msg = window.wb.t("danger.cleanOrphansConfirm", d);
+            window.confirmDialog(
+                msg,
+                async function () {
+                    orphanBusy = window.wb.t("danger.cleanOrphansCleaning");
+                    try {
+                        const r = await fetch(API_BASE + "/v0/orphans/clean", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: "{}"
+                        });
+                        const rd = await window.readJSON(r);
+                        orphanBusy = "";
+                        if (!r.ok || !rd) {
+                            window.showError(window.errText(rd, r.status));
+                            return;
+                        }
+                        if (rd.task_id) window.startProgress(rd.task_id);
+                    } catch (e) {
+                        orphanBusy = "";
+                        window.showError(
+                            e && e.message ? e.message : String(e)
+                        );
+                    }
+                },
+                {
+                    title: window.wb.t("danger.cleanOrphans"),
+                    okText: window.wb.t("danger.cleanOrphansOk"),
+                    danger: true
+                }
+            );
+        } catch (e) {
+            orphanBusy = "";
+            window.showError(e && e.message ? e.message : String(e));
+        }
     }
 
     async function rebuildAll() {
@@ -84,8 +137,33 @@
             />
         {/if}
         <DangerButton
+            label={window.wb.t("danger.cleanOrphans")}
+            onConfirm={cleanOrphans}
+        />
+        <DangerButton
             label={window.wb.t("danger.rebuildAll")}
             onConfirm={rebuildAll}
         />
     </div>
 </section>
+
+{#if orphanBusy}
+    <div
+        class="progress-overlay progress-overlay-topbar z-20"
+        style="--wb-progress-top:var(--topbar-h)"
+    >
+        <div
+            class="progress-card"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+        >
+            <p class="progress-title">
+                {window.wb.t("danger.cleanOrphans")}
+            </p>
+            <p class="progress-status flex items-center justify-center gap-2">
+                <span class="spin"></span>{orphanBusy}
+            </p>
+        </div>
+    </div>
+{/if}
