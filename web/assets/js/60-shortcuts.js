@@ -6,7 +6,7 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
-// "/" 打开搜索页；已在搜索页时聚焦输入框
+// “/” 打开搜索页；已在搜索页时聚焦输入框
 document.addEventListener("keydown", function (e) {
   if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
   var t = e.target;

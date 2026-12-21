@@ -80,7 +80,7 @@ func RelPath(kind string, id, photoID int, size string) string {
 	))
 }
 
-// ParseFileName 解析 {photoID}_{large|grid}.jpg，非法文件名返回 false
+// ParseFileName 解析 {photoID}_{large|grid}.jpg，不合法文件名返回 false
 func ParseFileName(name string) (int, string, bool) {
 	if !strings.HasSuffix(name, ".jpg") {
 		return 0, "", false

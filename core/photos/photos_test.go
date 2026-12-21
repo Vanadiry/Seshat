@@ -47,7 +47,7 @@ func TestScanAndPresenceIndex(t *testing.T) {
 	writePhoto(t, dd, KindCharacter, 319, 8762, SizeLarge)
 	writePhoto(t, dd, KindPerson, 22, 33, SizeLarge)
 
-	// 非法文件应被忽略
+	// 不合法文件应被忽略
 	bad := filepath.Join(EntityDir(dd, KindCharacter, 183280), "bad.txt")
 	if err := os.WriteFile(bad, []byte("x"), 0o644); err != nil {
 		t.Fatal(err)

@@ -957,7 +957,7 @@ paths:
     get:
       tags: [拉取]
       summary: 任务状态｜SSE
-      description: 实时推送任务进度。仅含进度信息，错误统一走 GET /api/v0/events。同时只允许一个任务运行。
+      description: 即时推送任务进度。仅含进度信息，错误统一走 GET /api/v0/events。同时只允许一个任务运行。
       parameters:
         - name: task_id
           in: path
@@ -1162,7 +1162,7 @@ paths:
     get:
       tags: [事件]
       summary: 全局事件总线
-      description: SSE 流，实时推送后端错误和警告。error 类型为持久 toast，warn 类型 8 秒自动消失。
+      description: SSE 流，即时推送后端错误和警告。error 类型为持久 toast，warn 类型 8 秒自动消失。
       responses:
         "200":
           description: text/event-stream

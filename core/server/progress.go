@@ -27,7 +27,7 @@ type Progress struct {
 	Total        int
 	Done         int
 	Task         string `json:"task"`   // e.g. "fetch", "rebuild"
-	Label        string `json:"label"`  // e.g. "拉取动画 #51", "刷新全部"
+	Label        string `json:"label"`  // e.g. “拉取动画 #51”、“刷新全部”
 	Phase        int    `json:"phase"`  // current phase number (1-based)
 	Phases       int    `json:"phases"` // total number of phases
 	PhaseName    string `json:"name"`   // human-readable phase name, e.g. locales.Get("progress.downloadCharacterImages", nil)

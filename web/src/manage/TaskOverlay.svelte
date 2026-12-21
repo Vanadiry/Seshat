@@ -2,8 +2,8 @@
     import { tick } from "svelte";
     import { taskState, API_BASE } from "./store.js";
 
-    // 管理数据页的阻塞式任务浮层：只阻塞内容区，不遮挡顶栏（任务可在后台继续运行）；
-    // 其他页面的任务进度由右下角非阻塞 Toast 承担。
+    // 管理数据页的阻塞式任务浮层：只阻塞内容区，不遮挡顶栏（任务可在后台继续运行）
+    // 其他页面的任务进度由右下角非阻塞 Toast 承担
     let state = $derived($taskState);
     let abortBtn = $state(null);
     let prevFocus = null;

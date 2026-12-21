@@ -14,7 +14,7 @@
     "copied": "已复制",
     "copyFailed": "复制失败",
     "open": "打开",
-    "loading": "加载中…",
+    "loading": "正在加载",
     "listSeparator": "、",
     "unknown": "未知",
     "retry": "重试",
@@ -24,7 +24,7 @@
     "searchError": "搜索出错",
     "renderError": "渲染出错：{detail}",
     "noResults": "未找到结果",
-    "searching": "搜索中…",
+    "searching": "正在搜索",
     "showMore": "展开更多",
     "showAll": "展开全部",
     "totalEntries": "共 {count} 个条目",
@@ -304,7 +304,7 @@
     "licenseLoadFailed": "加载第三方许可信息失败",
     "noLicenses": "暂无许可信息",
     "licensesSubtitle": "Seshat 使用的开源组件与图标许可",
-    "author": "（{author}）"
+    "author": "作者：{author}"
   },
   "dialog": {
     "confirm": "确认"
@@ -437,7 +437,7 @@
     "guidePrefix": "首次使用请阅读",
     "guide": "用户指南",
     "scoreLabel": "评分",
-    "bgmScoreLabel": "B评分",
+    "bgmScoreLabel": "B 评分",
     "communityTitle": "Bangumi 社区均分",
     "myTitle": "我的 Bangumi 评分"
   },
@@ -498,7 +498,7 @@
     "notFound": "未找到该人物，ID 为 {id}"
   },
   "bundle": {
-    "exporting": "导出中…",
+    "exporting": "正在导出",
     "exportFailed": "导出失败",
     "exportAborted": "导出已中止",
     "exported": "已导出 {filename}",
@@ -586,7 +586,7 @@
     "hint": "这些操作会影响大量数据。",
     "cleanOrphansOk": "清理",
     "cleanOrphansConfirm": "将清理以下孤立数据：\n条目：{subjects}\n条目图片：{subject_images}\n角色：{characters}\n角色图片：{character_images}\n角色相册图片：{character_photos}\n人物：{persons}\n人物图片：{person_images}\n人物相册图片：{person_photos}\n无图片相册 JSON：{album_json}\n空目录：{empty_dirs}\n临时文件：{temp_files}\n\n此操作不可恢复。",
-    "cleanOrphansScanning": "正在扫描孤立数据…",
+    "cleanOrphansScanning": "正在扫描孤立数据",
     "cleanOrphansNone": "没有发现孤立数据",
     "cleanOrphansPreScan": "将先扫描孤立数据，不会立即清理。",
     "cleanOrphansStartScan": "开始扫描"
@@ -640,7 +640,7 @@
     "countEntries": "{count} 个条目",
     "summary": "简介",
     "info": "信息",
-    "placeholder": "搜索…"
+    "placeholder": "搜索"
   },
   "stats": {
     "entriesLabel": "条目，共 {total} 项",

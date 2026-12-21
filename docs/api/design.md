@@ -143,7 +143,7 @@ CORS 按监听地址决定，不回显固定自身地址。
 - 回环监听只放行回环 Origin，包括 `localhost`、`127.0.0.0/8` 和 `::1`
 - 非回环监听放行任意合法的 `http` 或 `https` Origin，公网域名和公网 IP 都可用
 - 空值表示监听所有地址，按非回环处理
-- `null` 和非法 Origin 始终拒绝
+- `null` 和不合法 Origin 始终拒绝
 - 拒绝的 Origin 发普通请求返回 403，预检返回 204 但不带允许头
 
 允许时回显请求 Origin，并返回 `Vary: Origin`。允许的请求头为 `Content-Type`、`Authorization`、`X-Seshat-Token` 和 `X-Request-ID`，响应头暴露 `X-Request-ID`。
