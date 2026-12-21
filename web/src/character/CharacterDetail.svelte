@@ -1,6 +1,7 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
     import AppearanceList from "./AppearanceList.svelte";
+    import RatingCard from "../lib/RatingCard.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -18,6 +19,22 @@
             : ""
     );
 </script>
+
+{#snippet collectionGroup()}
+    <div class="flex flex-col items-center">
+        <div class="text-xs text-sub text-center">
+            {window.wb.t("character.collection")}
+        </div>
+        <div class="flex items-baseline justify-center">
+            <span class="text-2xl font-bold">
+                {character.stat.collects}
+            </span>
+            <span class="text-xs text-sub ml-1">
+                {window.wb.t("common.peopleCount")}
+            </span>
+        </div>
+    </div>
+{/snippet}
 
 <div class="fade-in flex flex-col md:flex-row gap-6">
     <div class="w-full md:w-[260px] shrink-0">
@@ -69,25 +86,7 @@
                     {/if}
                 </div>
                 {#if character.stat && character.stat.collects}
-                    <div
-                        class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card overflow-hidden"
-                    >
-                        <div class="bg-surface-alt px-4 py-2">
-                            <span class="font-bold text-sm">
-                                {window.wb.t("character.collection")}
-                            </span>
-                        </div>
-                        <div class="border-t border-bord-mid"></div>
-                        <div class="px-4 pt-3 pb-3">
-                            <div class="flex items-baseline justify-center">
-                                <span class="text-2xl font-bold">
-                                    {character.stat.collects}
-                                </span><span class="text-xs text-sub ml-1">
-                                    {window.wb.t("common.peopleCount")}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                    <RatingCard groups={[collectionGroup]} />
                 {/if}
             </div>
         {/if}

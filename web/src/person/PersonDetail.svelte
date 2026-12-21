@@ -1,6 +1,7 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
     import CreditList from "./CreditList.svelte";
+    import RatingCard from "../lib/RatingCard.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -60,6 +61,22 @@
     {/if}
 {/snippet}
 
+{#snippet collectionGroup()}
+    <div class="flex flex-col items-center">
+        <div class="text-xs text-sub text-center">
+            {window.wb.t("person.collection")}
+        </div>
+        <div class="flex items-baseline justify-center">
+            <span class="text-2xl font-bold">
+                {person.stat.collects}
+            </span>
+            <span class="text-xs text-sub ml-1">
+                {window.wb.t("common.peopleCount")}
+            </span>
+        </div>
+    </div>
+{/snippet}
+
 <div class="fade-in flex flex-col md:flex-row gap-6">
     <div class="w-full md:w-[260px] shrink-0">
         <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
@@ -95,35 +112,17 @@
     </div>
 
     <div class="flex-1 min-w-0 flex flex-col gap-5">
-        {#if hasLeft}
-            {#if hasCollects}
-                <div class="flex flex-col md:flex-row gap-4">
+        {#if hasLeft || hasCollects}
+            <div class="flex flex-col md:flex-row gap-4">
+                {#if hasLeft}
                     <div class="flex-1 min-w-0">
                         {@render leftBlock()}
                     </div>
-                    <div
-                        class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card overflow-hidden"
-                    >
-                        <div class="bg-surface-alt px-4 py-2">
-                            <span class="font-bold text-sm">
-                                {window.wb.t("person.collection")}
-                            </span>
-                        </div>
-                        <div class="border-t border-bord-mid"></div>
-                        <div class="px-4 pt-3 pb-3">
-                            <div class="flex items-baseline justify-center">
-                                <span class="text-2xl font-bold">
-                                    {person.stat.collects}
-                                </span><span class="text-xs text-sub ml-1">
-                                    {window.wb.t("common.peopleCount")}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {:else}
-                <div>{@render leftBlock()}</div>
-            {/if}
+                {/if}
+                {#if hasCollects}
+                    <RatingCard groups={[collectionGroup]} />
+                {/if}
+            </div>
         {/if}
 
         <CreditList
