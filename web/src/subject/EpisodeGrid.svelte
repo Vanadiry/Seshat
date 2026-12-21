@@ -20,22 +20,21 @@
                 window.wb.t("subject.duration", { duration: row.duration })
             );
         }
-        const header = window.wb.tooltipHeader({
-            title: row.name,
-            subtitle: row.sub
-        });
+        const header =
+            row.name || row.sub
+                ? '<div class="wb-tooltip-header select-text">' +
+                  window.wb.tooltipTitle(row.name) +
+                  window.wb.tooltipSubtitle(row.sub) +
+                  "</div>"
+                : "";
         const body = lines
             .map(function (line) {
                 return "<div>" + window.wb.escapeHtml(line) + "</div>";
             })
             .join("");
         return (
-            (header
-                ? '<div class="select-text">' +
-                  header +
-                  "</div>" +
-                  window.wb.tooltipDivider()
-                : "") + window.wb.tooltipBody(body)
+            (header ? header + window.wb.tooltipDivider() : "") +
+            window.wb.tooltipBody(body)
         );
     }
 
