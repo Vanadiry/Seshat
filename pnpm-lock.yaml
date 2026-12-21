@@ -187,7 +187,7 @@ importers:
     dependencies:
       '@vanadiry/web-base':
         specifier: github:Vanadiry/web-base
-        version: https://codeload.github.com/Vanadiry/web-base/tar.gz/b34b1d1a843d75cbe0ea273ef8d1fbef2e745e85
+        version: https://codeload.github.com/Vanadiry/web-base/tar.gz/ea148f9e84947d7f47198a96531a8ed14474906f
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
@@ -692,9 +692,9 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@vanadiry/web-base@https://codeload.github.com/Vanadiry/web-base/tar.gz/b34b1d1a843d75cbe0ea273ef8d1fbef2e745e85':
-    resolution: {gitHosted: true, integrity: sha512-faNI3f7jR7ygiYJ3mGgA78fZcCWO58XjYKiFOhCx329QaYoeu2Iiqz3u1NFI19llGjFaUP+WZ0lvslLLt8BcQA==, tarball: https://codeload.github.com/Vanadiry/web-base/tar.gz/b34b1d1a843d75cbe0ea273ef8d1fbef2e745e85}
-    version: 1.0.0
+  '@vanadiry/web-base@https://codeload.github.com/Vanadiry/web-base/tar.gz/ea148f9e84947d7f47198a96531a8ed14474906f':
+    resolution: {gitHosted: true, integrity: sha512-xsQY6Iy2r3ReDGcBeCKZAX8pLnNLDya3LbsPM1vpHAnXHDx/215Gg/+kYVPGb0pdRrxs5fhyvXleKQSJB/oHIQ==, tarball: https://codeload.github.com/Vanadiry/web-base/tar.gz/ea148f9e84947d7f47198a96531a8ed14474906f}
+    version: 1.1.0
     engines: {node: ^20.19.0 || >=22.12.0}
 
   acorn@8.19.2:
@@ -1303,7 +1303,7 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@vanadiry/web-base@https://codeload.github.com/Vanadiry/web-base/tar.gz/b34b1d1a843d75cbe0ea273ef8d1fbef2e745e85': {}
+  '@vanadiry/web-base@https://codeload.github.com/Vanadiry/web-base/tar.gz/ea148f9e84947d7f47198a96531a8ed14474906f': {}
 
   acorn@8.19.2: {}
 
