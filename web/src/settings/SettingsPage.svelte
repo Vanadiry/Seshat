@@ -411,23 +411,39 @@
         </div>
     </div>
 
-    <div id="about" class="mt-10 scroll-mt-20">
+    <div id="about" class="scroll-mt-20">
         {#if about}
-            <div class="border-t border-bord pt-6 text-center">
-                <div class="text-sm text-text">{about.name || "Seshat"}</div>
+            <footer class="wb-footer">
+                <div class="wb-footer-title">
+                    {about.name || "Seshat"}
+                </div>
                 {#if about.version || about.license || about.repository}
-                    <div class="text-xs text-sub mt-1">
-                        {#if about.version}{window.wb.t("settings.version", {
-                                version: about.version
-                            })}{/if}
-                        {#if about.version && (about.license || about.repository)}
-                            ｜
+                    <div class="wb-footer-row">
+                        {#if about.version}
+                            <span class="wb-footer-text">
+                                {window.wb.t("settings.version", {
+                                    version: about.version
+                                })}
+                            </span>
                         {/if}
-                        {#if about.license}{window.wb.t("settings.license", {
-                                license: about.license
-                            })}{/if}
+                        {#if about.version && (about.license || about.repository)}
+                            <span
+                                class="wb-footer-separator"
+                                aria-hidden="true"
+                            ></span>
+                        {/if}
+                        {#if about.license}
+                            <span class="wb-footer-text">
+                                {window.wb.t("settings.license", {
+                                    license: about.license
+                                })}
+                            </span>
+                        {/if}
                         {#if about.license && about.repository}
-                            ｜
+                            <span
+                                class="wb-footer-separator"
+                                aria-hidden="true"
+                            ></span>
                         {/if}
                         {#if about.repository}
                             <a
@@ -436,24 +452,27 @@
                                     e.preventDefault();
                                     window.openExternalUrl(about.repository);
                                 }}
-                                class="text-pink hover:underline"
+                                class="wb-footer-link"
                             >
                                 {window.wb.t("settings.repository")}
                             </a>
                         {/if}
                         {#if about.version || about.license || about.repository}
-                            ｜
+                            <span
+                                class="wb-footer-separator"
+                                aria-hidden="true"
+                            ></span>
                         {/if}
                         <button
                             type="button"
                             onclick={() => window.openLicensesModal()}
-                            class="text-pink hover:underline cursor-pointer border-0 bg-transparent p-0 text-xs"
+                            class="wb-footer-link"
                         >
                             {window.wb.t("settings.thirdPartyLicenses")}
                         </button>
                     </div>
                 {/if}
-                <div class="text-xs text-sub mt-1 leading-relaxed">
+                <div class="wb-footer-text">
                     {window.BACKEND_URL
                         ? window.wb.t("settings.remoteCapabilities", {
                               caps: capsText
@@ -463,9 +482,9 @@
                           })}
                 </div>
                 {#if about.copyright}
-                    <div class="text-xs text-sub mt-1">{about.copyright}</div>
+                    <div class="wb-footer-text">{about.copyright}</div>
                 {/if}
-            </div>
+            </footer>
         {/if}
     </div>
 </div>
