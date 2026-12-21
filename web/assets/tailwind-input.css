@@ -432,12 +432,7 @@ html {
   #pk-right::after,
   .confirm-bar,
   .cancel-hint,
-  .toast-stack > *,
-  .toast-bar,
-  .toast-bar-fill,
-  .progress-fill,
-  .modal-close,
-  .modal-close img {
+  .progress-fill {
     transition: none !important;
   }
   ::view-transition-group(*),
@@ -474,56 +469,6 @@ html {
 /* 加载动画 */
 .progress-fill {
   transition: width 0.2s linear;
-}
-
-/* Toast 堆叠区域：固定底部，超出视口时内部滚动 */
-.toast-region {
-  position: fixed;
-  right: calc(10px + var(--safe-right, 0px));
-  bottom: var(--safe-bottom, 0px);
-  z-index: 300;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  width: fit-content;
-  max-width: calc(
-    100vw - 20px - var(--safe-left, 0px) - var(--safe-right, 0px)
-  );
-  padding-left: 6px;
-  padding-right: 6px;
-  max-height: calc(
-    100vh - var(--topbar-h, 48px) - var(--safe-top, 0px) -
-      var(--safe-bottom, 0px)
-  );
-  max-height: calc(
-    100dvh - var(--topbar-h, 48px) - var(--safe-top, 0px) -
-      var(--safe-bottom, 0px)
-  );
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  pointer-events: none;
-}
-.toast-region::-webkit-scrollbar {
-  display: none;
-}
-.toast-region.is-scrollable {
-  pointer-events: auto;
-}
-.toast-stack {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-  max-width: 100%;
-  padding-bottom: 16px;
-  flex-shrink: 0;
-}
-.toast-stack > * {
-  pointer-events: auto;
-  flex-shrink: 0;
 }
 
 /* 管理数据页任务遮罩显示时隐藏对应的进度 Toast */
@@ -592,59 +537,4 @@ a:focus-visible > .icon-svg-muted {
 }
 .license-item[open] .license-chevron {
   transform: rotate(225deg);
-}
-
-/* 弹窗关闭按钮 */
-.modal-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-.modal-close:hover {
-  background: var(--c-active);
-}
-.modal-close img {
-  display: block;
-  width: 20px;
-  height: 20px;
-  opacity: 0.6;
-  transition: opacity 0.15s ease;
-}
-.modal-close:hover img {
-  opacity: 1;
-}
-html.light .modal-close img {
-  filter: invert(1);
-}
-
-/* Toast 标题与内容分界线上的状态条：倒计时 / 进度 */
-.toast-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  overflow: hidden;
-  pointer-events: none;
-  background: rgba(0, 0, 0, 0.2);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-.toast-bar.is-active {
-  opacity: 1;
-}
-.toast-bar-fill {
-  width: 100%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.85);
-  transform-origin: left center;
-  transform: scaleX(0);
 }
