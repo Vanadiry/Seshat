@@ -3,6 +3,7 @@
     import KVBox from "../lib/KVBox.svelte";
     import CreditList from "./CreditList.svelte";
     import RatingCard from "../lib/RatingCard.svelte";
+    import Badge from "../lib/Badge.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -44,11 +45,7 @@
         <SectionTitle text={window.wb.t("person.occupation")} />
         <div class="flex flex-wrap gap-1.5">
             {#each career as c}
-                <span
-                    class="bg-pink-bg text-pink px-2 py-0.5 rounded-chip text-[12px]"
-                >
-                    {careerLabel(c)}
-                </span>
+                <Badge text={careerLabel(c)} tone="pink" />
             {/each}
         </div>
     {/if}
