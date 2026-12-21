@@ -430,9 +430,9 @@
     "guidePrefix": "首次使用请阅读",
     "guide": "用户指南",
     "scoreLabel": "评分",
+    "bgmScoreLabel": "B评分",
     "communityTitle": "Bangumi 社区均分",
-    "myTitle": "我的 Bangumi 评分",
-    "comboTitle": "Bangumi 社区均分｜我的评分"
+    "myTitle": "我的 Bangumi 评分"
   },
   "lists": {
     "characterUnit": "个角色",

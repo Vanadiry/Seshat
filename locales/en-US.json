@@ -430,9 +430,9 @@
     "guidePrefix": "For first-time use, read the",
     "guide": "User Guide",
     "scoreLabel": "Rating",
+    "bgmScoreLabel": "B Rating",
     "communityTitle": "Bangumi community average",
-    "myTitle": "My Bangumi rating",
-    "comboTitle": "Bangumi community average | My rating"
+    "myTitle": "My Bangumi rating"
   },
   "lists": {
     "characterUnit": "characters",

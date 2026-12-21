@@ -4,37 +4,30 @@
     let { item, showSubtitle = true } = $props();
 
     let scoreText = $derived.by(() => {
-        if (item._my || item.score) {
-            if (item._my && item.score) {
-                return (
-                    window.wb.t("home.scoreLabel") +
-                    " " +
-                    item.score.toFixed(1) +
-                    "｜" +
-                    item._my
-                );
-            }
-            if (item._my) {
-                return window.wb.t("home.scoreLabel") + " " + item._my;
-            }
-            return window.wb.t("home.scoreLabel") + " " + item.score.toFixed(1);
+        if (item._my) {
+            return window.wb.t("home.scoreLabel") + " " + item._my;
+        }
+        if (item.score) {
+            return (
+                window.wb.t("home.bgmScoreLabel") +
+                " " +
+                Number(item.score).toFixed(1)
+            );
         }
         if (item.rating && item.rating.score) {
             return (
-                window.wb.t("home.scoreLabel") +
+                window.wb.t("home.bgmScoreLabel") +
                 " " +
-                item.rating.score.toFixed(1)
+                Number(item.rating.score).toFixed(1)
             );
         }
         return "";
     });
 
     let scoreTitle = $derived(
-        item._my && item.score
-            ? window.wb.t("home.comboTitle")
-            : item._my
-              ? window.wb.t("home.myTitle")
-              : window.wb.t("home.communityTitle")
+        item._my
+            ? window.wb.t("home.myTitle")
+            : window.wb.t("home.communityTitle")
     );
 </script>
 
