@@ -1,3 +1,6 @@
+// 多语言在能力探测和顶栏之前初始化；此时 app.min.js 已注入 SESHAT_LOCALE
+window.i18nReady = window.wb.initI18n(window.SESHAT_LOCALE || "zh-CN");
+
 const API = window.BACKEND_URL || "/api";
 
 // 能力表，顺序即设置页的展示顺序
