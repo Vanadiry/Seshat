@@ -736,6 +736,8 @@
     "album": "Album",
     "albumCount": "Album · {count}",
     "viewImage": "View image",
-    "spoiler": "Spoiler"
+    "spoiler": "Spoiler",
+    "source": "Source",
+    "imageId": "Image ID"
   }
 }

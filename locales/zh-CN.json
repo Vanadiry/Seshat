@@ -736,6 +736,8 @@
     "album": "相册",
     "albumCount": "相册 · {count}",
     "viewImage": "查看大图",
-    "spoiler": "剧透"
+    "spoiler": "剧透",
+    "source": "出处",
+    "imageId": "图片 ID"
   }
 }

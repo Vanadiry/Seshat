@@ -44,9 +44,66 @@
         return images.grid || images.large || "";
     }
 
+    function isUrl(text) {
+        return /^https?:\/\//i.test(String(text || ""));
+    }
+
+    function kvRow(label, content) {
+        var row = document.createElement("div");
+        row.className =
+            "select-text py-1 border-b border-bord-light text-[14px]";
+        var key = document.createElement("span");
+        key.className = "text-sub";
+        key.textContent = label + ": ";
+        row.appendChild(key);
+        row.appendChild(content);
+        return row;
+    }
+
+    function buildPhotoInfo(photo) {
+        var body = document.createElement("div");
+        body.className = "flex flex-col gap-0.5";
+        if (photo.spoiler) {
+            var badge = document.createElement("span");
+            badge.className =
+                "inline-flex items-center px-1.5 py-px rounded text-[11px] leading-4 font-semibold bg-black/60 text-white shrink-0 self-start mb-1";
+            badge.textContent = window.wb.t("photo.spoiler");
+            body.appendChild(badge);
+        }
+        var idValue = document.createElement("span");
+        idValue.textContent = String(photo.id);
+        body.appendChild(kvRow(window.wb.t("photo.imageId"), idValue));
+        if (photo.comment) {
+            if (isUrl(photo.comment)) {
+                var link = document.createElement("a");
+                link.href = photo.comment;
+                link.className =
+                    "text-pink no-underline hover:underline break-all";
+                link.textContent = photo.comment;
+                link.onclick = function (e) {
+                    e.preventDefault();
+                    window.openExternalUrl(photo.comment);
+                };
+                body.appendChild(kvRow(window.wb.t("photo.source"), link));
+            } else {
+                var text = document.createElement("span");
+                text.className = "break-all";
+                text.textContent = photo.comment;
+                body.appendChild(kvRow(window.wb.t("photo.source"), text));
+            }
+        }
+        return body;
+    }
+
     function openPhoto(photo) {
         var src = imageSrc(photo, "large");
-        if (src) window.showLightbox(src);
+        if (!src) return;
+        var title = photo.title || "#" + photo.id;
+        window.showLightbox(src, {
+            title: title,
+            ariaLabel: title,
+            info: buildPhotoInfo(photo) || undefined
+        });
     }
 </script>
 
