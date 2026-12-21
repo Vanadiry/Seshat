@@ -5,22 +5,26 @@
 </script>
 
 {#if state.tag}
-    <div class="max-w-[1200px] mx-auto px-6 py-2 flex items-center gap-3">
+    <div class="wb-topbar-inner">
         <a
             href="/tags"
             onclick={(e) => window.backNav(e)}
-            class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-            title={window.t("common.back")}
+            class="wb-btn wb-btn-ghost wb-btn-square"
+            style="border-radius: var(--radius-pill); border-color: var(--wb-border-control)"
+            title={window.wb.t("common.back")}
+            aria-label={window.wb.t("common.back")}
         >
-            <img
-                src="/assets/svg/back.svg"
-                alt=""
-                draggable="false"
-                class="w-4 h-4 icon-svg-muted"
-            />
+            <span class="w-4 h-4 flex items-center justify-center">
+                <img
+                    src="/assets/svg/back.svg"
+                    alt=""
+                    draggable="false"
+                    class="w-full h-full icon-svg-muted"
+                />
+            </span>
         </a>
         <span class="text-xl font-bold truncate">
-            {window.t("tag.prefix", { tag: state.tag })}
+            {window.wb.t("tag.prefix", { tag: state.tag })}
         </span>
     </div>
 {/if}

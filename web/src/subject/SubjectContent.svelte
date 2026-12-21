@@ -18,12 +18,14 @@
     <div class="text-center py-20 text-sub"><span class="spin"></span></div>
 {:else if state.notFound}
     <div class="select-text fade-in">
-        <p class="text-sub text-center py-20">{window.t("subject.notFound")}</p>
+        <p class="text-sub text-center py-20">
+            {window.wb.t("subject.notFound")}
+        </p>
     </div>
 {:else if state.error}
     <div class="select-text fade-in">
         <p class="text-sub text-center py-20">
-            {window.t("common.renderError", { detail: state.error })}
+            {window.wb.t("common.renderError", { detail: state.error })}
         </p>
     </div>
 {:else if state.subject && state.tab === "overview"}

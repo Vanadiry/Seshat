@@ -1,6 +1,8 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
+    import KVBox from "../lib/KVBox.svelte";
     import AppearanceList from "./AppearanceList.svelte";
+    import RatingCard from "../lib/RatingCard.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -19,6 +21,22 @@
     );
 </script>
 
+{#snippet collectionGroup()}
+    <div class="flex flex-col items-center">
+        <div class="text-xs text-sub text-center">
+            {window.wb.t("character.collection")}
+        </div>
+        <div class="flex items-baseline justify-center">
+            <span class="text-2xl font-bold">
+                {character.stat.collects}
+            </span>
+            <span class="text-xs text-sub ml-1">
+                {window.wb.t("common.peopleCount")}
+            </span>
+        </div>
+    </div>
+{/snippet}
+
 <div class="fade-in flex flex-col md:flex-row gap-6">
     <div class="w-full md:w-[260px] shrink-0">
         <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
@@ -33,24 +51,11 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label={window.t("character.viewImage")}
+            aria-label={window.wb.t("character.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
-        {#if infoItems.length}
-            <div class="mt-3 flex flex-col gap-0.5">
-                {#each infoItems as item}
-                    <div
-                        class="select-text py-1 border-b border-bord-light text-[14px]"
-                        class:ml-4={item[2]}
-                    >
-                        <span class="text-sub">
-                            {item[0] ? item[0] + ": " : ""}
-                        </span><span>{@html String(item[1])}</span>
-                    </div>
-                {/each}
-            </div>
-        {/if}
+        <KVBox items={infoItems} />
     </div>
 
     <div class="flex-1 min-w-0 flex flex-col gap-5">
@@ -58,7 +63,7 @@
             <div class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1 min-w-0">
                     {#if character.summary}
-                        <SectionTitle text={window.t("character.profile")} />
+                        <SectionTitle text={window.wb.t("character.profile")} />
                         <p
                             class="select-text text-[14px] leading-relaxed text-sub"
                         >
@@ -69,25 +74,7 @@
                     {/if}
                 </div>
                 {#if character.stat && character.stat.collects}
-                    <div
-                        class="w-full md:w-[230px] shrink-0 self-start bg-surface-alt border border-bord rounded-card overflow-hidden"
-                    >
-                        <div class="bg-surface-alt px-4 py-2">
-                            <span class="font-bold text-sm">
-                                {window.t("character.collection")}
-                            </span>
-                        </div>
-                        <div class="border-t border-bord-mid"></div>
-                        <div class="px-4 pt-3 pb-3">
-                            <div class="flex items-baseline justify-center">
-                                <span class="text-2xl font-bold">
-                                    {character.stat.collects}
-                                </span><span class="text-xs text-sub ml-1">
-                                    {window.t("common.peopleCount")}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                    <RatingCard groups={[collectionGroup]} />
                 {/if}
             </div>
         {/if}
@@ -95,14 +82,15 @@
         {#if character.actors && character.actors.length}
             <div>
                 <SectionTitle
-                    text={window.t("character.voiceActor")}
+                    text={window.wb.t("character.voiceActor")}
                     extra={remoteExtra}
                 />
                 <div class="flex flex-wrap gap-2">
                     {#each character.actors as a}
                         <a
                             href={"/person?id=" + a.id}
-                            class="bg-surface border border-bord rounded-control px-3 py-2 md:py-1.5 text-sm cursor-pointer hover:border-pink no-underline"
+                            class="wb-btn wb-btn-xs wb-hover-border no-underline"
+                            style="border-radius:var(--radius-pill)"
                         >
                             {a.name}
                         </a>

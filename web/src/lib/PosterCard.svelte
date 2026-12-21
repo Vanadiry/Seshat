@@ -1,0 +1,97 @@
+<script>
+    import { imgFallback } from "./img.js";
+    import Badge from "./Badge.svelte";
+    import { collectionTone } from "./badge.js";
+
+    let { item, showSubtitle = true } = $props();
+
+    let scoreText = $derived.by(() => {
+        if (item._my) {
+            return window.wb.t("home.scoreLabel") + " " + item._my;
+        }
+        if (item.score) {
+            return (
+                window.wb.t("home.bgmScoreLabel") +
+                " " +
+                Number(item.score).toFixed(1)
+            );
+        }
+        if (item.rating && item.rating.score) {
+            return (
+                window.wb.t("home.bgmScoreLabel") +
+                " " +
+                Number(item.rating.score).toFixed(1)
+            );
+        }
+        return "";
+    });
+
+    let scoreTitle = $derived(
+        item._my
+            ? window.wb.t("home.myTitle")
+            : window.wb.t("home.communityTitle")
+    );
+</script>
+
+<a
+    href={"/subject?id=" + item.id}
+    class="fade-in block no-underline bg-surface rounded-card overflow-hidden cursor-pointer border border-bord wb-hover-lift wb-hover-border"
+>
+    <div class="relative">
+        <img
+            alt=""
+            src={window.img("subject", item.id, "small")}
+            loading="lazy"
+            use:imgFallback={{
+                kind: "subject",
+                id: item.id,
+                size: "small"
+            }}
+            class="w-full object-cover bg-surface"
+            style="aspect-ratio:1/1.414"
+        />
+        {#if item._elo || item._coll}
+            <div class="absolute top-1 right-1 flex flex-col items-end gap-0.5">
+                {#if item._elo}
+                    <Badge text={"ELO " + item._elo} tone="elo" />
+                {/if}
+                {#if item._coll}
+                    <Badge
+                        text={window.COLL_TYPES[item._coll] || ""}
+                        tone={collectionTone(item._coll)}
+                    />
+                {/if}
+            </div>
+        {/if}
+    </div>
+    <div class="p-2.5">
+        <div class="text-sm font-semibold truncate">
+            {window.primaryName(item.name, item.name_cn)}
+        </div>
+        {#if showSubtitle}
+            <div
+                class="text-xs text-sub truncate mt-0.5 {window.subName(
+                    item.name,
+                    item.name_cn
+                )
+                    ? ''
+                    : 'invisible'}"
+            >
+                {window.subName(item.name, item.name_cn) || " "}
+            </div>
+        {/if}
+        <div class="text-xs text-sub mt-1 flex gap-1.5 items-center truncate">
+            {#if scoreText}
+                <Badge text={scoreText} tone="primary" title={scoreTitle} />
+            {/if}
+            {#if item.platform}
+                <Badge text={item.platform} tone="pink" />
+            {/if}
+            {#if item.date}
+                <span class="text-sub text-[12px] shrink-0">
+                    {item.date.slice(0, 4)}
+                </span>
+            {/if}
+        </div>
+    </div>
+</a>

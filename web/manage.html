@@ -9,55 +9,9 @@
         />
         <title>管理 | Seshat</title>
 
-        <script src="/assets/theme.min.js"></script>
+        <script src="/assets/web-base.js"></script>
         <link rel="icon" type="image/svg+xml" href="/assets/svg/favicon.svg" />
         <link rel="stylesheet" href="/assets/style.css" />
-        <style>
-            .radio-pink {
-                appearance: none;
-                -webkit-appearance: none;
-                width: 16px;
-                height: 16px;
-                border: 2px solid var(--c-sub);
-                border-radius: 9999px;
-                background: transparent;
-                cursor: pointer;
-                position: relative;
-                flex: none;
-            }
-            .radio-pink:checked {
-                border-color: var(--c-pink);
-            }
-            .radio-pink:checked::after {
-                content: "";
-                position: absolute;
-                inset: 3px;
-                border-radius: 9999px;
-                background: var(--c-pink);
-            }
-            .radio-pink:focus-visible {
-                outline: 2px solid var(--c-pink);
-                outline-offset: 2px;
-            }
-            .danger-lock {
-                position: relative;
-                overflow: hidden;
-            }
-            .lock-fill {
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: 0;
-                width: 0;
-                background: rgba(220, 38, 38, 0.18);
-                transition: width 0.05s linear;
-                pointer-events: none;
-            }
-            .lock-label {
-                position: relative;
-                transition: color 0.5s ease;
-            }
-        </style>
     </head>
     <body class="app-shell text-text font-[system-ui]">
         <div class="sticky top-0 z-50">

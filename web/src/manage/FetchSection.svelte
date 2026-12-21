@@ -27,7 +27,7 @@
     let showIds = $derived($fetchSource === "ids");
 
     async function ensureTrackers() {
-        trackerStatus = window.t("common.loading");
+        trackerStatus = window.wb.t("common.loading");
         await loadTrackers(false);
         trackerStatus = "";
     }
@@ -69,12 +69,12 @@
                 }
             }
             if (!names.length) {
-                window.showError(window.t("fetch.noTracker"));
+                window.showError(window.wb.t("fetch.noTracker"));
                 return null;
             }
             for (let i = 0; i < names.length; i++) {
                 if (!/^[a-zA-Z0-9_-]+$/.test(names[i])) {
-                    window.showError(window.MSG.errInvalidTrackerName);
+                    window.showError(window.wb.t("errors.invalidTrackerName"));
                     return null;
                 }
             }
@@ -84,9 +84,9 @@
                 const missing = names.filter((n) => !index[n]);
                 if (missing.length) {
                     window.showError(
-                        window.t("fetch.trackerNotFound", {
+                        window.wb.t("fetch.trackerNotFound", {
                             names: missing.join(
-                                window.t("common.listSeparator")
+                                window.wb.t("common.listSeparator")
                             )
                         })
                     );
@@ -97,8 +97,10 @@
                 );
                 if (empty.length) {
                     window.showError(
-                        window.t("fetch.trackerEmptyList", {
-                            names: empty.join(window.t("common.listSeparator"))
+                        window.wb.t("fetch.trackerEmptyList", {
+                            names: empty.join(
+                                window.wb.t("common.listSeparator")
+                            )
                         })
                     );
                     return null;
@@ -109,7 +111,7 @@
         if (source === "ids") {
             body.ids = splitIDs($fetchIds);
             if (!body.ids.length) {
-                window.showError(window.t("fetch.animeIDEmpty"));
+                window.showError(window.wb.t("fetch.animeIDEmpty"));
                 return null;
             }
         }
@@ -118,45 +120,46 @@
 
     function summary(body) {
         const lines = [
-            window.t("fetch.sourceLabel", {
+            window.wb.t("fetch.sourceLabel", {
                 value: {
-                    tracker_new: window.t("fetch.sourceNew"),
-                    tracker_all: window.t("fetch.sourceAll"),
-                    tracker_names: window.t("fetch.sourceNames"),
-                    ids: window.t("fetch.sourceIDs"),
-                    local: window.t("fetch.sourceLocal")
+                    tracker_new: window.wb.t("fetch.sourceNew"),
+                    tracker_all: window.wb.t("fetch.sourceAll"),
+                    tracker_names: window.wb.t("fetch.sourceNames"),
+                    ids: window.wb.t("fetch.sourceIDs"),
+                    local: window.wb.t("fetch.sourceLocal")
                 }[body.source]
             })
         ];
         if (body.names && body.names.length) {
             lines.push(
-                "Tracker：" + body.names.join(window.t("common.listSeparator"))
+                "Tracker：" +
+                    body.names.join(window.wb.t("common.listSeparator"))
             );
         }
         if (body.ids && body.ids.length) {
             lines.push(
-                "ID：" + body.ids.join(window.t("common.listSeparator"))
+                "ID：" + body.ids.join(window.wb.t("common.listSeparator"))
             );
         }
         lines.push(
-            window.t("fetch.jsonLabel", {
+            window.wb.t("fetch.jsonLabel", {
                 value:
                     body.json === "fill"
-                        ? window.t("fetch.jsonFill")
-                        : window.t("fetch.jsonOverwrite")
+                        ? window.wb.t("fetch.jsonFill")
+                        : window.wb.t("fetch.jsonOverwrite")
             })
         );
         lines.push(
-            window.t("fetch.imagesLabel", {
+            window.wb.t("fetch.imagesLabel", {
                 value: {
-                    none: window.t("fetch.imagesNone"),
-                    fill: window.t("fetch.imagesFill"),
-                    overwrite: window.t("fetch.imagesOverwrite")
+                    none: window.wb.t("fetch.imagesNone"),
+                    fill: window.wb.t("fetch.imagesFill"),
+                    overwrite: window.wb.t("fetch.imagesOverwrite")
                 }[body.images]
             })
         );
         lines.push("");
-        lines.push(window.t("fetch.confirmFetch"));
+        lines.push(window.wb.t("fetch.confirmFetch"));
         return lines.join("\n");
     }
 
@@ -172,7 +175,7 @@
             return;
         }
         if (d.task_id) window.startProgress(d.task_id);
-        else window.showInfo(window.t("fetch.nothingToProcess"));
+        else window.showInfo(window.wb.t("fetch.nothingToProcess"));
     }
 
     function requestFetch() {
@@ -183,25 +186,28 @@
             function () {
                 startFetch(body);
             },
-            { title: window.t("fetch.title"), okText: window.t("fetch.ok") }
+            {
+                title: window.wb.t("fetch.title"),
+                okText: window.wb.t("fetch.ok")
+            }
         );
     }
 
     async function addTrackers() {
         const names = splitList(manualTrackers);
         if (!names.length) {
-            window.showError(window.t("fetch.trackerIDEmpty"));
+            window.showError(window.wb.t("fetch.trackerIDEmpty"));
             return;
         }
         for (let i = 0; i < names.length; i++) {
             if (!/^[a-zA-Z0-9_-]+$/.test(names[i])) {
-                window.showError(window.MSG.errInvalidTrackerName);
+                window.showError(window.wb.t("errors.invalidTrackerName"));
                 return;
             }
         }
         window.confirmDialog(
-            window.t("fetch.confirmCreateTrackers", {
-                names: names.join(window.t("common.listSeparator"))
+            window.wb.t("fetch.confirmCreateTrackers", {
+                names: names.join(window.wb.t("common.listSeparator"))
             }),
             async function () {
                 let created = 0,
@@ -219,7 +225,7 @@
                 }
                 if (failed > 0) {
                     window.showWarn(
-                        window.t("fetch.addedWarn", {
+                        window.wb.t("fetch.addedWarn", {
                             created: created,
                             existed: existed,
                             failed: failed
@@ -227,9 +233,9 @@
                     );
                 } else {
                     window.showSuccess(
-                        window.t("fetch.addedDone", { created: created }) +
+                        window.wb.t("fetch.addedDone", { created: created }) +
                             (existed > 0
-                                ? window.t("fetch.addedExisting", {
+                                ? window.wb.t("fetch.addedExisting", {
                                       existed: existed
                                   })
                                 : "")
@@ -239,8 +245,8 @@
                 await loadTrackers(true);
             },
             {
-                title: window.t("fetch.createTitle"),
-                okText: window.t("fetch.createOk")
+                title: window.wb.t("fetch.createTitle"),
+                okText: window.wb.t("fetch.createOk")
             }
         );
     }
@@ -252,13 +258,15 @@
 
 {#if visible}
     <section class="mb-8 md:mb-0">
-        <div class="flex items-center gap-2 mb-3">
-            <span class="section-bar"></span>
-            <h2 class="font-bold text-sm">{window.t("fetch.heading")}</h2>
+        <div class="wb-section-title mb-3">
+            <span class="wb-section-bar" aria-hidden="true"></span>
+            <h2 class="wb-section-title-label">
+                {window.wb.t("fetch.heading")}
+            </h2>
         </div>
 
         <div class="text-xs text-sub mb-2">
-            {window.t("fetch.sourceHeading")}
+            {window.wb.t("fetch.sourceHeading")}
         </div>
         <div class="flex flex-col gap-2 mb-3">
             <label class="flex items-center gap-2 cursor-pointer">
@@ -268,9 +276,9 @@
                     value="tracker_new"
                     checked={$fetchSource === "tracker_new"}
                     onchange={() => setSource("tracker_new")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.sourceNew")}
+                {window.wb.t("fetch.sourceNew")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -279,9 +287,9 @@
                     value="tracker_all"
                     checked={$fetchSource === "tracker_all"}
                     onchange={() => setSource("tracker_all")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.sourceAll")}
+                {window.wb.t("fetch.sourceAll")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -290,16 +298,16 @@
                     value="tracker_names"
                     checked={$fetchSource === "tracker_names"}
                     onchange={() => setSource("tracker_names")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.sourceNames")}
+                {window.wb.t("fetch.sourceNames")}
             </label>
             {#if showNames}
                 <div class="ml-6 flex flex-col gap-2">
                     <TrackerPicker
                         selected={$fetchTrackerIds}
                         onchange={onTracker}
-                        emptyHint={window.t("fetch.trackerEmptyHint")}
+                        emptyHint={window.wb.t("fetch.trackerEmptyHint")}
                         status={trackerStatus}
                     />
                     <div class="flex items-stretch gap-2">
@@ -307,15 +315,17 @@
                             value={manualTrackers}
                             oninput={(e) =>
                                 (manualTrackers = e.currentTarget.value)}
-                            placeholder={window.t("fetch.trackerPlaceholder")}
-                            class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                            placeholder={window.wb.t(
+                                "fetch.trackerPlaceholder"
+                            )}
+                            class="wb-input flex-1 min-w-0"
                         />
                         <button
                             type="button"
                             onclick={addTrackers}
-                            title={window.t("fetch.addTracker")}
-                            aria-label={window.t("fetch.addTracker")}
-                            class="h-10 w-10 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
+                            title={window.wb.t("fetch.addTracker")}
+                            aria-label={window.wb.t("fetch.addTracker")}
+                            class="wb-btn wb-btn-outline wb-btn-square shrink-0"
                         >
                             +
                         </button>
@@ -329,17 +339,17 @@
                     value="ids"
                     checked={$fetchSource === "ids"}
                     onchange={() => setSource("ids")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.sourceIDs")}
+                {window.wb.t("fetch.sourceIDs")}
             </label>
             {#if showIds}
                 <div class="ml-6">
                     <input
                         value={$fetchIds}
                         oninput={(e) => fetchIds.set(e.currentTarget.value)}
-                        placeholder={window.t("fetch.idsPlaceholder")}
-                        class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                        placeholder={window.wb.t("fetch.idsPlaceholder")}
+                        class="wb-input w-full"
                     />
                 </div>
             {/if}
@@ -350,13 +360,15 @@
                     value="local"
                     checked={$fetchSource === "local"}
                     onchange={() => setSource("local")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.sourceLocal")}
+                {window.wb.t("fetch.sourceLocal")}
             </label>
         </div>
 
-        <div class="text-xs text-sub mb-2">{window.t("fetch.jsonHeading")}</div>
+        <div class="text-xs text-sub mb-2">
+            {window.wb.t("fetch.jsonHeading")}
+        </div>
         <div class="flex flex-col gap-2 mb-3">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -365,9 +377,9 @@
                     value="fill"
                     checked={$fetchJson === "fill"}
                     onchange={() => fetchJson.set("fill")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.jsonFill")}
+                {window.wb.t("fetch.jsonFill")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -376,14 +388,14 @@
                     value="overwrite"
                     checked={$fetchJson === "overwrite"}
                     onchange={() => fetchJson.set("overwrite")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.jsonOverwrite")}
+                {window.wb.t("fetch.jsonOverwrite")}
             </label>
         </div>
 
         <div class="text-xs text-sub mb-2">
-            {window.t("fetch.imagesHeading")}
+            {window.wb.t("fetch.imagesHeading")}
         </div>
         <div class="flex flex-col gap-2 mb-3">
             <label class="flex items-center gap-2 cursor-pointer">
@@ -393,9 +405,9 @@
                     value="none"
                     checked={$fetchImages === "none"}
                     onchange={() => fetchImages.set("none")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.imagesNone")}
+                {window.wb.t("fetch.imagesNone")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -404,9 +416,9 @@
                     value="fill"
                     checked={$fetchImages === "fill"}
                     onchange={() => fetchImages.set("fill")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.jsonFill")}
+                {window.wb.t("fetch.jsonFill")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -415,18 +427,19 @@
                     value="overwrite"
                     checked={$fetchImages === "overwrite"}
                     onchange={() => fetchImages.set("overwrite")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
-                {window.t("fetch.imagesOverwrite")}
+                {window.wb.t("fetch.imagesOverwrite")}
             </label>
         </div>
 
         <button
             type="button"
             onclick={requestFetch}
-            class="h-10 w-full px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
+            class="wb-btn wb-btn-primary"
+            style="--wb-btn-width:100%"
         >
-            {window.t("fetch.ok")}
+            {window.wb.t("fetch.ok")}
         </button>
     </section>
 {/if}

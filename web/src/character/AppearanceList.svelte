@@ -1,6 +1,7 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
-    import { imgFallback } from "../lib/img.js";
+    import Pager from "../lib/Pager.svelte";
+    import CreditCard from "../lib/CreditCard.svelte";
 
     let { items = [], id = "" } = $props();
 
@@ -15,15 +16,6 @@
             : ""
     );
 
-    const typeCls = {
-        1: "bg-tier-gold-bg text-tier-gold",
-        2: "bg-tier-blue-bg text-tier-blue",
-        2: "bg-tier-blue-bg text-tier-blue",
-        3: "bg-tier-purple-bg text-tier-purple",
-        4: "bg-tier-green-bg text-tier-green",
-        6: "bg-surface-alt text-sub"
-    };
-
     function pairs(list) {
         var out = [];
         for (var i = 0; i < list.length; i += 2) {
@@ -34,104 +26,32 @@
 </script>
 
 {#snippet card(item)}
-    <div
-        class="card-hover-group border-t border-bord-light overflow-hidden"
-        style="height:80px"
-    >
-        <div class="flex items-center gap-3 h-full">
-            <a
-                href={"/subject?id=" + item.id}
-                aria-label={window.primaryName(item.name, item.name_cn)}
-                class="card-hover-link relative shrink-0 rounded overflow-hidden bg-surface"
-                style="width:64px;aspect-ratio:1"
-            >
-                <img
-                    alt=""
-                    src={window.img("subject", item.id, "grid")}
-                    use:imgFallback={{
-                        kind: "subject",
-                        id: item.id,
-                        size: "grid"
-                    }}
-                    class="w-full h-full object-cover"
-                />
-                {#if window.MSG.subjectTypes[item.type]}
-                    <span
-                        class="absolute top-0.5 right-0.5 text-[9px] font-semibold {typeCls[
-                            item.type
-                        ]} px-1 py-px rounded"
-                    >
-                        {window.MSG.subjectTypes[item.type]}
-                    </span>
-                {/if}
-            </a>
-            <div class="flex-1 min-w-0">
-                <a
-                    href={"/subject?id=" + item.id}
-                    class="card-hover-link card-hover-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
-                >
-                    {window.primaryName(item.name, item.name_cn)}
-                </a>
-                {#if window.subName(item.name, item.name_cn)}
-                    <div class="text-xs text-sub truncate mt-0.5">
-                        {window.subName(item.name, item.name_cn)}
-                    </div>
-                {/if}
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
-                    <span
-                        class="bg-pink-solid text-white px-1.5 py-px rounded text-[11px] font-semibold"
-                    >
-                        {item.staff || ""}
-                    </span>
-                </div>
-            </div>
-            {#if item.person_id}
-                <div
-                    tabindex="0"
-                    role="link"
-                    data-href={"/person?id=" + item.person_id}
-                    onkeydown={(e) => window.cardKeyNav(e)}
-                    class="group flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
-                    onclick={(e) => {
-                        e.stopPropagation();
-                        location.href = "/person?id=" + item.person_id;
-                    }}
-                >
-                    <span
-                        class="text-[14px] font-semibold transition-colors group-hover:text-pink"
-                    >
-                        {item.person_name}
-                    </span>
-                    <img
-                        alt=""
-                        src={window.img("person", item.person_id, "grid")}
-                        use:imgFallback={{
-                            kind: "person",
-                            id: item.person_id,
-                            size: "grid"
-                        }}
-                        class="w-10 h-10 rounded-control object-cover bg-surface"
-                    />
-                </div>
-            {/if}
-        </div>
-    </div>
+    <CreditCard
+        subjectId={item.id}
+        name={item.name || ""}
+        nameCn={item.name_cn || ""}
+        type={item.type || 0}
+        staff={item.staff || ""}
+        creditKind="person"
+        creditId={item.person_id || null}
+        creditName={item.person_name || ""}
+    />
 {/snippet}
 
 {#if !items.length}
     <div>
         <SectionTitle
-            text={window.t("character.appearances")}
+            text={window.wb.t("character.appearances")}
             extra={remoteExtra}
         />
         <div class="text-center py-6 text-sub">
-            {window.t("character.noAppearances")}
+            {window.wb.t("character.noAppearances")}
         </div>
     </div>
 {:else}
     <div>
         <SectionTitle
-            text={window.t("character.appearances")}
+            text={window.wb.t("character.appearances")}
             extra={remoteExtra}
         />
         {#each pairs(visible) as pair}
@@ -145,29 +65,18 @@
             </div>
         {/each}
         {#if items.length > 10}
-            <div class="mt-3 text-center">
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.t("common.totalEntries", { count: items.length })}
-                </span>
-                {#if visible.length < items.length}
-                    <button
-                        type="button"
-                        onclick={() => (showing += 10)}
-                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >
-                        {window.t("common.showMore")}
-                    </button>
-                    {#if items.length - visible.length > 10}
-                        <button
-                            type="button"
-                            onclick={() => (showing = items.length)}
-                            class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                        >
-                            {window.t("common.showAll")}
-                        </button>
-                    {/if}
-                {/if}
-            </div>
+            <Pager
+                class="mt-3"
+                text={window.wb.t("common.totalEntries", {
+                    count: items.length
+                })}
+                onMore={visible.length < items.length
+                    ? () => (showing += 10)
+                    : null}
+                onAll={items.length - visible.length > 10
+                    ? () => (showing = items.length)
+                    : null}
+            />
         {/if}
     </div>
 {/if}

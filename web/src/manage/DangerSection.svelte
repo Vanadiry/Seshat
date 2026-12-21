@@ -3,13 +3,19 @@
 
     let eloVisible = window.resolve("elo") !== "hidden";
 
+    function confirmRebuildAllText() {
+        return window.wb.t("manage.confirmRebuildAll", {
+            home: window.SESHAT_HOME || "~/.vSoft/Seshat"
+        });
+    }
+
     function rebuildIndex() {
         window.confirmDialog(
-            window.t("danger.confirmRebuildIndex"),
+            window.wb.t("danger.confirmRebuildIndex"),
             window.doFetchIndex,
             {
-                title: window.t("danger.rebuildIndex"),
-                okText: window.t("danger.rebuild"),
+                title: window.wb.t("danger.rebuildIndex"),
+                okText: window.wb.t("danger.rebuild"),
                 danger: true
             }
         );
@@ -17,11 +23,11 @@
 
     function rebuildElo() {
         window.confirmDialog(
-            window.t("danger.confirmRebuildElo"),
+            window.wb.t("danger.confirmRebuildElo"),
             window.doRebuildELO,
             {
-                title: window.t("danger.rebuildElo"),
-                okText: window.t("danger.rebuild"),
+                title: window.wb.t("danger.rebuildElo"),
+                okText: window.wb.t("danger.rebuild"),
                 danger: true
             }
         );
@@ -30,24 +36,24 @@
     async function rebuildAll() {
         try {
             const d = await window.api("/v0/tracker");
-            let msg = window.MSG.confirmRebuildAll().replace(/。$/, "");
+            let msg = confirmRebuildAllText().replace(/。$/, "");
             if (d && typeof d.total === "number") {
-                msg += window.t("danger.trackerCount", { count: d.total });
+                msg += window.wb.t("danger.trackerCount", { count: d.total });
             }
-            msg += window.t("danger.irreversible");
+            msg += window.wb.t("danger.irreversible");
             window.confirmDialog(msg, window.doDeepRebuild, {
-                title: window.t("danger.rebuildAll"),
-                okText: window.t("danger.rebuildAll"),
+                title: window.wb.t("danger.rebuildAll"),
+                okText: window.wb.t("danger.rebuildAll"),
                 danger: true
             });
         } catch (_) {
             window.confirmDialog(
-                window.MSG.confirmRebuildAll().replace(/[.。]$/, "") +
-                    window.t("danger.irreversible"),
+                confirmRebuildAllText().replace(/[.。]$/, "") +
+                    window.wb.t("danger.irreversible"),
                 window.doDeepRebuild,
                 {
-                    title: window.t("danger.rebuildAll"),
-                    okText: window.t("danger.rebuildAll"),
+                    title: window.wb.t("danger.rebuildAll"),
+                    okText: window.wb.t("danger.rebuildAll"),
                     danger: true
                 }
             );
@@ -56,26 +62,29 @@
 </script>
 
 <section class="mb-8">
-    <div class="flex items-center gap-2 mb-3">
-        <span class="w-[3px] h-[18px] bg-[#dc2626] rounded-sm"></span>
-        <h2 class="font-bold text-sm text-[#dc2626]">
-            {window.t("danger.heading")}
+    <div
+        class="wb-section-title mb-3"
+        style="--wb-section-bar-color:var(--wb-danger);--wb-section-title-color:var(--wb-danger)"
+    >
+        <span class="wb-section-bar" aria-hidden="true"></span>
+        <h2 class="wb-section-title-label">
+            {window.wb.t("danger.heading")}
         </h2>
     </div>
-    <p class="text-xs text-sub mb-3">{window.t("danger.hint")}</p>
+    <p class="text-xs text-sub mb-3">{window.wb.t("danger.hint")}</p>
     <div class="flex flex-col gap-2">
         <DangerButton
-            label={window.t("danger.rebuildIndex")}
+            label={window.wb.t("danger.rebuildIndex")}
             onConfirm={rebuildIndex}
         />
         {#if eloVisible}
             <DangerButton
-                label={window.t("danger.rebuildElo")}
+                label={window.wb.t("danger.rebuildElo")}
                 onConfirm={rebuildElo}
             />
         {/if}
         <DangerButton
-            label={window.t("danger.rebuildAll")}
+            label={window.wb.t("danger.rebuildAll")}
             onConfirm={rebuildAll}
         />
     </div>

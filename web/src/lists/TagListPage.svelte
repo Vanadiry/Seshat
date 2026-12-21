@@ -1,4 +1,5 @@
 <script>
+    import Pager from "../lib/Pager.svelte";
     let items = $state([]);
     let loading = $state(true);
     let blocked = $state(false);
@@ -17,7 +18,7 @@
             const res = await window.apiFor("tags", "/v0/tags");
             items = res && Array.isArray(res.data) ? res.data : [];
         } catch (e) {
-            error = e.message || window.t("common.loadFailed");
+            error = e.message || window.wb.t("common.loadFailed");
         }
         loading = false;
     }
@@ -31,55 +32,37 @@
     <div></div>
 {:else if error}
     <div class="text-center py-20 text-sub">
-        {window.t("common.renderError", { detail: error })}
+        {window.wb.t("common.renderError", { detail: error })}
     </div>
 {:else if !items.length}
-    <span class="text-sub text-sm">{window.t("lists.noTags")}</span>
+    <span class="text-sub text-sm">{window.wb.t("lists.noTags")}</span>
 {:else}
     <div class="fade-in">
         <div id="tags" class="flex flex-wrap gap-2">
             {#each visible as t}
                 <a
                     href={"/tag?tag=" + encodeURIComponent(t.name)}
-                    class="no-underline bg-surface border border-bord rounded-control px-3 py-2 md:py-1.5 text-sm hover:border-pink hover:-translate-y-0.5 transition-all"
+                    class="wb-btn wb-hover-lift wb-hover-border no-underline"
                 >
-                    <span class="text-text">{t.name}</span><small
-                        class="text-sub ml-1.5"
-                    >
-                        {t.count}
-                    </small>
+                    <span class="text-text">{t.name}</span>
+                    <small class="text-xs text-sub">{t.count}</small>
                 </a>
             {/each}
         </div>
-        <div id="pager" class="mt-6 text-center">
-            {#if items.length <= 200}
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.t("lists.tagsTotal", { count: items.length })}
-                </span>
-            {:else}
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.t("lists.tagsShowing", {
-                        shown: visible.length,
-                        total: items.length
-                    })}
-                </span>
-                {#if visible.length < items.length}
-                    <button
-                        type="button"
-                        onclick={() => (showing += 200)}
-                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >
-                        {window.t("common.showMore")}
-                    </button>
-                    <button
-                        type="button"
-                        onclick={() => (showing = items.length)}
-                        class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >
-                        {window.t("common.showAll")}
-                    </button>
-                {/if}
-            {/if}
-        </div>
+        <Pager
+            id="pager"
+            text={items.length <= 200
+                ? window.wb.t("lists.tagsTotal", { count: items.length })
+                : window.wb.t("lists.tagsShowing", {
+                      shown: visible.length,
+                      total: items.length
+                  })}
+            onMore={items.length > 200 && visible.length < items.length
+                ? () => (showing += 200)
+                : null}
+            onAll={items.length > 200 && visible.length < items.length
+                ? () => (showing = items.length)
+                : null}
+        />
     </div>
 {/if}

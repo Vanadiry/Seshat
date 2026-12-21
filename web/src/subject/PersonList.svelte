@@ -6,7 +6,7 @@
     let groups = $derived.by(() => {
         var map = {};
         for (var i = 0; i < persons.length; i++) {
-            var key = persons[i].relation || window.t("person.other");
+            var key = persons[i].relation || window.wb.t("person.other");
             if (!map[key]) map[key] = [];
             map[key].push(persons[i]);
         }
@@ -17,7 +17,7 @@
 <div class="select-text fade-in">
     {#if !persons.length}
         <div class="text-center py-10 text-sub">
-            {window.t("subject.noStaff")}
+            {window.wb.t("subject.noStaff")}
         </div>
     {:else}
         <div class="flex gap-6">
@@ -55,9 +55,9 @@
             <div
                 class="w-[140px] shrink-0 hidden md:block sticky sticky-below-detail-header self-start"
             >
-                <div class="bg-surface-alt rounded-control overflow-hidden">
+                <div class="scroll-area-frame bg-surface-alt rounded-control">
                     <div
-                        class="p-3 max-h-[calc(100vh-8rem)] overflow-y-auto thin-scroll"
+                        class="scroll-area scroll-area-thin p-3 max-h-[calc(100vh-8rem)]"
                     >
                         {#each groups as [key, list], i}
                             <a

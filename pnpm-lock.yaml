@@ -184,6 +184,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@vanadiry/web-base':
+        specifier: github:Vanadiry/web-base
+        version: https://codeload.github.com/Vanadiry/web-base/tar.gz/3c97735c4715ade9b79163fc0bcd98085ff053b9
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
@@ -687,6 +691,11 @@ packages:
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
+
+  '@vanadiry/web-base@https://codeload.github.com/Vanadiry/web-base/tar.gz/3c97735c4715ade9b79163fc0bcd98085ff053b9':
+    resolution: {gitHosted: true, integrity: sha512-tansf5uXjEa13Q3EtJvzINlWJGBLrovoP4ZYbfyXvmhfPnEpGICC84WAbPdqfRZqLrx76c6NhndU4JhLEodOJw==, tarball: https://codeload.github.com/Vanadiry/web-base/tar.gz/3c97735c4715ade9b79163fc0bcd98085ff053b9}
+    version: 1.1.2
+    engines: {node: ^20.19.0 || >=22.12.0}
 
   acorn@8.19.2:
     resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
@@ -1293,6 +1302,8 @@ snapshots:
       '@tauri-apps/cli-win32-x64-msvc': 2.13.1
 
   '@types/estree@1.0.11': {}
+
+  '@vanadiry/web-base@https://codeload.github.com/Vanadiry/web-base/tar.gz/3c97735c4715ade9b79163fc0bcd98085ff053b9': {}
 
   acorn@8.19.2: {}
 

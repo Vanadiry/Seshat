@@ -1,4 +1,5 @@
 <script>
+    import Pager from "../lib/Pager.svelte";
     import { get } from "svelte/store";
     import { API_BASE, fetchIds, fetchSource, splitIDs } from "./store.js";
 
@@ -19,12 +20,12 @@
         if (loading) return;
         const q = keyword.trim();
         if (!q) {
-            window.showError(window.t("upstream.keywordEmpty"));
+            window.showError(window.wb.t("upstream.keywordEmpty"));
             if (inputEl) inputEl.focus();
             return;
         }
         loading = true;
-        status = window.t("upstream.searching");
+        status = window.wb.t("upstream.searching");
         if (!append) {
             items = [];
             total = 0;
@@ -42,7 +43,7 @@
             const d = await window.readJSON(res);
             if (!res.ok || !d) {
                 window.showError(window.errText(d, res.status));
-                status = window.t("upstream.searchFailed");
+                status = window.wb.t("upstream.searchFailed");
                 return;
             }
             const page = Array.isArray(d.data) ? d.data : [];
@@ -51,14 +52,14 @@
             if (append && !page.length) total = items.length;
             status =
                 items.length === 0
-                    ? window.t("common.noResults")
-                    : window.t("upstream.shown", {
+                    ? window.wb.t("common.noResults")
+                    : window.wb.t("upstream.shown", {
                           shown: items.length,
                           total: total
                       });
         } catch (_) {
-            window.showError(window.t("upstream.searchFailed"));
-            status = window.t("upstream.searchFailed");
+            window.showError(window.wb.t("upstream.searchFailed"));
+            status = window.wb.t("upstream.searchFailed");
         } finally {
             loading = false;
         }
@@ -93,8 +94,8 @@
         fetchIds.set(ids.join(", "));
         fetchSource.set("ids");
         status = existed
-            ? window.t("upstream.alreadyInList", { id: id })
-            : window.t("upstream.addedToList", { id: id });
+            ? window.wb.t("upstream.alreadyInList", { id: id })
+            : window.wb.t("upstream.addedToList", { id: id });
         flash(id);
         flashStatus();
     }
@@ -106,19 +107,21 @@
 
 {#if visible}
     <section class="mb-8">
-        <div class="flex items-center gap-2 mb-3">
-            <span class="section-bar"></span>
-            <h2 class="font-bold text-sm">{window.t("upstream.heading")}</h2>
+        <div class="wb-section-title mb-3">
+            <span class="wb-section-bar" aria-hidden="true"></span>
+            <h2 class="wb-section-title-label">
+                {window.wb.t("upstream.heading")}
+            </h2>
         </div>
         <p class="text-xs text-sub mb-3">
-            {window.t("upstream.hint")}
+            {window.wb.t("upstream.hint")}
         </p>
         <div class="flex gap-2 mb-2">
             <input
                 bind:this={inputEl}
                 bind:value={keyword}
-                placeholder={window.t("upstream.placeholder")}
-                class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                placeholder={window.wb.t("upstream.placeholder")}
+                class="wb-input flex-1 min-w-0"
                 onkeydown={(e) => {
                     if (e.key === "Enter") {
                         e.preventDefault();
@@ -129,9 +132,9 @@
             <button
                 type="button"
                 onclick={() => search(false)}
-                class="h-10 shrink-0 px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
+                class="wb-btn wb-btn-primary shrink-0"
             >
-                {window.t("upstream.search")}
+                {window.wb.t("upstream.search")}
             </button>
         </div>
         <div
@@ -154,51 +157,42 @@
                     .concat(item.platform ? [item.platform] : [])
                     .join("，")}
                 <div
-                    class="flex items-center gap-2 px-3 py-1.5 rounded-control border border-bord {flashId ===
+                    class="wb-card wb-card-row wb-card-bordered {flashId ===
                     item.id
                         ? 'upstream-flash'
                         : ''}"
+                    style="--wb-card-border-color:var(--wb-bord)"
                 >
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-baseline gap-1.5 min-w-0">
-                            <span
-                                class="text-sm leading-tight truncate min-w-0 max-w-[60%]"
-                            >
-                                {primary}
-                            </span>
-                            {#if secondary}
-                                <span
-                                    class="text-xs leading-tight text-sub truncate min-w-0 flex-1"
-                                >
-                                    {secondary}
-                                </span>
-                            {/if}
+                    <div class="wb-card-row-content">
+                        <div class="wb-card-main">
+                            <div class="wb-card-title-row">
+                                <span class="wb-card-title">{primary}</span>
+                                {#if secondary}
+                                    <span class="wb-card-subtitle">
+                                        {secondary}
+                                    </span>
+                                {/if}
+                            </div>
+                            <div class="wb-card-detail">{meta}</div>
                         </div>
-                        <div
-                            class="text-[11px] leading-tight text-sub truncate mt-0.5"
+                        <button
+                            type="button"
+                            onclick={() => addID(item.id)}
+                            class="wb-btn wb-btn-outline wb-btn-square shrink-0"
+                            title={window.wb.t("upstream.add")}
+                            aria-label={window.wb.t("upstream.add")}
                         >
-                            {meta}
-                        </div>
+                            +
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        onclick={() => addID(item.id)}
-                        class="h-9 w-9 md:h-8 md:w-8 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
-                        title={window.t("upstream.add")}
-                        aria-label={window.t("upstream.add")}
-                    >
-                        +
-                    </button>
                 </div>
             {/each}
             {#if items.length < total}
-                <button
-                    type="button"
-                    onclick={() => search(true)}
-                    class="h-8 w-full px-4 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                >
-                    {window.t("upstream.loadMore")}
-                </button>
+                <Pager
+                    class="mt-1"
+                    onMore={() => search(true)}
+                    moreLabel={window.wb.t("upstream.loadMore")}
+                />
             {/if}
         </div>
     </section>

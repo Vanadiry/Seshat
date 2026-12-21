@@ -1,11 +1,7 @@
 <script>
     import { onMount } from "svelte";
-    import { imgFallback } from "../lib/img.js";
-
-    const COL_ELO = "w-[108px] shrink-0";
-    const COL_MY = "w-[72px] shrink-0";
-    const COL_BGM = "w-[92px] shrink-0";
-    const COL_ID = "w-[60px] shrink-0";
+    import StatsRow from "./StatsRow.svelte";
+    import { COL_ELO, COL_MY, COL_BGM, COL_ID } from "./columns.js";
 
     const collator = new Intl.Collator("zh-Hans", {
         numeric: true,
@@ -48,19 +44,19 @@
                 stats.data_entries.characters +
                 stats.data_entries.persons;
             out.push({
-                label: window.t("stats.entriesLabel", { total: total }),
+                label: window.wb.t("stats.entriesLabel", { total: total }),
                 value:
                     stats.data_entries.subjects +
                     " / " +
                     stats.data_entries.characters +
                     " / " +
                     stats.data_entries.persons,
-                sub: window.t("stats.subEntries")
+                sub: window.wb.t("stats.subEntries")
             });
         }
         if (stats.images) {
             out.push({
-                label: window.t("stats.imagesLabel", {
+                label: window.wb.t("stats.imagesLabel", {
                     total: stats.images.total || 0
                 }),
                 value:
@@ -69,21 +65,21 @@
                     stats.images.unique_characters +
                     " / " +
                     stats.images.unique_persons,
-                sub: window.t("stats.subEntries")
+                sub: window.wb.t("stats.subEntries")
             });
         }
         if (stats.elo_scores != null) {
             out.push({
-                label: window.t("stats.eloLabel"),
+                label: window.wb.t("stats.eloLabel"),
                 value: stats.elo_scores + " / " + stats.elo_comparisons,
-                sub: window.t("stats.eloSub")
+                sub: window.wb.t("stats.eloSub")
             });
         }
         if (stats.trackers) {
             out.push({
                 label: "Tracker",
                 value: stats.trackers.length + " / " + stats.tracker_total,
-                sub: window.t("stats.trackerSub")
+                sub: window.wb.t("stats.trackerSub")
             });
         }
         return out;
@@ -229,7 +225,7 @@
                 } catch (_) {}
             }
         } catch (_) {
-            error = window.t("common.loadFailed");
+            error = window.wb.t("common.loadFailed");
         }
         loading = false;
         ensureOrphanNames();
@@ -262,13 +258,13 @@
 
 {#snippet sortHeader(label, key, cls, short, order)}
     <div
-        class="{cls} py-1.5 md:py-0 text-center cursor-pointer select-none hover:text-text {sortKey ===
+        class="wb-hover-highlight {cls} py-1.5 md:py-0 text-center cursor-pointer select-none rounded-control hover:text-text {sortKey ===
         key
             ? 'text-pink font-semibold'
             : ''}"
         style="order:{order}"
         data-sort-key={key}
-        title={window.t("stats.sortTip")}
+        title={window.wb.t("stats.sortTip")}
         role="button"
         tabindex="0"
         onkeydown={(e) => {
@@ -287,25 +283,6 @@
     </div>
 {/snippet}
 
-{#snippet eloCell(rating, pct, cls, order)}
-    <span
-        class="{cls} {COL_ELO} flex justify-center gap-1 font-mono"
-        style="order:{order}"
-    >
-        {#if rating && pct}
-            <span class="flex-1 text-right font-mono">{rating}</span><span
-                class="text-sub flex-1 text-right font-mono"
-            >
-                {pct}
-            </span>
-        {:else if pct}
-            <span class="flex-1 text-right font-mono text-sub">{pct}</span>
-        {:else}
-            <span class="flex-1 text-right font-mono">{rating || "-"}</span>
-        {/if}
-    </span>
-{/snippet}
-
 {#if !blocked}
     <div class="fade-in">
         <div
@@ -314,15 +291,16 @@
         >
             {#each cards as c}
                 <div
-                    class="w-full min-w-0 bg-surface border border-bord-light rounded-card p-3 flex items-center"
+                    class="wb-card w-full min-w-0 flex items-center"
+                    style="--wb-card-bg:var(--wb-surface);--wb-card-padding:0.75rem"
                 >
                     <div class="min-w-0 flex-1">
-                        <div class="text-sub truncate">{c.label}</div>
+                        <div class="wb-card-subtitle">{c.label}</div>
                         <div class="text-lg font-bold mt-1 truncate">
                             {c.value}
                         </div>
                         {#if c.sub}
-                            <div class="text-xs text-sub mt-0.5 truncate">
+                            <div class="wb-card-subtitle mt-0.5">
                                 {c.sub}
                             </div>
                         {/if}
@@ -338,7 +316,7 @@
         >
             {#if loading}
                 <div class="text-center py-20 text-sub">
-                    <span class="spin"></span>{window.t("common.loading")}
+                    <span class="spin"></span>{window.wb.t("common.loading")}
                 </div>
             {:else if error}
                 <div class="text-center py-20 text-sub">{error}</div>
@@ -348,27 +326,27 @@
                 >
                     <div class="w-10 shrink-0"></div>
                     <div class="flex-1 min-w-0">
-                        {window.t("stats.entriesHeading")}
+                        {window.wb.t("stats.entriesHeading")}
                     </div>
                     {@render sortHeader(
-                        window.t("stats.eloLabel"),
+                        window.wb.t("stats.eloLabel"),
                         "elo",
                         COL_ELO,
                         "ELO",
                         colOrder.elo
                     )}
                     {@render sortHeader(
-                        window.t("stats.myRating"),
+                        window.wb.t("stats.myRating"),
                         "my",
                         COL_MY,
-                        window.t("stats.myShort"),
+                        window.wb.t("stats.myShort"),
                         colOrder.my
                     )}
                     {@render sortHeader(
-                        window.t("stats.bgmRating"),
+                        window.wb.t("stats.bgmRating"),
                         "score",
                         COL_BGM,
-                        window.t("stats.bgmShort"),
+                        window.wb.t("stats.bgmShort"),
                         colOrder.score
                     )}
                     <div
@@ -380,172 +358,18 @@
                 </div>
                 {#if !sorted.length}
                     <div class="text-center py-10 text-sub">
-                        {window.t("stats.noData")}
+                        {window.wb.t("stats.noData")}
                     </div>
                 {/if}
                 {#each sorted as it, i (it.id + (it._orphan ? "-o" : ""))}
-                    {@const bg =
-                        i % 2 === 0 ? "bg-surface" : "bg-surface-raised"}
-                    {@const eloCls =
-                        sortKey === "elo"
-                            ? "text-sm font-semibold"
-                            : "text-sm text-sub"}
-                    {@const myCls =
-                        sortKey === "my"
-                            ? "text-sm font-semibold"
-                            : "text-sm text-sub"}
-                    {@const bkgCls =
-                        sortKey === "score"
-                            ? "text-sm font-semibold"
-                            : "text-sm text-sub"}
-                    {#if it._orphan}
-                        {@const entry = orphanNames[it.id]}
-                        {@const ratingVal = it.rating
-                            ? it.rating.toFixed(1)
-                            : "1500"}
-                        {@const pctVal =
-                            it.rank_pct != null
-                                ? it.rank_pct.toFixed(1) + "%"
-                                : ""}
-                        <div
-                            id={"orphan-" + it.id}
-                            class="flex items-center gap-4 px-3 py-1.5 border border-transparent {bg} min-w-[620px]"
-                        >
-                            <img
-                                alt=""
-                                src={window.img("subject", it.id, "grid")}
-                                use:imgFallback={{
-                                    kind: "subject",
-                                    id: it.id,
-                                    size: "grid"
-                                }}
-                                class="w-10 h-10 rounded object-cover bg-input shrink-0"
-                            />
-                            <div class="flex-1 min-w-0">
-                                <div
-                                    class="text-sm font-semibold truncate {entry &&
-                                    entry.name
-                                        ? ''
-                                        : 'text-sub'}"
-                                >
-                                    {#if entry === undefined}
-                                        {window.t("stats.loadingEntry")}
-                                    {:else if entry && entry.name}
-                                        {window.primaryName(
-                                            entry.name,
-                                            entry.name_cn
-                                        )}
-                                    {:else}
-                                        {window.t("stats.noTitle")}
-                                    {/if}
-                                    {#if entry !== undefined && entry && entry.name}
-                                        {#if window.subName(entry.name, entry.name_cn)}
-                                            <div
-                                                class="text-xs text-sub truncate"
-                                            >
-                                                {window.subName(
-                                                    entry.name,
-                                                    entry.name_cn
-                                                )}
-                                            </div>
-                                        {/if}
-                                    {:else if entry !== undefined}
-                                        <div class="text-xs text-sub truncate">
-                                            {window.t("stats.readFailed")}
-                                        </div>
-                                    {/if}
-                                </div>
-                            </div>
-                            {@render eloCell(
-                                ratingVal,
-                                pctVal,
-                                eloCls,
-                                colOrder.elo
-                            )}
-                            <span
-                                class="{myCls} {COL_MY} text-center font-mono"
-                                style="order:{colOrder.my}"
-                            >
-                                {myRates[it.id] || "-"}
-                            </span>
-                            <span
-                                class="{bkgCls} {COL_BGM} text-center font-mono"
-                                style="order:{colOrder.score}"
-                            >
-                                {entry && entry.score != null
-                                    ? entry.score.toFixed(1)
-                                    : "-"}
-                            </span>
-                            <span
-                                class="text-xs text-sub {COL_ID} text-center font-mono"
-                                style="order:{colOrder.id}"
-                            >
-                                #{it.id}
-                            </span>
-                        </div>
-                    {:else}
-                        {@const ratingVal = it.rating
-                            ? typeof it.rating === "number"
-                                ? it.rating.toFixed(1)
-                                : it.rating
-                            : ""}
-                        {@const pctVal =
-                            it.rank_pct != null
-                                ? it.rank_pct.toFixed(1) + "%"
-                                : ""}
-                        <a
-                            href={"/subject?id=" + it.id}
-                            class="flex items-center gap-4 px-3 py-1.5 cursor-pointer hover:border-pink border border-transparent no-underline {bg} min-w-[620px]"
-                        >
-                            <img
-                                alt=""
-                                src={window.img("subject", it.id, "grid")}
-                                use:imgFallback={{
-                                    kind: "subject",
-                                    id: it.id,
-                                    size: "grid"
-                                }}
-                                class="w-10 h-10 rounded object-cover bg-input shrink-0"
-                            />
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-semibold truncate">
-                                    {window.primaryName(it.name, it.name_cn)}
-                                    {#if window.subName(it.name, it.name_cn)}
-                                        <div class="text-xs text-sub truncate">
-                                            {window.subName(
-                                                it.name,
-                                                it.name_cn
-                                            )}
-                                        </div>
-                                    {/if}
-                                </div>
-                            </div>
-                            {@render eloCell(
-                                ratingVal,
-                                pctVal,
-                                eloCls,
-                                colOrder.elo
-                            )}
-                            <span
-                                class="{myCls} {COL_MY} text-center font-mono"
-                                style="order:{colOrder.my}"
-                            >
-                                {myRates[it.id] || "-"}
-                            </span>
-                            <span
-                                class="{bkgCls} {COL_BGM} text-center font-mono"
-                                style="order:{colOrder.score}"
-                            >
-                                {it.score ? it.score.toFixed(1) : "-"}
-                            </span>
-                            <span
-                                class="text-xs text-sub {COL_ID} text-center font-mono"
-                                style="order:{colOrder.id}"
-                            >
-                                #{it.id}
-                            </span>
-                        </a>
-                    {/if}
+                    <StatsRow
+                        {it}
+                        index={i}
+                        {sortKey}
+                        {colOrder}
+                        {myRates}
+                        {orphanNames}
+                    />
                 {/each}
             {/if}
         </div>

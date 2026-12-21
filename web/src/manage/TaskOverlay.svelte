@@ -36,7 +36,7 @@
 
     function abortTask() {
         window.confirmDialog(
-            window.t("manage.confirmAbortTask"),
+            window.wb.t("manage.confirmAbortTask"),
             function () {
                 var id = state.id || "";
                 var url =
@@ -47,16 +47,18 @@
                     .then(function (res) {
                         if (!res.ok)
                             window.showError(
-                                window.t("manage.abortRequestFailed")
+                                window.wb.t("manage.abortRequestFailed")
                             );
                     })
                     .catch(function () {
-                        window.showError(window.t("manage.abortRequestFailed"));
+                        window.showError(
+                            window.wb.t("manage.abortRequestFailed")
+                        );
                     });
             },
             {
-                title: window.t("manage.abortTask"),
-                okText: window.t("manage.abort"),
+                title: window.wb.t("manage.abortTask"),
+                okText: window.wb.t("manage.abort"),
                 danger: true
             }
         );
@@ -65,8 +67,8 @@
 
 {#if state.visible}
     <div
-        class="fixed inset-x-0 bottom-0 z-20 flex items-center justify-center bg-scrim backdrop-blur-md p-6"
-        style="top: var(--topbar-h)"
+        class="progress-overlay progress-overlay-topbar z-20"
+        style="--wb-progress-top:var(--topbar-h)"
     >
         <div
             role="dialog"
@@ -74,14 +76,14 @@
             aria-labelledby="task-overlay-title"
             aria-describedby="task-overlay-phase task-overlay-detail"
             tabindex="-1"
-            class="w-full max-w-[440px] flex flex-col items-center text-center outline-none"
+            class="progress-card"
         >
-            <p id="task-overlay-title" class="text-lg font-bold text-text mb-3">
+            <p id="task-overlay-title" class="progress-title">
                 {state.label}
             </p>
-            <div id="task-overlay-phase" class="text-xs text-sub mb-3">
+            <p id="task-overlay-phase" class="progress-status">
                 {state.phase}
-            </div>
+            </p>
             <div
                 role="progressbar"
                 aria-labelledby="task-overlay-title"
@@ -89,26 +91,23 @@
                 aria-valuemax="100"
                 aria-valuenow={Math.round(state.percent)}
                 aria-valuetext={state.detail || Math.round(state.percent) + "%"}
-                class="w-full h-2 rounded-pill bg-bord overflow-hidden"
+                class="progress-track"
             >
                 <div
-                    class="h-full rounded-pill progress-fill"
+                    class="progress-fill"
                     style="width: {state.percent}%; background: {state.color}"
                 ></div>
             </div>
-            <div
-                id="task-overlay-detail"
-                class="text-xs text-sub mt-3 min-h-[1em]"
-            >
+            <div id="task-overlay-detail" class="progress-detail">
                 {state.detail}
             </div>
             <button
                 bind:this={abortBtn}
                 type="button"
                 onclick={abortTask}
-                class="mt-5 h-10 px-5 py-2 rounded-control border border-toast-error/50 bg-transparent text-toast-error text-sm cursor-pointer hover:bg-warn-bg"
+                class="wb-btn wb-btn-danger-outline progress-cancel"
             >
-                {window.t("manage.abortTask")}
+                {window.wb.t("manage.abortTask")}
             </button>
         </div>
     </div>

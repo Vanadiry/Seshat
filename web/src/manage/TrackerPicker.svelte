@@ -19,12 +19,12 @@
     let statusText = $derived.by(() => {
         if (status) return status;
         if (!sorted.length) {
-            return window.t("tracker.none", { hint: emptyHint });
+            return window.wb.t("tracker.none", { hint: emptyHint });
         }
         if (!available) {
-            return window.t("tracker.noneAvailable", { hint: emptyHint });
+            return window.wb.t("tracker.noneAvailable", { hint: emptyHint });
         }
-        return window.t("tracker.selected", { count: count });
+        return window.wb.t("tracker.selected", { count: count });
     });
 </script>
 
@@ -32,10 +32,11 @@
 <div class="thin-scroll flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
     {#each sorted as t}
         <label
-            class="h-10 w-full flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm min-w-0 {t.count >
+            class="wb-card wb-card-row wb-card-row-content wb-card-bordered min-h-10 min-w-0 text-sm {t.count >
             0
-                ? 'cursor-pointer hover:bg-active hover:text-text focus-within:bg-active focus-within:text-text'
+                ? 'wb-hover-highlight cursor-pointer'
                 : 'opacity-50'}"
+            style="--wb-card-border-color:var(--wb-bord)"
         >
             <input
                 type="checkbox"
@@ -43,9 +44,9 @@
                 checked={!!selected[t.id]}
                 disabled={t.count <= 0}
                 onchange={(e) => onchange(t.id, e.currentTarget.checked)}
-                class="w-4 h-4 accent-pink shrink-0"
+                class="wb-checkbox shrink-0"
             />
-            <span class="flex items-center gap-2 flex-1 min-w-0">
+            <span class="wb-card-main flex items-center gap-2 min-w-0">
                 <span class="truncate min-w-0">{trackerLabel(t)}</span>
                 {#if t.name && t.name !== t.id}
                     <span class="text-xs text-sub font-mono shrink-0">
@@ -53,15 +54,15 @@
                     </span>
                 {/if}
             </span>
-            <span class="ml-auto text-xs text-right shrink-0">
+            <span class="ml-auto text-xs text-sub text-right shrink-0">
                 {t.count > 0
-                    ? window.t("tracker.entries", { count: t.count })
-                    : window.t("tracker.empty")}
+                    ? window.wb.t("tracker.entries", { count: t.count })
+                    : window.wb.t("tracker.empty")}
             </span>
-            <span class="w-7 md:w-8 text-right text-xs shrink-0">
+            <span class="w-7 md:w-8 text-right text-xs text-sub shrink-0">
                 {t.type === "auto"
-                    ? window.t("tracker.auto")
-                    : window.t("tracker.manual")}
+                    ? window.wb.t("tracker.auto")
+                    : window.wb.t("tracker.manual")}
             </span>
         </label>
     {/each}

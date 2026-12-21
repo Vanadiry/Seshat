@@ -1,12 +1,17 @@
 <script>
     import { onMount } from "svelte";
     import { imgFallback } from "../lib/img.js";
+    import Pager from "../lib/Pager.svelte";
+    import SectionTitle from "../subject/SectionTitle.svelte";
+    import Badge from "../lib/Badge.svelte";
 
     const API_BASE = window.BACKEND_URL || "/api";
 
     let pair = $state(null);
     let pkState = $state("idle");
     let loading = $state(true);
+    let refreshing = $state(false);
+    let switching = $state(false);
     let message = $state("");
     let blocked = $state(false);
     let narrow = $state(window.innerWidth < 800);
@@ -21,22 +26,41 @@
     }
 
     async function loadPair() {
-        pkState = "idle";
-        loading = true;
         message = "";
+        if (!pair) loading = true;
+        const previous = pair;
+        refreshing = true;
         try {
             const data = await window.api("/v0/elo/pair");
             if (!data || data.length < 2) {
                 pair = null;
-                message = window.t("rating.needPair");
+                message = window.wb.t("rating.needPair");
             } else {
-                pair = data;
+                const changed =
+                    previous &&
+                    (previous[0].id !== data[0].id ||
+                        previous[1].id !== data[1].id ||
+                        pkState !== "idle");
+                if (changed) {
+                    switching = true;
+                    await new Promise(function (resolve) {
+                        setTimeout(resolve, 150);
+                    });
+                    pkState = "idle";
+                    pair = data;
+                    switching = false;
+                } else {
+                    pair = data;
+                }
             }
         } catch (_) {
             pair = null;
-            message = window.t("common.loadFailed");
+            message = window.wb.t("common.loadFailed");
+        } finally {
+            loading = false;
+            refreshing = false;
+            switching = false;
         }
-        loading = false;
     }
 
     function setName(id, value) {
@@ -73,7 +97,7 @@
     }
 
     async function loadHistory() {
-        historyLoading = true;
+        if (!history.length) historyLoading = true;
         try {
             const data = await window.api("/v0/elo/history");
             history = data && data.data ? data.data.slice().reverse() : [];
@@ -92,7 +116,7 @@
     }
 
     async function handlePK(side) {
-        if (!pair) return;
+        if (!pair || refreshing) return;
         if (pkState === "idle") {
             pkState = side;
             return;
@@ -169,8 +193,8 @@
     {@const nameCN = entry && entry.name_cn ? entry.name_cn : ""}
     <a
         href={"/subject?id=" + id}
-        class="history-side flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline transition-colors duration-150 md:px-2 {label ===
-        window.t('rating.lose')
+        class="wb-hover-highlight flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline md:self-stretch md:px-2 {label ===
+        window.wb.t('rating.lose')
             ? 'opacity-65 hover:opacity-100 md:opacity-100'
             : ''}"
     >
@@ -179,47 +203,55 @@
         >
             {label}
         </span>
-        <img
-            alt=""
-            src={window.img("subject", id, "grid")}
-            use:imgFallback={{ kind: "subject", id: id, size: "grid" }}
-            class="w-8 h-8 rounded object-cover bg-input shrink-0"
-        />
-        <div class="min-w-0 flex-1">
-            <div class="text-sm font-semibold truncate">
+        <span class="wb-card-media shrink-0" style="--wb-card-media-size:32px">
+            <img
+                alt=""
+                src={window.img("subject", id, "grid")}
+                use:imgFallback={{ kind: "subject", id: id, size: "grid" }}
+            />
+        </span>
+        <div class="wb-card-main">
+            <div class="wb-card-title">
                 {entry === undefined
-                    ? window.t("common.loading")
+                    ? window.wb.t("common.loading")
                     : name
                       ? window.primaryName(name, nameCN)
-                      : window.t("rating.noTitle")}
+                      : window.wb.t("rating.noTitle")}
             </div>
             {#if entry !== undefined && name && window.subName(name, nameCN)}
-                <div class="text-xs text-sub truncate">
+                <div class="wb-card-subtitle">
                     {window.subName(name, nameCN)}
                 </div>
             {/if}
         </div>
-        <span class="text-xs text-sub shrink-0">#{id}</span>
+        <span class="wb-card-trailing">#{id}</span>
     </a>
 {/snippet}
 
 {#if !blocked}
     <div class="fade-in">
-        <div class="flex items-center gap-3 mb-4">
-            <span class="section-bar"></span>
-            <span class="font-bold">{window.t("rating.title")}</span>
+        <div
+            class="wb-section-title mb-4"
+            style="--wb-section-title-gap: 0.75rem"
+        >
+            <span class="wb-section-bar" aria-hidden="true"></span>
+            <span class="wb-section-title-label">
+                {window.wb.t("rating.title")}
+            </span>
             <button
                 type="button"
                 onclick={loadPair}
-                class="ml-2 px-3 py-2.5 md:py-1 rounded-control text-xs cursor-pointer border border-bord bg-transparent text-sub hover:text-text"
+                disabled={refreshing}
+                class="wb-btn wb-btn-outline wb-btn-xs ml-2"
+                style="--wb-control-bg:transparent"
             >
-                {window.t("rating.refresh")}
+                {window.wb.t("rating.refresh")}
             </button>
         </div>
 
         {#if loading}
             <div id="pk-loading" class="text-center py-20 text-sub">
-                {window.t("common.loading")}
+                {window.wb.t("common.loading")}
             </div>
         {:else if !pair}
             <div id="pk-loading" class="text-center py-20 text-sub">
@@ -228,32 +260,36 @@
         {:else}
             <div
                 id="pk-area"
-                class="flex gap-2 mb-6"
+                class="flex gap-2 mb-6 transition-opacity duration-150 {switching
+                    ? 'opacity-0'
+                    : refreshing
+                      ? 'opacity-60'
+                      : ''}"
                 class:pk-picked={pkState !== "idle"}
                 style="min-height: 240px"
             >
-                {#each ["left", "right"] as side, i}
+                {#each ["left", "right"] as side, i (pair[i].id + ":" + side)}
                     {@const item = pair[i]}
                     {@const winner = pkState === side}
                     {@const loser = pkState !== "idle" && pkState !== side}
                     <div
                         id={"pk-" + side}
-                        class="flex-1 min-w-0 bg-surface border border-bord-mid rounded-card p-2 md:p-6 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
+                        class="wb-card wb-card-bordered flex-1 min-w-0 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
                         winner
                             ? 'pk-glow'
                             : ''} {narrow && loser ? 'pk-loser' : ''}"
                         class:shrunk={!narrow && loser}
-                        style={narrow
-                            ? ""
-                            : "flex: " +
-                              (winner ? "1.2" : loser ? "0 0 200px" : "1")}
+                        style="--wb-card-bg:var(--wb-surface);{narrow
+                            ? ''
+                            : 'flex: ' +
+                              (winner ? '1.2' : loser ? '0 0 200px' : '1')}"
                         tabindex="0"
                         role="button"
-                        aria-label={window.t("rating.selectSide", {
+                        aria-label={window.wb.t("rating.selectSide", {
                             side:
                                 side === "left"
-                                    ? window.t("rating.left")
-                                    : window.t("rating.right")
+                                    ? window.wb.t("rating.left")
+                                    : window.wb.t("rating.right")
                         })}
                         onkeydown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
@@ -279,12 +315,12 @@
                                 }}
                                 class="w-full h-full object-cover"
                             />
-                            <span
+                            <Badge
                                 id={"pk-" + side + "-id"}
-                                class="absolute top-0.5 right-0.5 text-[9px] font-semibold bg-black/60 text-white px-1 py-px rounded"
-                            >
-                                #{item.id}
-                            </span>
+                                text={"#" + item.id}
+                                tone="dark"
+                                className="absolute top-1 right-1"
+                            />
                         </div>
                         <div
                             id={"pk-" + side + "-name"}
@@ -307,27 +343,23 @@
                         >
                             <span class="text-pink font-semibold text-sm">
                                 {narrow
-                                    ? window.t("rating.confirm")
-                                    : window.t("rating.confirmWinner")}
+                                    ? window.wb.t("rating.confirm")
+                                    : window.wb.t("rating.confirmWinner")}
                             </span>
                         </div>
                         <div class="cancel-hint">
-                            {window.t("rating.cancelHint")}
+                            {window.wb.t("rating.cancelHint")}
                         </div>
                     </div>
                 {/each}
             </div>
         {/if}
 
-        <div class="flex items-center gap-2 mb-3">
-            <span class="section-bar"></span><span class="font-bold">
-                {window.t("rating.history")}
-            </span>
-        </div>
+        <SectionTitle text={window.wb.t("rating.history")} outer="mb-3" />
 
         {#if historyLoading}
             <div class="text-center py-10 text-sub">
-                <span class="spin"></span>{window.t("common.loading")}
+                <span class="spin"></span>{window.wb.t("common.loading")}
             </div>
         {:else if history.length}
             <div id="history-area" class="-mx-6 md:mx-0">
@@ -335,13 +367,13 @@
                     class="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_84px] md:items-center md:gap-2 px-2 pb-1 text-xs text-sub font-semibold border-b border-bord-light"
                 >
                     <div class="text-center">
-                        {window.t("rating.win")}
+                        {window.wb.t("rating.win")}
                     </div>
                     <div class="text-center">
-                        {window.t("rating.lose")}
+                        {window.wb.t("rating.lose")}
                     </div>
                     <div class="text-center">
-                        {window.t("rating.time")}
+                        {window.wb.t("rating.time")}
                     </div>
                 </div>
                 {#each history.slice(0, histShowing) as row, i}
@@ -349,8 +381,8 @@
                         class="flex flex-col border-b border-bord-light md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_84px] md:items-center md:gap-2 md:px-1 md:py-0.5 {i %
                             2 ===
                         0
-                            ? 'history-row-light'
-                            : 'history-row-dark'}"
+                            ? 'bg-surface'
+                            : 'bg-surface-alt'}"
                     >
                         {#if row.time}
                             <div
@@ -362,8 +394,14 @@
                                 </span>
                             </div>
                         {/if}
-                        {@render sideCard(row.winner, window.t("rating.win"))}
-                        {@render sideCard(row.loser, window.t("rating.lose"))}
+                        {@render sideCard(
+                            row.winner,
+                            window.wb.t("rating.win")
+                        )}
+                        {@render sideCard(
+                            row.loser,
+                            window.wb.t("rating.lose")
+                        )}
                         {#if row.time}
                             <div
                                 class="hidden md:flex flex-col items-center justify-center py-1"
@@ -371,7 +409,7 @@
                                 <div class="text-xs text-sub">
                                     {dateText(row.time)}
                                 </div>
-                                <div class="text-[11px] text-sub">
+                                <div class="text-xs text-sub">
                                     {timeText(row.time)}
                                 </div>
                             </div>
@@ -379,35 +417,26 @@
                     </div>
                 {/each}
             </div>
-            <div id="history-pager" class="mt-3 text-center">
-                {#if history.length > 10}
-                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        {window.t("rating.showingRecords", {
-                            shown: Math.min(histShowing, history.length),
-                            total: history.length
-                        })}
-                    </span>
-                    {#if histShowing < history.length}
-                        <button
-                            type="button"
-                            onclick={showMoreHistory}
-                            class="md:ml-3 px-3 py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                        >
-                            {window.t("rating.showMore")}
-                        </button>
-                    {/if}
-                {:else}
-                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        {window.t("rating.totalRecords", {
-                            total: history.length
-                        })}
-                    </span>
-                {/if}
-            </div>
+            <Pager
+                id="history-pager"
+                class="mt-3"
+                text={history.length > 10
+                    ? window.wb.t("rating.showingRecords", {
+                          shown: Math.min(histShowing, history.length),
+                          total: history.length
+                      })
+                    : window.wb.t("rating.totalRecords", {
+                          total: history.length
+                      })}
+                onMore={history.length > 10 && histShowing < history.length
+                    ? showMoreHistory
+                    : null}
+                moreLabel={window.wb.t("rating.showMore")}
+            />
         {:else}
             <div id="history-area">
                 <div class="text-center py-6 text-sub">
-                    {window.t("rating.noRecords")}
+                    {window.wb.t("rating.noRecords")}
                 </div>
             </div>
             <div id="history-pager"></div>
