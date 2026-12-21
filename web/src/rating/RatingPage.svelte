@@ -205,9 +205,9 @@
 
 {#if !blocked}
     <div class="fade-in">
-        <div class="flex items-center gap-3 mb-4">
-            <span class="section-bar"></span>
-            <span class="font-bold">{window.t("rating.title")}</span>
+        <div class="wb-section-title mb-4" style="--wb-section-title-gap: 0.75rem">
+            <span class="wb-section-bar" aria-hidden="true"></span>
+            <span class="wb-section-title-label">{window.t("rating.title")}</span>
             <button
                 type="button"
                 onclick={loadPair}
@@ -319,8 +319,9 @@
             </div>
         {/if}
 
-        <div class="flex items-center gap-2 mb-3">
-            <span class="section-bar"></span><span class="font-bold">
+        <div class="wb-section-title mb-3">
+            <span class="wb-section-bar" aria-hidden="true"></span>
+            <span class="wb-section-title-label">
                 {window.t("rating.history")}
             </span>
         </div>

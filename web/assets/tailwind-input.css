@@ -557,14 +557,6 @@ html {
 }
 
 /* 加载动画 */
-.section-bar {
-  width: 3px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--c-pink);
-  flex-shrink: 0;
-}
-
 .progress-fill {
   transition: width 0.2s linear;
 }

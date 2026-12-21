@@ -312,9 +312,9 @@
 
 {#if visible}
     <section class="mb-8">
-        <div class="flex items-center gap-2 mb-3">
-            <span class="section-bar"></span>
-            <h2 class="font-bold text-sm">{window.t("bundle.title")}</h2>
+        <div class="wb-section-title mb-3">
+            <span class="wb-section-bar" aria-hidden="true"></span>
+            <h2 class="wb-section-title-label">{window.t("bundle.title")}</h2>
         </div>
         <p class="text-xs text-sub mb-3">{window.t("bundle.hint")}</p>
 
