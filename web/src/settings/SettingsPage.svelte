@@ -102,9 +102,10 @@
         },
         {
             title: window.wb.t("settings.upstream"),
-            keys: ["base_url", "user_agent"],
+            keys: ["base_url", "next_base_url", "user_agent"],
             labels: {
                 base_url: window.wb.t("settings.baseURL"),
+                next_base_url: window.wb.t("settings.nextBaseURL"),
                 user_agent: window.wb.t("settings.userAgent")
             }
         },
@@ -118,10 +119,11 @@
         },
         {
             title: window.wb.t("settings.frontend"),
-            keys: ["backend_url", "fallback_url"],
+            keys: ["backend_url", "fallback_url", "next_backend_url"],
             labels: {
                 backend_url: window.wb.t("settings.backendURL"),
-                fallback_url: window.wb.t("settings.fallbackURL")
+                fallback_url: window.wb.t("settings.fallbackURL"),
+                next_backend_url: window.wb.t("settings.nextBackendURL")
             }
         },
         {
