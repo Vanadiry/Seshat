@@ -1,18 +1,18 @@
 import * as wb from "@vanadiry/web-base";
 
 wb.configure({
-    locale: window.SESHAT_LOCALE || document.documentElement.lang || "zh-CN",
-    assetsBase: "/assets",
-    icons: {
-        close: "svg/close.svg"
-    },
-    t(key, params) {
-        return window.t ? window.t(key, params) : key;
-    },
-    openUrl(url) {
-        if (window.openUrl) window.openUrl(url);
-        else window.open(url, "_blank", "noopener");
-    }
+  locale: window.SESHAT_LOCALE || document.documentElement.lang || "zh-CN",
+  assetsBase: "/assets",
+  icons: {
+    close: "svg/close.svg"
+  },
+  t(key, params) {
+    return window.t ? window.t(key, params) : key;
+  },
+  openUrl(url) {
+    if (window.openUrl) window.openUrl(url);
+    else window.open(url, "_blank", "noopener");
+  }
 });
 
 window.wb = wb;
@@ -22,3 +22,17 @@ window.showWarn = wb.showWarn;
 window.showInfo = wb.showInfo;
 window.showSuccess = wb.showSuccess;
 window.showLoading = wb.showLoading;
+
+window.lockScroll = wb.lockScroll;
+window.unlockScroll = wb.unlockScroll;
+window.modalFocusables = wb.modalFocusables;
+window.modalCloseButton = wb.modalCloseButton;
+window.modalHeader = wb.modalHeader;
+window.modalBody = wb.modalBody;
+window.modalFooter = wb.modalFooter;
+window.modalDivider = wb.modalDivider;
+window.createModal = wb.createModal;
+window.showModal = wb.showModal;
+window.closeModal = wb.closeModal;
+window.confirmDialog = wb.confirmDialog;
+window.confirmAction = wb.confirmAction;
