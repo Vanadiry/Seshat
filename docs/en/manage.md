@@ -40,8 +40,14 @@ Images:
 - Fill missing
 - Full download and overwrite
 
+Character and person albums:
+
+- Skip
+- Fill missing
+- Full download and overwrite
+
 You can combine the desired data freely.  
-For "Detail Data" and "Images", choose "Full download and overwrite" on the first fetch.
+For "Detail Data", "Images", and albums, choose "Full download and overwrite" on the first fetch.
 
 ### Upstream ID Search
 
@@ -53,7 +59,8 @@ After adding them, choose the detail data and image strategy on the left, then s
 
 The Data Bundle section on the "Manage Data" page lets you import or export data.
 
-Export generates a `.tar` file written to `SESHAT_HOME/exports/`, and you can enter an optional description.
+Export generates a `.tar` file written to `SESHAT_HOME/exports/`, and you can enter an optional description.  
+Export includes locally stored entries, characters, persons, images, and album photos.
 
 Import is limited to 1 GiB, overwrites files with the same name, and rebuilds the index.  
 Import occupies the task slot; other fetch and rebuild operations cannot run at the same time.
@@ -67,6 +74,7 @@ Sync Collections to Tracker creates a Tracker named `user.json` from the current
 
 - Rebuild Index: read local JSON and rebuild the index directory and image index
 - Rebuild ELO: recalculate ratings from local ELO match history
+- Clean Orphaned Data: scan and remove local data not referenced by Trackers or retained entries
 - Rebuild All: delete everything in `data` except `user`, then rebuild completely from Trackers (your ELO data is not deleted)
 
 ### Task Progress
@@ -74,7 +82,7 @@ Sync Collections to Tracker creates a Tracker named `user.json` from the current
 Tasks run in the background, with progress notifications in the bottom-right corner. After switching pages, the notification reconnects.
 
 The "Manage Data" page shows a blurred overlay while the top bar remains clickable. The overlay lets you view progress and abort the task.  
-Aborting a task terminates the backend process; already completed data is retained.
+Aborting a task interrupts the current operation; already completed data is retained.
 
 ## Backup
 

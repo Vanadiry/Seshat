@@ -12,12 +12,14 @@ tags:
   - name: 条目
   - name: 角色
   - name: 人物
+  - name: 相册
   - name: 用户
   - name: 标签
   - name: 搜索
   - name: 拉取
   - name: Tracker
   - name: 数据包
+  - name: 孤立数据
   - name: ELO
   - name: 事件
   - name: 其他
@@ -241,6 +243,63 @@ paths:
       responses:
         "200": { description: 图片文件 }
         "404": { description: 图片不存在 }
+  /api/p1/characters/{id}/photos: # 角色相册
+    get:
+      tags: [相册]
+      summary: 角色相册
+      operationId: getCharacterPhotos
+      description: 返回角色相册中有本地图片的照片列表，带标题、出处或评论、剧透标记和图片地址。没有相册或没有图片时返回 404。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: 相册照片列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoAlbum"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/p1/characters/{id}/photos/{photoID}: # 角色相册照片
+    get:
+      tags: [相册]
+      summary: 角色相册照片
+      operationId: getCharacterPhoto
+      description: 返回角色相册中的单张照片。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: photoID, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: 单张照片
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photo"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/p1/characters/{id}/photos/{photoID}/image: # 角色相册图片
+    get:
+      tags: [相册]
+      summary: 角色相册图片
+      operationId: getCharacterPhotoImage
+      description: 返回角色相册图片文件。本地只保存 large 和 grid 尺寸，请求其他尺寸时按回退顺序选择可用文件。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: photoID, in: path, required: true, schema: { type: integer } }
+        - {
+            name: type,
+            in: query,
+            schema:
+              {
+                type: string,
+                enum: [large, grid, small, medium, common],
+                default: grid,
+              },
+          }
+      responses:
+        "200": { description: 图片文件 }
+        "404": { description: 图片不存在 }
   /api/v0/characters/{id}/persons: # 角色关联的人物
     get:
       tags: [角色]
@@ -349,6 +408,63 @@ paths:
             name: type,
             in: query,
             schema: { type: string, enum: [large, grid, small], default: grid },
+          }
+      responses:
+        "200": { description: 图片文件 }
+        "404": { description: 图片不存在 }
+  /api/p1/persons/{id}/photos: # 人物相册
+    get:
+      tags: [相册]
+      summary: 人物相册
+      operationId: getPersonPhotos
+      description: 返回人物相册中有本地图片的照片列表，带标题、出处或评论、剧透标记和图片地址。没有相册或没有图片时返回 404。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: 相册照片列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhotoAlbum"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/p1/persons/{id}/photos/{photoID}: # 人物相册照片
+    get:
+      tags: [相册]
+      summary: 人物相册照片
+      operationId: getPersonPhoto
+      description: 返回人物相册中的单张照片。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: photoID, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: 单张照片
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Photo"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/p1/persons/{id}/photos/{photoID}/image: # 人物相册图片
+    get:
+      tags: [相册]
+      summary: 人物相册图片
+      operationId: getPersonPhotoImage
+      description: 返回人物相册图片文件。本地只保存 large 和 grid 尺寸，请求其他尺寸时按回退顺序选择可用文件。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: photoID, in: path, required: true, schema: { type: integer } }
+        - {
+            name: type,
+            in: query,
+            schema:
+              {
+                type: string,
+                enum: [large, grid, small, medium, common],
+                default: grid,
+              },
           }
       responses:
         "200": { description: 图片文件 }
@@ -615,6 +731,7 @@ paths:
       description: |
         导出一组本地条目的一跳数据为 tar 文件。
         支持按 ID 或 Tracker 导出，多个来源合并去重。
+        导出内容包含本地保存的角色和人物相册图片。
       requestBody:
         required: true
         content:
@@ -686,6 +803,7 @@ paths:
         来源为 `tracker_names` 时，`names` 中的 Tracker 必须存在且非空。
         任意一个不存在时返回 400，不启动任务。
         没有待处理 ID 时返回 `status` 为 `done`、`count` 为 0。
+        `character_album` 或 `person_album` 不是 `none` 时，`upstream.next_base_url` 必须非空，否则返回 400。
       requestBody:
         required: true
         content:
@@ -724,6 +842,22 @@ paths:
                     `none` 为跳过图片。
                     `fill` 为只下载缺失的图片。
                     `overwrite` 为全量下载并覆盖已有图片。
+                character_album:
+                  type: string
+                  enum: [none, fill, overwrite]
+                  default: none
+                  description: |
+                    角色相册拉取策略，留空或 `none` 为跳过。
+                    `fill` 为只拉取缺失的相册图片。
+                    `overwrite` 为全量下载并覆盖已有相册图片。
+                person_album:
+                  type: string
+                  enum: [none, fill, overwrite]
+                  default: none
+                  description: |
+                    人物相册拉取策略，留空或 `none` 为跳过。
+                    `fill` 为只拉取缺失的相册图片。
+                    `overwrite` 为全量下载并覆盖已有相册图片。
             examples:
               ids:
                 value: { source: ids, ids: [51, 288], json: fill, images: fill }
@@ -1082,6 +1216,49 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
 
+  # 孤立数据
+  /api/v0/orphans/preview: # 扫描孤立数据
+    post:
+      tags: [孤立数据]
+      summary: 扫描孤立数据
+      operationId: previewOrphans
+      description: |
+        扫描 Tracker 与本地数据，返回可清理的孤立数据统计，不删除任何文件。
+        所有 Tracker 文件中的条目 ID 都会保留，损坏的 JSON、Tracker 读取或解析失败、Tracker 目录为空时返回 400。
+        扫描期间客户端断开连接会取消扫描。
+      responses:
+        "200":
+          description: 孤立数据统计
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrphanStats"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v0/orphans/clean: # 清理孤立数据
+    post:
+      tags: [孤立数据]
+      summary: 清理孤立数据
+      operationId: cleanOrphans
+      description: |
+        扫描并清理孤立数据，后台任务依次执行扫描、清理和重建索引。
+        返回 `task_id`，进度通过 `GET /api/v0/task/{task_id}` 获取，可通过 `POST /api/v0/task/cancel/{task_id}` 中止。
+        清理前会重新扫描，扫描失败时通过任务错误事件返回。
+      responses:
+        "200":
+          description: 清理任务已开始
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: "cleaning" }
+                  task_id: { type: string, example: "ae8687f0" }
+        "409":
+          $ref: "#/components/responses/Conflict"
+
   # ELO
   /api/v0/elo/pair: # 随机配对
     get:
@@ -1229,11 +1406,14 @@ paths:
                     type: array
                     items: { type: string }
                     example:
+                      - bundle
                       - elo
                       - events
                       - fetch
                       - lists
                       - names
+                      - orphans
+                      - photos
                       - stats
                       - tags
                       - task
@@ -1274,9 +1454,14 @@ paths:
                         "data_home": "",
                         "log_level": "warn",
                         "base_url": "https://api.bgm.tv",
+                        "next_base_url": "https://next.bgm.tv",
                         "user_agent": "Vanadiry/Seshat/...",
+                        "proxy_host": "",
+                        "proxy_port": 0,
                         "backend_url": "",
                         "fallback_url": "",
+                        "next_backend_url": "",
+                        "next_fallback_url": "",
                         "bangumi_access_token": "",
                       }
     post:
@@ -1375,6 +1560,33 @@ components:
         medium: { type: string }
         small: { type: string }
         grid: { type: string }
+
+    Photo:
+      type: object
+      properties:
+        id: { type: integer, example: 26358 }
+        mainID: { type: integer, example: 4, description: 角色或人物 ID }
+        title: { type: string, example: "女仆装" }
+        comment: { type: string, description: 出处或评论，可能为空 }
+        spoiler: { type: boolean, example: false }
+        images:
+          type: object
+          description: 各尺寸图片地址
+          properties:
+            large: { type: string }
+            common: { type: string }
+            medium: { type: string }
+            small: { type: string }
+            grid: { type: string }
+
+    PhotoAlbum:
+      type: object
+      properties:
+        total: { type: integer, example: 2 }
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Photo"
 
     Paged_SubjectListItem:
       type: object
@@ -1796,6 +2008,31 @@ components:
         date: { type: string, example: "2007-10-04" }
         platform: { type: string, example: "TV" }
 
+    OrphanStats:
+      type: object
+      properties:
+        subjects:
+          { type: integer, example: 0, description: 不在任何 Tracker 中的条目 }
+        subject_images:
+          { type: integer, example: 0, description: 不存在对应条目的条目图片 }
+        characters:
+          { type: integer, example: 0, description: 未被保留条目引用的角色 }
+        character_images:
+          { type: integer, example: 0, description: 不存在对应角色的角色图片 }
+        character_photos:
+          { type: integer, example: 0, description: 孤立角色的相册图片 }
+        persons:
+          { type: integer, example: 0, description: 未被保留条目引用的人物 }
+        person_images:
+          { type: integer, example: 0, description: 不存在对应人物的人物图片 }
+        person_photos:
+          { type: integer, example: 0, description: 孤立人物的相册图片 }
+        album_json:
+          { type: integer, example: 0, description: 没有图片的相册 JSON }
+        empty_dirs:
+          { type: integer, example: 0, description: 清理后会变为空的目录 }
+        temp_files: { type: integer, example: 0, description: .tmp-* 临时文件 }
+
     BundleExport:
       type: object
       properties:
@@ -1814,6 +2051,7 @@ components:
             characters: { type: integer, example: 30 }
             persons: { type: integer, example: 60 }
             images: { type: integer, example: 270 }
+            photos: { type: integer, example: 36 }
         missing:
           type: array
           items:

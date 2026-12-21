@@ -25,6 +25,18 @@
 
 用户头像只保存一张 large 文件，`large`、`medium`、`small` 三个地址都指向它。
 
+## 相册
+
+角色和人物相册使用 `/api/p1/{characters|persons}/{id}/photos` 系列接口，路径与 Next API 一致。
+
+- 列表与详情只返回有本地图片的照片，按相册 JSON 顺序排列，其余按 photoID 升序
+- `title`、`comment`、`spoiler` 来自 `photos.json`，缺失时使用默认值
+- 图片只保存 `large` 和 `grid`，请求其他尺寸时在两者之间回退
+- 返回的 `images` 包含全部五种尺寸地址，实际文件缺失时返回 404
+- 本地接口返回的 `images` 地址使用当前请求的协议与主机
+
+拉取相册时后端使用 `[upstream] next_base_url`，前端展示和回退分别使用 `[frontend] next_backend_url`、`next_fallback_url`。
+
 ## 错误响应
 
 ```json
@@ -91,6 +103,7 @@ Seshat 自有列表统一返回 `{total, limit, offset, data}`，不分页时 `l
 ```text
 data/api/{domain}/{id%10}/{id}/{file}
 data/images/{kind}_{size}/{id%10}/{id}.jpg
+data/photos/{kind}/{id%10}/{id}/{photoID}_{large|grid}.jpg
 data/index/*.json
 ```
 
@@ -131,10 +144,19 @@ data/index/*.json
 ## 数据包
 
 `POST /v0/bundle/export` 把一组本地条目的一跳数据导出为 tar。  
-manifest 只记录包内的实体和图片，不记录来源；缺失数据在导出响应的 `missing` 中返回。
+manifest 只记录包内的实体和图片，不记录来源；缺失数据在导出响应的 `missing` 中返回。  
+相册图片随角色和人物一起导出，`counts.photos` 为相册图片文件数。
 
 `POST /v0/bundle/import` 接收 raw tar，上限 1 GiB。导入期间注册 task，其他任务返回 409。  
-只允许 `manifest.json`、`api/` 和 `images/` 下的白名单路径，拒绝链接、路径穿越、重复条目和超限文件。
+只允许 `manifest.json`、`api/`、`images/` 和 `photos/` 下的白名单路径，拒绝链接、路径穿越、重复条目和超限文件。
+
+## 孤立数据
+
+`POST /v0/orphans/preview` 只扫描并返回统计，不删除文件。  
+`POST /v0/orphans/clean` 重新扫描后创建清理任务，阶段为扫描、清理、重建索引。前端中止扫描时直接断开预览请求，清理任务通过 `POST /v0/task/cancel/{task_id}` 中止。清理阶段中止或部分完成后仍会重建索引。
+
+清理以所有 Tracker 文件中的条目 ID 为根，保留条目引用的角色和人物。Tracker 目录为空、Tracker 读取或解析失败、`data` 下存在损坏的 JSON 时拒绝执行。  
+用户目录、ELO 数据、Tracker 文件和 Tracker 中的条目不会被删除。有图片但没有元数据的相册不会被删除。
 
 ## 跨源
 
@@ -158,7 +180,7 @@ GET 请求不校验令牌；能打开页面的人仍然可以调用 POST。
 `/v0/info` 的 `features` 是描述性的能力清单，前端据此决定功能入口，不用于权限。
 
 - 核心接口始终提供，前端不判断，包括详情、图片、剧集、用户、收藏和搜索
-- feature 为 Seshat 扩展：`elo`、`events`、`fetch`、`lists`、`names`、`stats`、`tags`、`task`、`tracker`、`upstream`、`bundle`
+- feature 为 Seshat 扩展：`elo`、`events`、`fetch`、`lists`、`names`、`stats`、`tags`、`task`、`tracker`、`upstream`、`bundle`、`photos`、`orphans`
 - `upstream` 仅在配置 `base_url` 后提供，对应 `POST /v0/upstream/search`
 - 缺失 feature 时隐藏入口，`lists` 和 `names` 退回本机
 - 旧版 Seshat 没有 `features`，按空能力处理，核心接口仍可用

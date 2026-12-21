@@ -12,7 +12,7 @@
 配置文件位于主目录的 `config.toml` 中，若它不存在，程序会自动生成。  
 自动生成的文件里，已经预填了默认值。
 
-下面的 `base_url`、`backend_url`、`fallback_url`，均能指向另一个 Seshat 实例。  
+下面的 `base_url`、`next_base_url`、`backend_url`、`fallback_url`、`next_backend_url`、`next_fallback_url`，均能指向另一个 Seshat 实例或兼容端点。  
 v2 及之后版本的 Seshat 已对这种使用方法做了优化。
 
 ## bind_addr（监听地址）
@@ -40,6 +40,11 @@ v2 及之后版本的 Seshat 已对这种使用方法做了优化。
 
 这控制后端拉取数据时的请求位置，默认为“番组计划”的 API 端点。  
 留空将不能拉取数据，上游 ID 搜索也会隐藏。建议不动。
+
+## next_base_url（Next 上游地址）
+
+这控制后端拉取角色和人物相册时请求的 Next API 地址，默认为 `https://next.bgm.tv`。  
+留空将不能拉取相册。指向另一个 Seshat 实例时，地址需要写到 `/api`。
 
 ## access（访问令牌）
 
@@ -91,7 +96,7 @@ port = 7890
 - 始终请求本地：页面、静态资源、设置、打开链接
 - 始终请求对端：详情、图片、剧集、用户、收藏、搜索
 - 优先对端，本地回退：列表、名称索引
-- 根据能力，请求对端：ELO、统计、标签、拉取、Tracker、任务、事件、上游搜索
+- 根据能力，请求对端：ELO、统计、标签、拉取、Tracker、任务、事件、上游搜索、数据包、相册、孤立数据清理
 
 对端缺少能力时，前端对应入口将被隐藏。  
 由于 Seshat 目前没有鉴权，请避免将你的服务开放至公网或不可信局域网。
@@ -104,3 +109,14 @@ port = 7890
 这使得在有网络的情况下，可以查看到更多数据。
 
 要开启回退，建议先在不设置回退的情况下，完整拉取一遍数据后再开启，确保本地数据正常。
+
+## next_backend_url（Next 后端地址）
+
+控制前端请求角色和人物相册时访问的 Next API 地址。留空时跟随 `backend_url`，本地模式使用本地 `/api/p1` 接口。  
+连接到另一个 Seshat 实例时，地址与 `backend_url` 一样需要写到 `/api`。  
+直接使用 Next API 时可以设为 `https://next.bgm.tv`。
+
+## next_fallback_url（Next 回退地址）
+
+当 Next API 请求没有返回成功响应时，将回退到此地址。留空时跟随 `fallback_url`，`fallback_url` 也为空时不启用回退。  
+若将此项设为 Next API 地址，在本地没有保存相册数据的时候，可以回退到在线端点。

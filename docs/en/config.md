@@ -12,7 +12,7 @@ When `SESHAT_HOME` is not set, `~/.vSoft/Seshat` is used as the main directory.
 The configuration file is `config.toml` in the main directory. If it does not exist, the program generates it automatically.  
 The automatically generated file is already filled with default values.
 
-The `base_url`, `backend_url`, and `fallback_url` below can all point to another Seshat instance.  
+The `base_url`, `next_base_url`, `backend_url`, `fallback_url`, `next_backend_url`, and `next_fallback_url` below can all point to another Seshat instance or compatible endpoint.  
 Seshat v2 and later optimizes this usage.
 
 ## bind_addr (Listen Address)
@@ -40,6 +40,11 @@ Each background task opens 4 to 12 HTTP connections, so do not set these too hig
 
 Controls where the backend sends requests when fetching data. The default is the Bangumi API endpoint.  
 Leave it empty to disable data fetching; upstream ID search will also be hidden. It is recommended not to change it.
+
+## next_base_url (Next Upstream URL)
+
+Controls the Next API address the backend uses when fetching character and person albums. The default is `https://next.bgm.tv`.  
+Leave it empty to disable album fetching. When pointing to another Seshat instance, the address must include `/api`.
 
 ## access (Access Token)
 
@@ -91,7 +96,7 @@ Direct connection to Bangumi is not recommended; Seshat is intended for offline 
 - Always local: pages, static resources, settings, opening links
 - Always remote: details, images, episodes, users, collections, search
 - Prefer remote, fall back to local: lists, name indexes
-- Based on capabilities, remote: ELO, stats, tags, fetch, Tracker, tasks, events, upstream search
+- Based on capabilities, remote: ELO, stats, tags, fetch, Tracker, tasks, events, upstream search, bundles, albums, orphan cleanup
 
 When the remote lacks a capability, the corresponding frontend entry is hidden.  
 Since Seshat currently has no authentication, avoid exposing your service to the public internet or untrusted LANs.
@@ -104,3 +109,14 @@ If you set this to `https://api.bgm.tv`, Seshat can automatically fall back to t
 This allows more data to be viewed when a network connection is available.
 
 To enable fallback, it is recommended to fetch all data completely once without fallback enabled first, then enable it to ensure local data is correct.
+
+## next_backend_url (Next Backend URL)
+
+Controls the Next API address the frontend uses when requesting character and person albums. When empty, it follows `backend_url`; in local mode, it uses the local `/api/p1` endpoints.  
+When connecting to another Seshat instance, the address must include `/api`, like `backend_url`.  
+To use the Next API directly, set it to `https://next.bgm.tv`.
+
+## next_fallback_url (Next Fallback URL)
+
+When a Next API request does not return a successful response, it falls back to this address. When empty, it follows `fallback_url`; when `fallback_url` is also empty, fallback is disabled.  
+If you set this to the Next API address, Seshat can fall back to the online endpoint when album data is not stored locally.

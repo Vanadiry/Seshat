@@ -16,6 +16,7 @@ Special thanks to [Bangumi](https://bgm.tv/) for the data source.
 - Offline-first: data is stored locally and the network is only used when fetching
 - ELO rating and ranking
 - Synchronize your Bangumi data
+- Character and person photo albums
 
 The frontend and backend are separated. The API design used by Seshat to obtain data is fully compatible with the Bangumi API.
 Therefore, you can also use the Seshat frontend directly to access Bangumi content.  

@@ -28,7 +28,7 @@ Seshat does not sync your data back to Bangumi, because Seshat is designed prima
 
 ### Character and Person Details
 
-These two pages share the same layout and show the summary, basic information, and poster.  
+These two pages share the same layout and show the summary, basic information, poster, and photo album.  
 The character page shows appeared anime and CVs. The person page shows which characters they played in which anime, as well as entries they worked on.
 
 Click Characters or Persons in the top bar to view all locally collected content.
