@@ -10,6 +10,8 @@
         fetchSource,
         fetchJson,
         fetchImages,
+        fetchCharacterAlbum,
+        fetchPersonAlbum,
         fetchTrackerIds,
         loadTrackers,
         splitIDs,
@@ -49,7 +51,9 @@
         const body = {
             source: source,
             json: $fetchJson,
-            images: $fetchImages
+            images: $fetchImages,
+            character_album: $fetchCharacterAlbum,
+            person_album: $fetchPersonAlbum
         };
         if (source === "tracker_names") {
             const names = [];
@@ -156,6 +160,24 @@
                     fill: window.wb.t("fetch.imagesFill"),
                     overwrite: window.wb.t("fetch.imagesOverwrite")
                 }[body.images]
+            })
+        );
+        lines.push(
+            window.wb.t("fetch.characterAlbumLabel", {
+                value: {
+                    none: window.wb.t("fetch.imagesNone"),
+                    fill: window.wb.t("fetch.jsonFill"),
+                    overwrite: window.wb.t("fetch.characterAlbumOverwrite")
+                }[body.character_album]
+            })
+        );
+        lines.push(
+            window.wb.t("fetch.personAlbumLabel", {
+                value: {
+                    none: window.wb.t("fetch.imagesNone"),
+                    fill: window.wb.t("fetch.jsonFill"),
+                    overwrite: window.wb.t("fetch.imagesOverwrite")
+                }[body.person_album]
             })
         );
         lines.push("");
@@ -427,6 +449,84 @@
                     value="overwrite"
                     checked={$fetchImages === "overwrite"}
                     onchange={() => fetchImages.set("overwrite")}
+                    class="wb-radio"
+                />
+                {window.wb.t("fetch.imagesOverwrite")}
+            </label>
+        </div>
+
+        <div class="text-xs text-sub mb-2">
+            {window.wb.t("fetch.characterAlbumHeading")}
+        </div>
+        <div class="flex flex-col gap-2 mb-3">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="radio"
+                    name="fetch-character-album"
+                    value="none"
+                    checked={$fetchCharacterAlbum === "none"}
+                    onchange={() => fetchCharacterAlbum.set("none")}
+                    class="wb-radio"
+                />
+                {window.wb.t("fetch.imagesNone")}
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="radio"
+                    name="fetch-character-album"
+                    value="fill"
+                    checked={$fetchCharacterAlbum === "fill"}
+                    onchange={() => fetchCharacterAlbum.set("fill")}
+                    class="wb-radio"
+                />
+                {window.wb.t("fetch.jsonFill")}
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="radio"
+                    name="fetch-character-album"
+                    value="overwrite"
+                    checked={$fetchCharacterAlbum === "overwrite"}
+                    onchange={() => fetchCharacterAlbum.set("overwrite")}
+                    class="wb-radio"
+                />
+                {window.wb.t("fetch.characterAlbumOverwrite")}
+            </label>
+        </div>
+
+        <div class="text-xs text-sub mb-2">
+            {window.wb.t("fetch.personAlbumHeading")}
+        </div>
+        <div class="flex flex-col gap-2 mb-3">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="radio"
+                    name="fetch-person-album"
+                    value="none"
+                    checked={$fetchPersonAlbum === "none"}
+                    onchange={() => fetchPersonAlbum.set("none")}
+                    class="wb-radio"
+                />
+                {window.wb.t("fetch.imagesNone")}
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="radio"
+                    name="fetch-person-album"
+                    value="fill"
+                    checked={$fetchPersonAlbum === "fill"}
+                    onchange={() => fetchPersonAlbum.set("fill")}
+                    class="wb-radio"
+                />
+                {window.wb.t("fetch.jsonFill")}
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                    type="radio"
+                    name="fetch-person-album"
+                    value="overwrite"
+                    checked={$fetchPersonAlbum === "overwrite"}
+                    onchange={() => fetchPersonAlbum.set("overwrite")}
                     class="wb-radio"
                 />
                 {window.wb.t("fetch.imagesOverwrite")}

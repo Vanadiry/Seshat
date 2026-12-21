@@ -8,6 +8,8 @@ export const fetchIds = writable("");
 export const fetchSource = writable("ids");
 export const fetchJson = writable("overwrite");
 export const fetchImages = writable("overwrite");
+export const fetchCharacterAlbum = writable("none");
+export const fetchPersonAlbum = writable("none");
 export const fetchTrackerIds = writable({});
 
 export const bundleSource = writable("ids");
