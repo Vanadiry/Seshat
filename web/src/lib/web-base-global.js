@@ -36,3 +36,4 @@ window.showModal = wb.showModal;
 window.closeModal = wb.closeModal;
 window.confirmDialog = wb.confirmDialog;
 window.confirmAction = wb.confirmAction;
+window.showLightbox = wb.showLightbox;
