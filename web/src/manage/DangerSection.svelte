@@ -1,9 +1,39 @@
 <script>
+    import { onDestroy, tick } from "svelte";
     import DangerButton from "./DangerButton.svelte";
     import { API_BASE } from "./store.js";
 
     let eloVisible = window.resolve("elo") !== "hidden";
     let orphanBusy = $state("");
+    let orphanOpen = $state(false);
+    let orphanOverlay = $state(null);
+    let orphanTimer = 0;
+    let orphanSeq = 0;
+
+    async function showOrphanBusy(text) {
+        const seq = ++orphanSeq;
+        clearTimeout(orphanTimer);
+        orphanBusy = text;
+        orphanOpen = false;
+        await tick();
+        if (orphanOverlay) orphanOverlay.getBoundingClientRect();
+        requestAnimationFrame(function () {
+            if (seq === orphanSeq) orphanOpen = true;
+        });
+    }
+
+    function clearOrphanBusy() {
+        orphanSeq++;
+        orphanOpen = false;
+        clearTimeout(orphanTimer);
+        orphanTimer = setTimeout(function () {
+            if (!orphanOpen) orphanBusy = "";
+        }, 200);
+    }
+
+    onDestroy(function () {
+        clearTimeout(orphanTimer);
+    });
 
     function confirmRebuildAllText() {
         return window.wb.t("manage.confirmRebuildAll", {
@@ -36,7 +66,7 @@
     }
 
     async function cleanOrphans() {
-        orphanBusy = window.wb.t("danger.cleanOrphansScanning");
+        await showOrphanBusy(window.wb.t("danger.cleanOrphansScanning"));
         try {
             const res = await fetch(API_BASE + "/v0/orphans/preview", {
                 method: "POST",
@@ -44,16 +74,32 @@
                 body: "{}"
             });
             const d = await window.readJSON(res);
-            orphanBusy = "";
+            clearOrphanBusy();
             if (!res.ok || !d) {
                 window.showError(window.errText(d, res.status));
+                return;
+            }
+            const keys = [
+                "subjects",
+                "subject_images",
+                "characters",
+                "character_images",
+                "character_photos",
+                "persons",
+                "person_images",
+                "person_photos",
+                "album_json",
+                "empty_dirs",
+                "temp_files"
+            ];
+            if (!keys.some((k) => Number(d[k]) > 0)) {
+                window.showInfo(window.wb.t("danger.cleanOrphansNone"));
                 return;
             }
             const msg = window.wb.t("danger.cleanOrphansConfirm", d);
             window.confirmDialog(
                 msg,
                 async function () {
-                    orphanBusy = window.wb.t("danger.cleanOrphansCleaning");
                     try {
                         const r = await fetch(API_BASE + "/v0/orphans/clean", {
                             method: "POST",
@@ -61,14 +107,12 @@
                             body: "{}"
                         });
                         const rd = await window.readJSON(r);
-                        orphanBusy = "";
                         if (!r.ok || !rd) {
                             window.showError(window.errText(rd, r.status));
                             return;
                         }
                         if (rd.task_id) window.startProgress(rd.task_id);
                     } catch (e) {
-                        orphanBusy = "";
                         window.showError(
                             e && e.message ? e.message : String(e)
                         );
@@ -81,7 +125,7 @@
                 }
             );
         } catch (e) {
-            orphanBusy = "";
+            clearOrphanBusy();
             window.showError(e && e.message ? e.message : String(e));
         }
     }
@@ -150,13 +194,16 @@
 {#if orphanBusy}
     <div
         class="progress-overlay progress-overlay-topbar z-20"
-        style="--wb-progress-top:var(--topbar-h)"
+        style="--wb-progress-top:var(--topbar-h);opacity:{orphanOpen ? 1 : 0}"
     >
         <div
             class="progress-card"
             role="status"
             aria-live="polite"
             tabindex="-1"
+            style="opacity:{orphanOpen ? 1 : 0};transform:scale({orphanOpen
+                ? 1
+                : 0.95})"
         >
             <p class="progress-title">
                 {window.wb.t("danger.cleanOrphans")}

@@ -257,7 +257,8 @@
     "downloadCharacterAlbums": "下载角色相册图片",
     "fetchPersonAlbums": "拉取人物相册",
     "downloadPersonAlbums": "下载人物相册图片",
-    "cleanOrphans": "清理孤立数据"
+    "cleanOrphans": "清理孤立数据",
+    "scanOrphans": "扫描孤立数据"
   },
   "nav": {
     "anime": "动画",
@@ -650,7 +651,8 @@
     "cleanOrphansOk": "清理",
     "cleanOrphansConfirm": "将清理以下孤立数据：\n条目：{subjects}\n条目图片：{subject_images}\n角色：{characters}\n角色图片：{character_images}\n角色相册图片：{character_photos}\n人物：{persons}\n人物图片：{person_images}\n人物相册图片：{person_photos}\n无图片相册 JSON：{album_json}\n空目录：{empty_dirs}\n临时文件：{temp_files}\n\n此操作不可恢复。",
     "cleanOrphansScanning": "正在扫描孤立数据…",
-    "cleanOrphansCleaning": "正在清理孤立数据…"
+    "cleanOrphansCleaning": "正在清理孤立数据…",
+    "cleanOrphansNone": "没有发现孤立数据"
   },
   "tracker": {
     "none": "暂无 Tracker，{hint}",

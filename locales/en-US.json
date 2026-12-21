@@ -257,7 +257,8 @@
     "downloadCharacterAlbums": "Downloading character album images",
     "fetchPersonAlbums": "Fetching person albums",
     "downloadPersonAlbums": "Downloading person album images",
-    "cleanOrphans": "Cleaning orphaned data"
+    "cleanOrphans": "Cleaning orphaned data",
+    "scanOrphans": "Scanning orphaned data"
   },
   "nav": {
     "anime": "Anime",
@@ -650,7 +651,8 @@
     "cleanOrphansOk": "Clean",
     "cleanOrphansConfirm": "The following orphaned data will be removed:\nSubjects: {subjects}\nSubject images: {subject_images}\nCharacters: {characters}\nCharacter images: {character_images}\nCharacter album photos: {character_photos}\nPersons: {persons}\nPerson images: {person_images}\nPerson album photos: {person_photos}\nAlbum JSON without images: {album_json}\nEmpty directories: {empty_dirs}\nTemp files: {temp_files}\n\nThis action cannot be undone.",
     "cleanOrphansScanning": "Scanning orphaned data...",
-    "cleanOrphansCleaning": "Cleaning orphaned data..."
+    "cleanOrphansCleaning": "Cleaning orphaned data...",
+    "cleanOrphansNone": "No orphaned data found"
   },
   "tracker": {
     "none": "No Trackers, {hint}",
