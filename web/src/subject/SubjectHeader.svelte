@@ -5,7 +5,7 @@
 
     const tabs = [
         ["overview", window.wb.t("subject.tabOverview")],
-        ["ep", window.wb.t("subject.tabEpisodes")],
+        ["ep", window.wb.t("subject.episodes")],
         ["chars", window.wb.t("subject.tabCharacters")],
         ["persons", window.wb.t("subject.tabStaff")]
     ];
@@ -186,9 +186,9 @@
         onclick={onExport}
         disabled={$subjectState.exporting}
         class="wb-btn wb-btn-underline {cls}"
-        title={window.wb.t("subject.export")}
+        title={window.wb.t("bundle.exportTitle")}
     >
-        {window.wb.t("subject.exportButton")}
+        {window.wb.t("bundle.exportSection")}
     </button>
 {/snippet}
 

@@ -273,11 +273,11 @@
 <div id="results" class="mt-6" use:bindResultImages>
     {#if searching}
         <div class="text-center py-10 text-sub">
-            <span class="spin"></span>{window.wb.t("search.searching")}
+            <span class="spin"></span>{window.wb.t("common.searching")}
         </div>
     {:else if noResults}
         <div class="text-center py-16 text-sub">
-            {window.wb.t("search.noResults")}
+            {window.wb.t("common.noResults")}
         </div>
     {:else}
         {#each sections as section}
@@ -285,7 +285,7 @@
                 {#if section.error}
                     <SectionTitle text={TYPE_LABELS[section.type]} />
                     <div class="text-center py-6 text-sub">
-                        {window.wb.t("search.error")}
+                        {window.wb.t("common.searchError")}
                     </div>
                 {:else}
                     <SectionTitle

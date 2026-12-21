@@ -216,7 +216,7 @@
                     ? window.wb.t("common.loading")
                     : name
                       ? window.primaryName(name, nameCN)
-                      : window.wb.t("rating.noTitle")}
+                      : window.wb.t("common.untitled")}
             </div>
             {#if entry !== undefined && name && window.subName(name, nameCN)}
                 <div class="wb-card-subtitle">

@@ -12,7 +12,7 @@
             }),
             window.doUserFetch,
             {
-                title: window.wb.t("user.refreshTitle"),
+                title: window.wb.t("user.refreshButton"),
                 okText: window.wb.t("user.refreshOk")
             }
         );
@@ -23,7 +23,7 @@
             window.wb.t("user.confirmImport"),
             window.doImportCollections,
             {
-                title: window.wb.t("user.syncTitle"),
+                title: window.wb.t("user.syncButton"),
                 okText: window.wb.t("user.syncOk"),
                 danger: true
             }

@@ -25,7 +25,7 @@
             return;
         }
         loading = true;
-        status = window.wb.t("upstream.searching");
+        status = window.wb.t("common.searching");
         if (!append) {
             items = [];
             total = 0;

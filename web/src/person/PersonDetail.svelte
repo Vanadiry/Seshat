@@ -43,7 +43,7 @@
 
 {#snippet leftBlock()}
     {#if career.length}
-        <SectionTitle text={window.wb.t("person.occupation")} />
+        <SectionTitle text={window.wb.t("common.occupation")} />
         <div class="flex flex-wrap gap-1.5">
             {#each career as c}
                 <Badge text={careerLabel(c)} tone="pink" />
@@ -52,7 +52,7 @@
     {/if}
     {#if person.summary}
         <div class={career.length ? "mt-4" : ""}>
-            <SectionTitle text={window.wb.t("person.profile")} />
+            <SectionTitle text={window.wb.t("common.profile")} />
             <p class="select-text text-[14px] leading-relaxed text-sub">
                 {@html window.formatSummary(window.escapeHtml(person.summary))}
             </p>
@@ -63,7 +63,7 @@
 {#snippet collectionGroup()}
     <div class="flex flex-col items-center">
         <div class="text-xs text-sub text-center">
-            {window.wb.t("person.collection")}
+            {window.wb.t("common.collection")}
         </div>
         <div class="flex items-baseline justify-center">
             <span class="text-2xl font-bold">
@@ -90,7 +90,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label={window.wb.t("person.viewImage")}
+            aria-label={window.wb.t("common.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -115,13 +115,13 @@
 
         <CreditList
             items={characters}
-            title={window.wb.t("person.roles")}
+            title={window.wb.t("common.roles")}
             kind="chars"
             id={person.id}
         />
         <CreditList
             items={subjects}
-            title={window.wb.t("person.credits")}
+            title={window.wb.t("common.credits")}
             kind="subjects"
             id={person.id}
         />

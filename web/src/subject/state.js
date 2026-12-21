@@ -204,14 +204,14 @@ export async function exportBundle() {
           )
         );
       } catch (_) {
-        window.showError(window.wb.t("subject.exportFailed"));
+        window.showError(window.wb.t("bundle.exportFailed"));
       } finally {
         patch({ exporting: false });
       }
     },
     {
-      title: window.wb.t("subject.exportTitle"),
-      okText: window.wb.t("subject.exportOk")
+      title: window.wb.t("bundle.exportTitle"),
+      okText: window.wb.t("bundle.exportSection")
     }
   );
 }

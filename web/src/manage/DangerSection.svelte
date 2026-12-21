@@ -48,7 +48,7 @@
             window.wb.t("danger.confirmRebuildIndex"),
             window.doFetchIndex,
             {
-                title: window.wb.t("danger.rebuildIndex"),
+                title: window.wb.t("progress.rebuildIndex"),
                 okText: window.wb.t("danger.rebuild"),
                 danger: true
             }
@@ -79,7 +79,7 @@
             window.wb.t("danger.cleanOrphansPreScan"),
             startOrphanScan,
             {
-                title: window.wb.t("danger.cleanOrphans"),
+                title: window.wb.t("progress.cleanOrphans"),
                 okText: window.wb.t("danger.cleanOrphansStartScan")
             }
         );
@@ -144,7 +144,7 @@
                     }
                 },
                 {
-                    title: window.wb.t("danger.cleanOrphans"),
+                    title: window.wb.t("progress.cleanOrphans"),
                     okText: window.wb.t("danger.cleanOrphansOk"),
                     danger: true
                 }
@@ -166,8 +166,8 @@
             }
             msg += window.wb.t("danger.irreversible");
             window.confirmDialog(msg, window.doDeepRebuild, {
-                title: window.wb.t("danger.rebuildAll"),
-                okText: window.wb.t("danger.rebuildAll"),
+                title: window.wb.t("progress.rebuildAll"),
+                okText: window.wb.t("progress.rebuildAll"),
                 danger: true
             });
         } catch (_) {
@@ -176,8 +176,8 @@
                     window.wb.t("danger.irreversible"),
                 window.doDeepRebuild,
                 {
-                    title: window.wb.t("danger.rebuildAll"),
-                    okText: window.wb.t("danger.rebuildAll"),
+                    title: window.wb.t("progress.rebuildAll"),
+                    okText: window.wb.t("progress.rebuildAll"),
                     danger: true
                 }
             );
@@ -198,7 +198,7 @@
     <p class="text-xs text-sub mb-3">{window.wb.t("danger.hint")}</p>
     <div class="flex flex-col gap-2">
         <DangerButton
-            label={window.wb.t("danger.rebuildIndex")}
+            label={window.wb.t("progress.rebuildIndex")}
             onConfirm={rebuildIndex}
         />
         {#if eloVisible}
@@ -209,12 +209,12 @@
         {/if}
         {#if orphanVisible}
             <DangerButton
-                label={window.wb.t("danger.cleanOrphans")}
+                label={window.wb.t("progress.cleanOrphans")}
                 onConfirm={cleanOrphans}
             />
         {/if}
         <DangerButton
-            label={window.wb.t("danger.rebuildAll")}
+            label={window.wb.t("progress.rebuildAll")}
             onConfirm={rebuildAll}
         />
     </div>
@@ -235,7 +235,7 @@
                 : 0.95})"
         >
             <p class="progress-title">
-                {window.wb.t("danger.cleanOrphans")}
+                {window.wb.t("progress.cleanOrphans")}
             </p>
             <p class="progress-status flex items-center justify-center gap-2">
                 <span class="spin"></span>{orphanBusy}

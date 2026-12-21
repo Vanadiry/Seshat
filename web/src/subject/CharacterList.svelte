@@ -8,7 +8,7 @@
     let relCounts = $derived.by(() => {
         var counts = {};
         for (var i = 0; i < chars.length; i++) {
-            var rel = chars[i].relation || window.wb.t("character.other");
+            var rel = chars[i].relation || window.wb.t("common.other");
             counts[rel] = (counts[rel] || 0) + 1;
         }
         return counts;
@@ -20,8 +20,7 @@
         filter === "all"
             ? chars
             : chars.filter(
-                  (c) =>
-                      (c.relation || window.wb.t("character.other")) === filter
+                  (c) => (c.relation || window.wb.t("common.other")) === filter
               )
     );
 

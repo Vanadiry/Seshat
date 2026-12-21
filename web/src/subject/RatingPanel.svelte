@@ -53,7 +53,7 @@
     function barTip(bar) {
         return window.wb.tooltipBody(
             '<div class="rating-bar-tooltip">' +
-                window.wb.t("subject.barScore", {
+                window.wb.t("subject.barLabel", {
                     score: bar.score,
                     pct: bar.pct,
                     value: bar.value

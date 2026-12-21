@@ -6,7 +6,7 @@
     let groups = $derived.by(() => {
         var map = {};
         for (var i = 0; i < persons.length; i++) {
-            var key = persons[i].relation || window.wb.t("person.other");
+            var key = persons[i].relation || window.wb.t("common.other");
             if (!map[key]) map[key] = [];
             map[key].push(persons[i]);
         }

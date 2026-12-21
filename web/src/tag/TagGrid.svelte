@@ -14,7 +14,7 @@
 >
     {#if !items.length}
         <div class="col-span-full text-center py-20 text-sub">
-            {window.wb.t("tag.noData")}
+            {window.wb.t("common.noData")}
         </div>
     {:else}
         {#each visible as s}

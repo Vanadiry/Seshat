@@ -41,17 +41,17 @@
 {#if !items.length}
     <div>
         <SectionTitle
-            text={window.wb.t("character.appearances")}
+            text={window.wb.t("common.appearances")}
             extra={remoteExtra}
         />
         <div class="text-center py-6 text-sub">
-            {window.wb.t("character.noAppearances")}
+            {window.wb.t("common.noAppearances")}
         </div>
     </div>
 {:else}
     <div>
         <SectionTitle
-            text={window.wb.t("character.appearances")}
+            text={window.wb.t("common.appearances")}
             extra={remoteExtra}
         />
         {#each pairs(visible) as pair}

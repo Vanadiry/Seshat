@@ -25,7 +25,7 @@
 {#snippet collectionGroup()}
     <div class="flex flex-col items-center">
         <div class="text-xs text-sub text-center">
-            {window.wb.t("character.collection")}
+            {window.wb.t("common.collection")}
         </div>
         <div class="flex items-baseline justify-center">
             <span class="text-2xl font-bold">
@@ -52,7 +52,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label={window.wb.t("character.viewImage")}
+            aria-label={window.wb.t("common.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -64,7 +64,7 @@
             <div class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1 min-w-0">
                     {#if character.summary}
-                        <SectionTitle text={window.wb.t("character.profile")} />
+                        <SectionTitle text={window.wb.t("common.profile")} />
                         <p
                             class="select-text text-[14px] leading-relaxed text-sub"
                         >
@@ -83,7 +83,7 @@
         {#if character.actors && character.actors.length}
             <div>
                 <SectionTitle
-                    text={window.wb.t("character.voiceActor")}
+                    text={window.wb.t("common.voiceActor")}
                     extra={remoteExtra}
                 />
                 <div class="flex flex-wrap gap-2">

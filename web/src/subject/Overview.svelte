@@ -119,7 +119,7 @@
                     </div>
                 {/if}
                 <SectionTitle
-                    text={window.wb.t("subject.profile")}
+                    text={window.wb.t("common.profile")}
                     outer="mb-2"
                 />
                 <p

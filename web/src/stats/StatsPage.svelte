@@ -343,7 +343,7 @@
                         colOrder.my
                     )}
                     {@render sortHeader(
-                        window.wb.t("stats.bgmRating"),
+                        window.wb.t("subject.bangumiRating"),
                         "score",
                         COL_BGM,
                         window.wb.t("stats.bgmShort"),
@@ -358,7 +358,7 @@
                 </div>
                 {#if !sorted.length}
                     <div class="text-center py-10 text-sub">
-                        {window.wb.t("stats.noData")}
+                        {window.wb.t("common.noData")}
                     </div>
                 {/if}
                 {#each sorted as it, i (it.id + (it._orphan ? "-o" : ""))}

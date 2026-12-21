@@ -135,7 +135,7 @@
                 <div
                     tabindex="0"
                     role="button"
-                    aria-label={photo.title || window.wb.t("photo.viewImage")}
+                    aria-label={photo.title || window.wb.t("common.viewImage")}
                     class="wb-hover-lift shrink-0 w-[96px] cursor-pointer rounded-control"
                     onkeydown={(e) => window.clickKeyNav(e)}
                     onclick={() => openPhoto(photo)}

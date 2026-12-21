@@ -99,7 +99,7 @@ function startProgress(taskId, label) {
       return;
     }
     if (d.step === "complete" || d.step === "done") {
-      finishTask("complete", window.wb.t("progress.done"), function () {
+      finishTask("complete", window.wb.t("common.success"), function () {
         if (typeof onFetchDone === "function") onFetchDone();
       });
       return;

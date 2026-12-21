@@ -109,14 +109,14 @@
             window.wb.t("bundle.source", {
                 source:
                     source === "ids"
-                        ? window.wb.t("bundle.sourceIDs")
-                        : window.wb.t("bundle.sourceTrackers")
+                        ? window.wb.t("fetch.sourceIDs")
+                        : window.wb.t("fetch.sourceNames")
             })
         ];
         if (source === "ids") {
             body.ids = splitIDs($bundleIds);
             if (!body.ids.length) {
-                window.showError(window.wb.t("bundle.idsEmpty"));
+                window.showError(window.wb.t("fetch.animeIDEmpty"));
                 return;
             }
             lines.push(
@@ -141,7 +141,7 @@
             }
             body.trackers = trackers;
             if (!trackers.length) {
-                window.showError(window.wb.t("bundle.noTracker"));
+                window.showError(window.wb.t("fetch.noTracker"));
                 return;
             }
             for (let i = 0; i < trackers.length; i++) {
@@ -168,7 +168,7 @@
             },
             {
                 title: window.wb.t("bundle.exportTitle"),
-                okText: window.wb.t("bundle.exportOk")
+                okText: window.wb.t("bundle.exportSection")
             }
         );
     }
@@ -253,7 +253,7 @@
             return;
         }
         if (file.size > 1024 * 1024 * 1024) {
-            window.showError(window.wb.t("bundle.tooLarge"));
+            window.showError(window.wb.t("errors.bundleTooLarge"));
             input.value = "";
             return;
         }
@@ -266,8 +266,8 @@
                 startImport(file);
             },
             {
-                title: window.wb.t("bundle.importTitle"),
-                okText: window.wb.t("bundle.importOk"),
+                title: window.wb.t("progress.importBundle"),
+                okText: window.wb.t("bundle.importSection"),
                 danger: true
             }
         );
@@ -334,7 +334,7 @@
                     onchange={() => setSource("ids")}
                     class="wb-radio"
                 />
-                {window.wb.t("bundle.sourceIDs")}
+                {window.wb.t("fetch.sourceIDs")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -345,7 +345,7 @@
                     onchange={() => setSource("trackers")}
                     class="wb-radio"
                 />
-                {window.wb.t("bundle.sourceTrackers")}
+                {window.wb.t("fetch.sourceNames")}
             </label>
         </div>
 
@@ -373,7 +373,7 @@
                     value={$bundleTrackerText}
                     oninput={(e) =>
                         bundleTrackerText.set(e.currentTarget.value)}
-                    placeholder={window.wb.t("bundle.trackerPlaceholder")}
+                    placeholder={window.wb.t("fetch.trackerPlaceholder")}
                     class="wb-input w-full"
                 />
             {/if}
@@ -390,7 +390,7 @@
                     disabled={exporting}
                     class="wb-btn wb-btn-outline grow"
                 >
-                    {window.wb.t("bundle.exportButton")}
+                    {window.wb.t("bundle.exportTitle")}
                 </button>
                 {#if exporting}
                     <button
@@ -424,7 +424,7 @@
             class="wb-btn wb-btn-outline"
             style="--wb-btn-width:100%"
         >
-            {window.wb.t("bundle.importButton")}
+            {window.wb.t("progress.importBundle")}
         </button>
         <div class="text-xs text-sub mt-2">{$bundleImportStatus}</div>
     </section>

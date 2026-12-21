@@ -89,7 +89,7 @@
                 const missing = names.filter((n) => !index[n]);
                 if (missing.length) {
                     window.showError(
-                        window.wb.t("fetch.trackerNotFound", {
+                        window.wb.t("errors.trackerNotFound", {
                             names: missing.join(
                                 window.wb.t("common.listSeparator")
                             )
@@ -158,7 +158,7 @@
             window.wb.t("fetch.imagesLabel", {
                 value: {
                     none: window.wb.t("fetch.imagesNone"),
-                    fill: window.wb.t("fetch.imagesFill"),
+                    fill: window.wb.t("fetch.jsonFill"),
                     overwrite: window.wb.t("fetch.imagesOverwrite")
                 }[body.images]
             })
@@ -169,7 +169,7 @@
                     value: {
                         none: window.wb.t("fetch.imagesNone"),
                         fill: window.wb.t("fetch.jsonFill"),
-                        overwrite: window.wb.t("fetch.characterAlbumOverwrite")
+                        overwrite: window.wb.t("fetch.imagesOverwrite")
                     }[body.character_album]
                 })
             );
@@ -494,7 +494,7 @@
                         onchange={() => fetchCharacterAlbum.set("overwrite")}
                         class="wb-radio"
                     />
-                    {window.wb.t("fetch.characterAlbumOverwrite")}
+                    {window.wb.t("fetch.imagesOverwrite")}
                 </label>
             </div>
 

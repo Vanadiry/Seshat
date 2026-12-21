@@ -183,7 +183,7 @@
         if (!window.BACKEND_URL) {
             return window
                 .capLabels(window.CAPS_ALL)
-                .join(window.wb.t("settings.capsSeparator"));
+                .join(window.wb.t("common.listSeparator"));
         }
         if (typeof window._caps === "undefined" || !window._caps) {
             return window.wb.t("settings.capsProbing");
@@ -193,7 +193,7 @@
         }
         const names = window.capLabels(window._caps.features);
         return names.length
-            ? names.join(window.wb.t("settings.capsSeparator"))
+            ? names.join(window.wb.t("common.listSeparator"))
             : window.wb.t("settings.capsNone");
     }
 
@@ -312,7 +312,7 @@
                 {#if !loaded}
                     <div class="text-center py-20 text-sub">
                         <span class="spin"></span>{window.wb.t(
-                            "settings.loading"
+                            "common.loading"
                         )}
                     </div>
                 {:else}

@@ -68,7 +68,7 @@
         {#if isOrphan}
             {#if entry === undefined}
                 <div class="wb-card-title text-sub">
-                    {window.wb.t("stats.loadingEntry")}
+                    {window.wb.t("common.loading")}
                 </div>
             {:else if entry && entry.name}
                 <div class="wb-card-title">
@@ -81,7 +81,7 @@
                 {/if}
             {:else}
                 <div class="wb-card-title text-sub">
-                    {window.wb.t("stats.noTitle")}
+                    {window.wb.t("common.untitled")}
                 </div>
                 <div class="wb-card-subtitle">
                     {window.wb.t("stats.readFailed")}
