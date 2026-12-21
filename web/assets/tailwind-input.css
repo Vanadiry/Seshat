@@ -38,7 +38,6 @@
   /* ELO 徽章和标签悬浮 */
   --c-elo-bg: #2a2a3a;
   --c-elo-text: #8b9dc3;
-  --c-pk-overlay: rgba(0, 0, 0, 0.85);
   --c-scrim: rgba(0, 0, 0, 0.45);
   --c-scrim-soft: rgba(0, 0, 0, 0.3);
   --c-warn: #ef5350;
@@ -54,9 +53,6 @@
   --c-toast-error-bg: #3a1a1a;
   --c-toast-warning: #e8a040;
   --c-toast-warning-bg: #451a03;
-  --c-history-alt: #1e1e25;
-  --c-history-hover-light: #2a2a34;
-  --c-history-hover-dark: #26262f;
   color-scheme: dark;
 }
 
@@ -92,7 +88,6 @@ html.light {
   /* ELO 徽章和标签悬浮 */
   --c-elo-bg: #e0e3ec;
   --c-elo-text: #5a6d8a;
-  --c-pk-overlay: rgba(0, 0, 0, 0.5);
   --c-scrim: rgba(0, 0, 0, 0.18);
   --c-scrim-soft: rgba(0, 0, 0, 0.12);
   --c-warn: #c62828;
@@ -108,9 +103,6 @@ html.light {
   --c-toast-error-bg: #fee2e2;
   --c-toast-warning: #d88810;
   --c-toast-warning-bg: #fef3c7;
-  --c-history-alt: #f3f3f6;
-  --c-history-hover-light: #eef0f4;
-  --c-history-hover-dark: #e7e9ef;
   color-scheme: light;
 }
 
@@ -127,9 +119,6 @@ html.light {
   --c-bord-mid: rgba(255, 228, 236, 0.08);
   --c-bord-strong: rgba(255, 228, 236, 0.16);
   --c-bord-xstrong: rgba(255, 228, 236, 0.4);
-  --c-history-alt: #1d1a1d;
-  --c-history-hover-light: #2f2830;
-  --c-history-hover-dark: #2b242b;
 }
 html.light[data-theme-color="default"] {
   --c-bg: #faf7f8;
@@ -143,9 +132,6 @@ html.light[data-theme-color="default"] {
   --c-bord-mid: rgba(120, 40, 65, 0.08);
   --c-bord-strong: rgba(120, 40, 65, 0.16);
   --c-bord-xstrong: rgba(120, 40, 65, 0.3);
-  --c-history-alt: #f5eff1;
-  --c-history-hover-light: #efe6e9;
-  --c-history-hover-dark: #e8dde1;
 }
 
 /* 主题色：葱绿（Miku Green） */
@@ -165,9 +151,6 @@ html.light[data-theme-color="default"] {
   --c-bord-mid: rgba(220, 255, 252, 0.08);
   --c-bord-strong: rgba(220, 255, 252, 0.16);
   --c-bord-xstrong: rgba(220, 255, 252, 0.4);
-  --c-history-alt: #192121;
-  --c-history-hover-light: #273c3a;
-  --c-history-hover-dark: #223534;
 }
 html.light[data-theme-color="miku"] {
   --c-pink: #39c5bb;
@@ -185,9 +168,6 @@ html.light[data-theme-color="miku"] {
   --c-bord-mid: rgba(20, 95, 90, 0.08);
   --c-bord-strong: rgba(20, 95, 90, 0.16);
   --c-bord-xstrong: rgba(20, 95, 90, 0.3);
-  --c-history-alt: #edf5f4;
-  --c-history-hover-light: #e2f0ee;
-  --c-history-hover-dark: #d7e9e6;
 }
 
 /* 将 Seshat 主题变量映射到 web-base 变量 */
@@ -435,18 +415,106 @@ body.task-overlay-active .toast-task {
   filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
 }
 
-/* 评分历史斑马纹及对应的悬浮指示色 */
-.history-row-light {
-  background-color: var(--c-surface);
+/* 评分页 PK 两侧卡片状态 */
+#pk-left,
+#pk-right {
+  transition: flex 0.35s ease;
+  overflow: hidden;
+  position: relative;
 }
-.history-row-dark {
-  background-color: var(--c-history-alt);
+#pk-left::after,
+#pk-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
 }
-.history-row-light .history-side:hover {
-  background-color: var(--c-history-hover-light);
+html.light #pk-left::after,
+html.light #pk-right::after {
+  background: rgba(0, 0, 0, 0.5);
 }
-.history-row-dark .history-side:hover {
-  background-color: var(--c-history-hover-dark);
+#pk-left.shrunk::after,
+#pk-right.shrunk::after,
+#pk-left.pk-loser::after,
+#pk-right.pk-loser::after {
+  opacity: 1;
+}
+#pk-left.shrunk,
+#pk-right.shrunk {
+  flex: 0 0 200px;
+  cursor: pointer;
+}
+.cancel-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#pk-left.shrunk .cancel-hint,
+#pk-right.shrunk .cancel-hint,
+#pk-left.pk-loser .cancel-hint,
+#pk-right.pk-loser .cancel-hint {
+  opacity: 1;
+}
+@keyframes pkBreathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--wb-primary),
+      0 0 10px 1px var(--wb-primary-glow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--wb-primary),
+      0 0 26px 8px var(--wb-primary-glow);
+  }
+}
+#pk-left.pk-glow,
+#pk-right.pk-glow {
+  z-index: 15;
+  animation: pkBreathe 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #pk-left.pk-glow,
+  #pk-right.pk-glow {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--wb-primary);
+  }
+}
+.confirm-bar {
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 110% at 50% 0%,
+    var(--wb-primary-bg),
+    transparent 70%
+  );
+  padding-top: 12px;
+  transition: opacity 0.35s ease;
+  opacity: 0;
+}
+.confirm-bar.show {
+  opacity: 1;
+}
+@media (min-width: 800px) {
+  #pk-area.pk-picked #pk-left-name,
+  #pk-area.pk-picked #pk-right-name,
+  #pk-area.pk-picked #pk-left-sub,
+  #pk-area.pk-picked #pk-right-sub {
+    text-overflow: clip;
+  }
 }
 
 /* 列表卡片：图片和名称作为同一个悬停目标 */

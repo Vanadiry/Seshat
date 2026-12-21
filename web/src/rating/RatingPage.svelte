@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import { imgFallback } from "../lib/img.js";
     import Pager from "../lib/Pager.svelte";
+    import SectionTitle from "../subject/SectionTitle.svelte";
 
     const API_BASE = window.BACKEND_URL || "/api";
 
@@ -170,7 +171,7 @@
     {@const nameCN = entry && entry.name_cn ? entry.name_cn : ""}
     <a
         href={"/subject?id=" + id}
-        class="history-side flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline transition-colors duration-150 md:px-2 {label ===
+        class="wb-hover-highlight flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline md:self-stretch md:px-2 {label ===
         window.wb.t('rating.lose')
             ? 'opacity-65 hover:opacity-100 md:opacity-100'
             : ''}"
@@ -180,14 +181,15 @@
         >
             {label}
         </span>
-        <img
-            alt=""
-            src={window.img("subject", id, "grid")}
-            use:imgFallback={{ kind: "subject", id: id, size: "grid" }}
-            class="w-8 h-8 rounded object-cover bg-input shrink-0"
-        />
-        <div class="min-w-0 flex-1">
-            <div class="text-sm font-semibold truncate">
+        <span class="wb-card-media shrink-0" style="--wb-card-media-size:32px">
+            <img
+                alt=""
+                src={window.img("subject", id, "grid")}
+                use:imgFallback={{ kind: "subject", id: id, size: "grid" }}
+            />
+        </span>
+        <div class="wb-card-main">
+            <div class="wb-card-title">
                 {entry === undefined
                     ? window.wb.t("common.loading")
                     : name
@@ -195,12 +197,12 @@
                       : window.wb.t("rating.noTitle")}
             </div>
             {#if entry !== undefined && name && window.subName(name, nameCN)}
-                <div class="text-xs text-sub truncate">
+                <div class="wb-card-subtitle">
                     {window.subName(name, nameCN)}
                 </div>
             {/if}
         </div>
-        <span class="text-xs text-sub shrink-0">#{id}</span>
+        <span class="wb-card-trailing">#{id}</span>
     </a>
 {/snippet}
 
@@ -218,6 +220,7 @@
                 type="button"
                 onclick={loadPair}
                 class="wb-btn wb-btn-outline wb-btn-xs ml-2"
+                style="--wb-control-bg:transparent"
             >
                 {window.wb.t("rating.refresh")}
             </button>
@@ -244,15 +247,15 @@
                     {@const loser = pkState !== "idle" && pkState !== side}
                     <div
                         id={"pk-" + side}
-                        class="flex-1 min-w-0 bg-surface border border-bord-mid rounded-card p-2 md:p-6 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
+                        class="wb-card wb-card-bordered flex-1 min-w-0 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
                         winner
                             ? 'pk-glow'
                             : ''} {narrow && loser ? 'pk-loser' : ''}"
                         class:shrunk={!narrow && loser}
-                        style={narrow
-                            ? ""
-                            : "flex: " +
-                              (winner ? "1.2" : loser ? "0 0 200px" : "1")}
+                        style="--wb-card-bg:var(--wb-surface);{narrow
+                            ? ''
+                            : 'flex: ' +
+                              (winner ? '1.2' : loser ? '0 0 200px' : '1')}"
                         tabindex="0"
                         role="button"
                         aria-label={window.wb.t("rating.selectSide", {
@@ -325,12 +328,7 @@
             </div>
         {/if}
 
-        <div class="wb-section-title mb-3">
-            <span class="wb-section-bar" aria-hidden="true"></span>
-            <span class="wb-section-title-label">
-                {window.wb.t("rating.history")}
-            </span>
-        </div>
+        <SectionTitle text={window.wb.t("rating.history")} outer="mb-3" />
 
         {#if historyLoading}
             <div class="text-center py-10 text-sub">
@@ -356,8 +354,8 @@
                         class="flex flex-col border-b border-bord-light md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_84px] md:items-center md:gap-2 md:px-1 md:py-0.5 {i %
                             2 ===
                         0
-                            ? 'history-row-light'
-                            : 'history-row-dark'}"
+                            ? 'bg-surface'
+                            : 'bg-surface-alt'}"
                     >
                         {#if row.time}
                             <div
@@ -384,7 +382,7 @@
                                 <div class="text-xs text-sub">
                                     {dateText(row.time)}
                                 </div>
-                                <div class="text-[11px] text-sub">
+                                <div class="text-xs text-sub">
                                     {timeText(row.time)}
                                 </div>
                             </div>
