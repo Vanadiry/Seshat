@@ -136,11 +136,10 @@
                                 <a
                                     href={"/tag?tag=" +
                                         encodeURIComponent(tag.name)}
-                                    class="no-underline bg-surface-alt rounded-pill px-3 py-1.5 md:px-2.5 md:py-0.5 text-[14px] text-sub border border-transparent hover:border-pink hover:bg-elo-bg transition-all"
+                                    class="wb-btn wb-btn-xs wb-hover-border no-underline"
+                                    style="border-radius:var(--radius-pill)"
                                 >
-                                    {tag.name}<small
-                                        class="text-xs text-sub ml-1"
-                                    >
+                                    {tag.name}<small class="text-xs text-sub">
                                         {tag.count}
                                     </small>
                                 </a>
