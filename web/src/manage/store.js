@@ -20,58 +20,58 @@ export const bundleImportStatus = writable("");
 export const bundleTaskId = writable("");
 
 export const taskState = writable({
-    visible: false,
-    id: "",
-    label: "",
-    phase: "",
-    detail: "",
-    percent: 0,
-    color: "var(--c-toast-progress)"
+  visible: false,
+  id: "",
+  label: "",
+  phase: "",
+  detail: "",
+  percent: 0,
+  color: "var(--wb-toast-progress)"
 });
 
 let trackerLoading = false;
 let trackerLoaded = false;
 
 export function trackerLabel(t) {
-    return t.name && t.name !== t.id ? t.name : t.id;
+  return t.name && t.name !== t.id ? t.name : t.id;
 }
 
 export async function loadTrackers(force) {
-    if (trackerLoading) return;
-    if (trackerLoaded && !force) return;
-    trackerLoading = true;
-    try {
-        const res = await fetch(API_BASE + "/v0/tracker");
-        const d = await window.readJSON(res);
-        if (!res.ok || !d) {
-            trackers.set([]);
-            return;
-        }
-        trackers.set(Array.isArray(d.data) ? d.data : []);
-        trackersLoaded.set(true);
-        trackerLoaded = true;
-    } catch (_) {
-        trackers.set([]);
-    } finally {
-        trackerLoading = false;
+  if (trackerLoading) return;
+  if (trackerLoaded && !force) return;
+  trackerLoading = true;
+  try {
+    const res = await fetch(API_BASE + "/v0/tracker");
+    const d = await window.readJSON(res);
+    if (!res.ok || !d) {
+      trackers.set([]);
+      return;
     }
+    trackers.set(Array.isArray(d.data) ? d.data : []);
+    trackersLoaded.set(true);
+    trackerLoaded = true;
+  } catch (_) {
+    trackers.set([]);
+  } finally {
+    trackerLoading = false;
+  }
 }
 
 export function splitList(value) {
-    return String(value || "")
-        .split(",")
-        .map(function (s) {
-            return s.trim();
-        })
-        .filter(Boolean);
+  return String(value || "")
+    .split(",")
+    .map(function (s) {
+      return s.trim();
+    })
+    .filter(Boolean);
 }
 
 export function splitIDs(value) {
-    return splitList(value)
-        .map(function (s) {
-            return parseInt(s, 10);
-        })
-        .filter(function (n) {
-            return n > 0;
-        });
+  return splitList(value)
+    .map(function (s) {
+      return parseInt(s, 10);
+    })
+    .filter(function (n) {
+      return n > 0;
+    });
 }

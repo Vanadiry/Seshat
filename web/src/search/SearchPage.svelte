@@ -221,7 +221,11 @@
     });
 </script>
 
-<div id="search-area" style="margin-top:{started ? '0' : '25vh'}">
+<div
+    id="search-area"
+    class="transition-[margin-top] duration-300 ease-out"
+    style="margin-top:{started ? '0' : '25vh'}"
+>
     <div class="flex items-stretch gap-2">
         <!-- svelte-ignore a11y_autofocus -->
         <input

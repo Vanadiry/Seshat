@@ -1,43 +1,43 @@
 export const EP_TYPE_META = {
   0: {
-    bg: "var(--c-surface-alt)",
-    color: "var(--c-sub)",
+    bg: "var(--wb-surface-alt)",
+    color: "var(--wb-sub)",
     gap: "0.25rem",
     size: "0.75rem"
   },
   1: {
-    bg: "var(--c-tier-gold-bg)",
-    color: "var(--c-tier-gold)",
+    bg: "var(--wb-tier-gold-bg)",
+    color: "var(--wb-tier-gold)",
     gap: "0.375rem",
     size: "0.875rem"
   },
   2: {
-    bg: "var(--c-tier-blue-bg)",
-    color: "var(--c-tier-blue)",
+    bg: "var(--wb-tier-blue-bg)",
+    color: "var(--wb-tier-blue)",
     gap: "0.375rem",
     size: "0.875rem"
   },
   3: {
-    bg: "var(--c-tier-purple-bg)",
-    color: "var(--c-tier-purple)",
+    bg: "var(--wb-tier-purple-bg)",
+    color: "var(--wb-tier-purple)",
     gap: "0.375rem",
     size: "0.875rem"
   },
   4: {
-    bg: "var(--c-tier-green-bg)",
-    color: "var(--c-tier-green)",
+    bg: "var(--wb-tier-green-bg)",
+    color: "var(--wb-tier-green)",
     gap: "0.25rem",
     size: "0.75rem"
   },
   5: {
-    bg: "var(--c-pink-bg)",
-    color: "var(--c-pink)",
+    bg: "var(--wb-primary-bg)",
+    color: "var(--wb-primary)",
     gap: "0.125rem",
     size: "0.625rem"
   },
   6: {
-    bg: "var(--c-surface-alt)",
-    color: "var(--c-sub)",
+    bg: "var(--wb-surface-alt)",
+    color: "var(--wb-sub)",
     gap: "0.25rem",
     size: "0.75rem"
   }

@@ -31,7 +31,7 @@
                       phase: "",
                       detail: "",
                       percent: 0,
-                      color: "var(--c-toast-progress)"
+                      color: "var(--wb-toast-progress)"
                   })
         });
     }
@@ -65,7 +65,7 @@
                 phase: window.wb.t("manage.taskFailed"),
                 detail: d.status || "",
                 percent: 100,
-                color: "var(--c-toast-error)"
+                color: "var(--wb-toast-error)"
             });
             const id = activeId;
             hideTimer = setTimeout(function () {
