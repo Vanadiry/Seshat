@@ -9,6 +9,8 @@
     let pair = $state(null);
     let pkState = $state("idle");
     let loading = $state(true);
+    let refreshing = $state(false);
+    let switching = $state(false);
     let message = $state("");
     let blocked = $state(false);
     let narrow = $state(window.innerWidth < 800);
@@ -23,22 +25,41 @@
     }
 
     async function loadPair() {
-        pkState = "idle";
-        loading = true;
         message = "";
+        if (!pair) loading = true;
+        const previous = pair;
+        refreshing = true;
         try {
             const data = await window.api("/v0/elo/pair");
             if (!data || data.length < 2) {
                 pair = null;
                 message = window.wb.t("rating.needPair");
             } else {
-                pair = data;
+                const changed =
+                    previous &&
+                    (previous[0].id !== data[0].id ||
+                        previous[1].id !== data[1].id ||
+                        pkState !== "idle");
+                if (changed) {
+                    switching = true;
+                    await new Promise(function (resolve) {
+                        setTimeout(resolve, 150);
+                    });
+                    pkState = "idle";
+                    pair = data;
+                    switching = false;
+                } else {
+                    pair = data;
+                }
             }
         } catch (_) {
             pair = null;
             message = window.wb.t("common.loadFailed");
+        } finally {
+            loading = false;
+            refreshing = false;
+            switching = false;
         }
-        loading = false;
     }
 
     function setName(id, value) {
@@ -75,7 +96,7 @@
     }
 
     async function loadHistory() {
-        historyLoading = true;
+        if (!history.length) historyLoading = true;
         try {
             const data = await window.api("/v0/elo/history");
             history = data && data.data ? data.data.slice().reverse() : [];
@@ -94,7 +115,7 @@
     }
 
     async function handlePK(side) {
-        if (!pair) return;
+        if (!pair || refreshing) return;
         if (pkState === "idle") {
             pkState = side;
             return;
@@ -219,6 +240,7 @@
             <button
                 type="button"
                 onclick={loadPair}
+                disabled={refreshing}
                 class="wb-btn wb-btn-outline wb-btn-xs ml-2"
                 style="--wb-control-bg:transparent"
             >
@@ -237,11 +259,15 @@
         {:else}
             <div
                 id="pk-area"
-                class="flex gap-2 mb-6"
+                class="flex gap-2 mb-6 transition-opacity duration-150 {switching
+                    ? 'opacity-0'
+                    : refreshing
+                      ? 'opacity-60'
+                      : ''}"
                 class:pk-picked={pkState !== "idle"}
                 style="min-height: 240px"
             >
-                {#each ["left", "right"] as side, i}
+                {#each ["left", "right"] as side, i (pair[i].id + ":" + side)}
                     {@const item = pair[i]}
                     {@const winner = pkState === side}
                     {@const loser = pkState !== "idle" && pkState !== side}
