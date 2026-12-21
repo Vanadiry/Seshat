@@ -275,14 +275,12 @@
 {/snippet}
 
 <div id="search-area" style="margin-top:{started ? '0' : '25vh'}">
-    <div
-        class="flex items-stretch bg-input border border-bord-strong rounded-card overflow-hidden focus-within:border-pink transition-colors"
-    >
+    <div class="flex items-stretch gap-2">
         <!-- svelte-ignore a11y_autofocus -->
         <input
             id="q"
             placeholder={window.wb.t("search.placeholder")}
-            class="flex-1 px-4 py-3 bg-transparent text-base outline-none border-0 min-w-0"
+            class="wb-input wb-input-lg flex-1 min-w-0"
             autofocus
             bind:value={keyword}
             onkeydown={(e) => {
@@ -292,7 +290,7 @@
         <button
             type="button"
             onclick={doSearch}
-            class="bg-pink-solid text-white font-semibold cursor-pointer border-0 hover:opacity-90 shrink-0 py-3"
+            class="bg-pink-solid text-white font-semibold cursor-pointer border-0 hover:opacity-90 shrink-0 h-10 rounded-control"
             style="width: 72px"
         >
             {window.wb.t("nav.search")}
