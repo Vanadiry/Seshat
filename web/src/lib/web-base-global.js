@@ -13,8 +13,8 @@ wb.configure({
     defaultColor: "default",
     colors: ["default", "miku"]
   },
-  t(key, params) {
-    return window.t ? window.t(key, params) : key;
+  t(key) {
+    return key;
   },
   openUrl(url) {
     if (window.openUrl) window.openUrl(url);
@@ -77,5 +77,13 @@ window.getThemePreference = wb.getThemePreference;
 window.setThemeColorPreference = wb.setThemeColorPreference;
 window.getThemeColorPreference = wb.getThemeColorPreference;
 window.disposeTheme = wb.disposeTheme;
+
+window.initI18n = wb.initI18n;
+window.loadLocale = wb.loadLocale;
+window.fetchLocaleFile = wb.fetchLocaleFile;
+window.setI18nMessages = wb.setI18nMessages;
+window.getI18nReady = wb.getI18nReady;
+window.getLocale = wb.getLocale;
+window.flattenI18n = wb.flattenI18n;
 
 wb.initTheme();

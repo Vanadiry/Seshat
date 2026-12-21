@@ -8,6 +8,8 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "close": "Close",
+    "collapse": "Collapse",
+    "expand": "Expand",
     "copy": "Copy",
     "copied": "Copied",
     "copyFailed": "Copy failed",
