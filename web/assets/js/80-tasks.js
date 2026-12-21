@@ -12,15 +12,15 @@ function startProgress(taskId, label) {
     var taskLabel = label || "";
     _dispatchTaskEvent("seshat:task-start", { id: taskId, label: taskLabel });
     var bodyHTML = '<div id="pb-detail" class="text-xs"></div>';
-    var t = _makeToast(
-        label || MSG.progressConnecting,
-        bodyHTML,
-        "bg-toast-progress",
-        "bg-toast-progress/80",
-        0,
-        true,
-        false
-    );
+    var t = window.wb.createToast({
+        title: label || MSG.progressConnecting,
+        body: bodyHTML,
+        titleClass: "bg-toast-progress",
+        bodyClass: "bg-toast-progress/80",
+        duration: 0,
+        replace: true,
+        closable: false
+    });
     // 管理数据页显示任务遮罩时隐藏该 Toast，其他页面正常显示
     t.el.classList.add("toast-task");
 
@@ -48,7 +48,11 @@ function startProgress(taskId, label) {
         }
         t.setProgress(100);
         if (detail) detail.textContent = detailText;
-        t.update(taskLabel, null, head, body);
+        t.update({
+            title: taskLabel,
+            titleClass: head,
+            bodyClass: body
+        });
         t.addClose();
         cancelBtn.remove();
         if (evt) evt.close();
@@ -104,7 +108,7 @@ function startProgress(taskId, label) {
         if (d.step === "start") return;
         var title = taskLabel;
         if (d.phase && d.phases) title += " " + d.phase + "/" + d.phases;
-        if (title !== taskLabel || (d.label && !label)) t.update(title);
+        if (title !== taskLabel || (d.label && !label)) t.update({ title: title });
 
         if (typeof d.percent === "number") {
             t.setProgress(d.percent);

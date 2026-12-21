@@ -75,25 +75,23 @@ function showConfigWarn() {
         title = MSG.configWarnBothTitle;
         body = MSG.configWarnBothBody;
     }
-    _configWarnToast = _makeToast(
-        title,
-        body,
-        "bg-toast-warning",
-        "bg-toast-warning/80",
-        0,
-        false
-    );
-    // 常驻提示不参与后续 toast 的替换
-    _currentToast = null;
+    _configWarnToast = window.wb.createToast({
+        title: title,
+        body: body,
+        titleClass: "bg-toast-warning",
+        bodyClass: "bg-toast-warning/80",
+        duration: 0,
+        replace: false
+    });
 }
 
 // 连接失败时更新常驻提示，没有提示时退回普通警告
 function showConfigFailure() {
     if (_configWarnToast && !_configWarnToast.closed()) {
-        _configWarnToast.update(
-            MSG.configWarnFailedTitle,
-            MSG.configWarnFailedBody
-        );
+        _configWarnToast.update({
+            title: MSG.configWarnFailedTitle,
+            body: MSG.configWarnFailedBody
+        });
         return true;
     }
     showWarn(
