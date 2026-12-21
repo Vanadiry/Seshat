@@ -32,68 +32,82 @@ window.i18nReady.then(function () {
     if (p === "/manage") return window.wb.t("nav.manage");
     return "";
   }
-  function navCls(href) {
+  function isActive(href) {
     var p = path;
     if (p === "/subject") p = "/";
     else if (p === "/character") p = "/characters";
     else if (p === "/person") p = "/persons";
     else if (p === "/tag") p = "/tags";
-    if (href === "/" && p === "/") return "bg-active text-text";
-    if (href !== "/" && p.startsWith(href)) return "bg-active text-text";
-    return "hover:bg-active hover:text-text";
+    if (href === "/" && p === "/") return true;
+    return href !== "/" && p.startsWith(href);
+  }
+  function navCls(href) {
+    return "wb-btn wb-btn-ghost" + (isActive(href) ? " is-active" : "");
   }
 
   tb.style.cssText = "position:sticky;top:0;z-index:50";
   var navStyle = navCls;
   tb.innerHTML = `
-    <div class="bg-surface-raised border-b border-bord">
-      <div class="max-w-[1200px] mx-auto px-4 md:px-6 flex items-center gap-2 md:gap-3 h-12 relative overflow-x-auto">
-        <h1 class="text-lg font-bold shrink-0"><a href="/" class="no-underline">Seshat</a></h1>
-        <button id="nav-menu-btn" type="button" class="md:hidden flex items-center gap-1 min-w-0 px-2 py-2 rounded-control border-0 bg-transparent text-text cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink" aria-expanded="false" aria-controls="nav-menu" aria-label="${window.wb.t("nav.openMenu")}">
-          <span id="nav-menu-label" class="text-sm truncate">${sectionName(path) || window.wb.t("nav.menu")}</span>
-          <img id="nav-menu-chevron" src="/assets/svg/chevron-down.svg" alt="" draggable="false" class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted">
-        </button>
-        <nav class="hidden md:flex gap-1 ml-2 items-center">
-          <a href="/" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/")}">${window.wb.t("nav.anime")}</a>
-          <a href="/characters" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/characters")}">${window.wb.t("nav.characters")}</a>
-          <a href="/persons" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/persons")}">${window.wb.t("nav.persons")}</a>
-          <a href="/tags" data-feature="tags" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/tags")}">${window.wb.t("nav.tags")}</a>
-          <a href="/stats" data-feature="stats" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/stats")}">${window.wb.t("nav.stats")}</a>
-        </nav>
-        <div class="flex-1"></div>
-        <nav class="hidden md:flex gap-1 items-center">
-          <a href="/rating" data-feature="elo" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/rating")}">${window.wb.t("nav.rating")}</a>
-          <a href="/search" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/search")}">${window.wb.t("nav.search")}</a>
-          <a href="/settings" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/settings")}">${window.wb.t("nav.settings")}</a>
-          <a id="btn-fetch" href="/manage" data-feature-all="fetch,task" class="no-underline px-3 py-1.5 rounded-control text-sm ${navStyle("/manage")}">${window.wb.t("nav.manage")}</a>
-        </nav>
-        <a href="/search" class="md:hidden shrink-0 px-3 py-2 rounded-control text-sm text-text hover:bg-active no-underline" aria-label="${window.wb.t("nav.search")}" title="${window.wb.t("nav.search")}">${window.wb.t("nav.search")}</a>
-        <button type="button" class="relative group w-9 h-9 md:w-8 md:h-8 shrink-0 flex items-center justify-center cursor-pointer rounded-control border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink" aria-label="${window.wb.t("nav.refresh")}" onclick="location.reload()">
-          <img alt="" id="user-avatar" src="" class="w-8 h-8 rounded-control object-cover bg-surface shrink-0" style="display:none">
-          <div id="user-placeholder" class="w-8 h-8 rounded-control shrink-0" style="background:linear-gradient(135deg,#ff6b6b,#feca57,#48dbfb,#ff9ff3,#54a0ff);background-size:300% 300%;animation:rainbow 3s ease infinite"></div>
-          <span class="pointer-events-none absolute inset-0 rounded-control bg-black/45 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity flex items-center justify-center">
-            <img src="/assets/svg/refresh.svg" alt="" draggable="false" class="w-4 h-4">
-          </span>
-        </button>
-        <button type="button" id="header-collapse-btn" class="header-collapse-btn w-9 h-9 shrink-0 cursor-pointer rounded-control border-0 bg-transparent p-0 text-sub hover:text-text hover:bg-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink" aria-label="${window.wb.t("nav.collapseHeader")}" title="${window.wb.t("nav.collapseHeader")}">
-          <img src="/assets/svg/chevron-down.svg" alt="" draggable="false" class="w-4 h-4 icon-svg-muted" style="transform:rotate(180deg)">
-        </button>
+    <div class="bg-surface-raised border-b border-bord-light">
+      <div class="wb-topbar-inner relative">
+        <div class="wb-topbar-group">
+          <h1 class="text-lg font-bold shrink-0"><a href="/" class="no-underline">Seshat</a></h1>
+        </div>
+        <div class="hidden md:block">
+          <nav class="wb-topbar-group">
+            <a href="/" class="${navStyle("/")}">${window.wb.t("nav.anime")}</a>
+            <a href="/characters" class="${navStyle("/characters")}">${window.wb.t("nav.characters")}</a>
+            <a href="/persons" class="${navStyle("/persons")}">${window.wb.t("nav.persons")}</a>
+            <a href="/tags" data-feature="tags" class="${navStyle("/tags")}">${window.wb.t("nav.tags")}</a>
+            <a href="/stats" data-feature="stats" class="${navStyle("/stats")}">${window.wb.t("nav.stats")}</a>
+          </nav>
+        </div>
+        <div class="wb-topbar-spacer"></div>
+        <div class="hidden md:block">
+          <nav class="wb-topbar-group">
+            <a href="/rating" data-feature="elo" class="${navStyle("/rating")}">${window.wb.t("nav.rating")}</a>
+            <a href="/search" class="${navStyle("/search")}">${window.wb.t("nav.search")}</a>
+            <a href="/settings" class="${navStyle("/settings")}">${window.wb.t("nav.settings")}</a>
+            <a id="btn-fetch" href="/manage" data-feature-all="fetch,task" class="${navStyle("/manage")}">${window.wb.t("nav.manage")}</a>
+          </nav>
+        </div>
+        <span class="md:hidden min-w-0">
+          <button id="nav-menu-btn" type="button" class="wb-btn wb-btn-ghost min-w-0" style="flex-shrink:1" aria-expanded="false" aria-controls="nav-menu" aria-label="${window.wb.t("nav.openMenu")}">
+            <span id="nav-menu-label" class="text-sm truncate">${sectionName(path) || window.wb.t("nav.menu")}</span>
+            <img id="nav-menu-chevron" src="/assets/svg/chevron-down.svg" alt="" draggable="false" class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted">
+          </button>
+        </span>
+        <span class="md:hidden shrink-0">
+          <a href="/search" class="wb-btn wb-btn-ghost" aria-label="${window.wb.t("nav.search")}" title="${window.wb.t("nav.search")}">${window.wb.t("nav.search")}</a>
+        </span>
+        <div class="wb-topbar-group">
+          <button type="button" class="wb-btn wb-btn-ghost wb-btn-square" aria-label="${window.wb.t("nav.refresh")}" title="${window.wb.t("nav.refresh")}" onclick="location.reload()">
+            <img alt="" id="user-avatar" src="" class="w-8 h-8 rounded-control object-cover bg-surface shrink-0" style="display:none">
+            <div id="user-placeholder" class="w-8 h-8 rounded-control shrink-0" style="background:linear-gradient(135deg,#ff6b6b,#feca57,#48dbfb,#ff9ff3,#54a0ff);background-size:300% 300%;animation:rainbow 3s ease infinite"></div>
+            <span class="wb-overlay" aria-hidden="true">
+              <img src="/assets/svg/refresh.svg" alt="" draggable="false">
+            </span>
+          </button>
+          <button type="button" id="header-collapse-btn" class="header-collapse-btn wb-btn wb-btn-ghost" aria-label="${window.wb.t("nav.collapseHeader")}" title="${window.wb.t("nav.collapseHeader")}">
+            <img src="/assets/svg/chevron-down.svg" alt="" draggable="false" class="w-4 h-4 icon-svg-muted" style="transform:rotate(180deg)">
+          </button>
+        </div>
       </div>
     </div>
     <div id="nav-menu" class="hidden md:hidden absolute top-full left-0 right-0 z-50">
       <div class="max-w-[1200px] mx-auto px-3 pt-1">
         <div class="bg-surface-raised border border-bord rounded-card shadow-overlay p-2 flex flex-col gap-1">
           <div class="flex flex-wrap gap-1">
-            <a href="/" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/")}">${window.wb.t("nav.anime")}</a>
-            <a href="/characters" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/characters")}">${window.wb.t("nav.characters")}</a>
-            <a href="/persons" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/persons")}">${window.wb.t("nav.persons")}</a>
-            <a href="/tags" data-feature="tags" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/tags")}">${window.wb.t("nav.tags")}</a>
-            <a href="/stats" data-feature="stats" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/stats")}">${window.wb.t("nav.stats")}</a>
+            <a href="/" class="${navStyle("/")}">${window.wb.t("nav.anime")}</a>
+            <a href="/characters" class="${navStyle("/characters")}">${window.wb.t("nav.characters")}</a>
+            <a href="/persons" class="${navStyle("/persons")}">${window.wb.t("nav.persons")}</a>
+            <a href="/tags" data-feature="tags" class="${navStyle("/tags")}">${window.wb.t("nav.tags")}</a>
+            <a href="/stats" data-feature="stats" class="${navStyle("/stats")}">${window.wb.t("nav.stats")}</a>
           </div>
           <div class="flex flex-wrap gap-1 pt-1 border-t border-bord-light">
-            <a href="/rating" data-feature="elo" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/rating")}">${window.wb.t("nav.rating")}</a>
-            <a href="/settings" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/settings")}">${window.wb.t("nav.settings")}</a>
-            <a href="/manage" data-feature-all="fetch,task" class="no-underline px-3 py-2.5 rounded-control text-sm ${navStyle("/manage")}">${window.wb.t("nav.manage")}</a>
+            <a href="/rating" data-feature="elo" class="${navStyle("/rating")}">${window.wb.t("nav.rating")}</a>
+            <a href="/settings" class="${navStyle("/settings")}">${window.wb.t("nav.settings")}</a>
+            <a href="/manage" data-feature-all="fetch,task" class="${navStyle("/manage")}">${window.wb.t("nav.manage")}</a>
           </div>
         </div>
       </div>

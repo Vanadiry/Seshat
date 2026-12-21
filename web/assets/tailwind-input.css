@@ -297,7 +297,6 @@ html.light[data-theme-color="miku"] {
 
 /* 吸顶高度，页面内容统一避开顶栏 */
 :root {
-  --topbar-h: 48px;
   --detail-header-h: calc(var(--topbar-h) * 2);
   --sticky-gap: 16px;
 }
@@ -307,7 +306,7 @@ html.light[data-theme-color="miku"] {
 #topbar:empty {
   min-height: var(--topbar-h);
   background: var(--c-surface-raised);
-  border-bottom: 1px solid var(--c-bord);
+  border-bottom: 1px solid var(--c-bord-light);
 }
 
 /* 上游 ID 添加后的闪烁反馈 */
