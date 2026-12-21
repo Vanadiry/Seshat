@@ -72,7 +72,8 @@
                         subjects: d.counts.subjects,
                         characters: d.counts.characters,
                         persons: d.counts.persons,
-                        images: d.counts.images
+                        images: d.counts.images,
+                        photos: d.counts.photos || 0
                     })
                 );
             }
