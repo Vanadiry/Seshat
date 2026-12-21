@@ -652,7 +652,10 @@
     "cleanOrphansConfirm": "The following orphaned data will be removed:\nSubjects: {subjects}\nSubject images: {subject_images}\nCharacters: {characters}\nCharacter images: {character_images}\nCharacter album photos: {character_photos}\nPersons: {persons}\nPerson images: {person_images}\nPerson album photos: {person_photos}\nAlbum JSON without images: {album_json}\nEmpty directories: {empty_dirs}\nTemp files: {temp_files}\n\nThis action cannot be undone.",
     "cleanOrphansScanning": "Scanning orphaned data...",
     "cleanOrphansCleaning": "Cleaning orphaned data...",
-    "cleanOrphansNone": "No orphaned data found"
+    "cleanOrphansNone": "No orphaned data found",
+    "cleanOrphansPreScan": "Orphaned data will be scanned first; nothing will be cleaned yet.",
+    "cleanOrphansStartScan": "Start Scan",
+    "stopScan": "Stop Scan"
   },
   "tracker": {
     "none": "No Trackers, {hint}",

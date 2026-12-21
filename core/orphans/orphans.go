@@ -2,6 +2,7 @@
 package orphans
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -55,11 +56,22 @@ func validTrackerName(name string) bool {
 
 // BuildPlan 扫描 Tracker 与本地数据，校验所有源 JSON 后返回清理计划
 func BuildPlan(trackerDir, dataDir string) (*Plan, error) {
+	return BuildPlanContext(context.Background(), trackerDir, dataDir)
+}
+
+// BuildPlanContext 与 BuildPlan 相同，但支持通过 context 取消扫描
+func BuildPlanContext(ctx context.Context, trackerDir, dataDir string) (*Plan, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	roots, err := loadTrackerRoots(trackerDir)
 	if err != nil {
 		return nil, err
 	}
-	if err := validateJSONUnder(store.Dir(dataDir)); err != nil {
+	if err := validateJSONUnder(ctx, store.Dir(dataDir)); err != nil {
 		return nil, err
 	}
 
@@ -71,6 +83,9 @@ func BuildPlan(trackerDir, dataDir string) (*Plan, error) {
 	keepCharacters := map[int]bool{}
 	keepPersons := map[int]bool{}
 	for _, id := range sortedIDs(subjects) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		dir := subjects[id]
 		if !roots[id] {
 			plan.removeDirs = append(plan.removeDirs, dir)
@@ -85,6 +100,9 @@ func BuildPlan(trackerDir, dataDir string) (*Plan, error) {
 	// 角色/人物 API 目录
 	characters := scanEntityDirs(filepath.Join(apiDir, "characters"))
 	for _, id := range sortedIDs(characters) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if !keepCharacters[id] {
 			plan.removeDirs = append(plan.removeDirs, characters[id])
 			plan.Stats.Characters++
@@ -92,6 +110,9 @@ func BuildPlan(trackerDir, dataDir string) (*Plan, error) {
 	}
 	persons := scanEntityDirs(filepath.Join(apiDir, "persons"))
 	for _, id := range sortedIDs(persons) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if !keepPersons[id] {
 			plan.removeDirs = append(plan.removeDirs, persons[id])
 			plan.Stats.Persons++
@@ -109,6 +130,9 @@ func BuildPlan(trackerDir, dataDir string) (*Plan, error) {
 		{"persons", keepPersons, &plan.Stats.PersonImages},
 	}
 	for _, item := range imageKinds {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		for _, dir := range imageDirs(dataDir, item.kind) {
 			plan.collectOrphanPortraitImages(dir, item.keep, item.count)
 		}
@@ -123,6 +147,9 @@ func BuildPlan(trackerDir, dataDir string) (*Plan, error) {
 		{photos.KindCharacter, keepCharacters, &plan.Stats.CharacterPhotos},
 		{photos.KindPerson, keepPersons, &plan.Stats.PersonPhotos},
 	} {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		root := photos.KindDir(dataDir, item.kind)
 		for id, dir := range scanEntityDirs(root) {
 			if !item.keep[id] {
@@ -247,7 +274,7 @@ func parseTrackerFile(path string) ([]int, error) {
 	return nil, fmt.Errorf("invalid subjects field")
 }
 
-func validateJSONUnder(root string) error {
+func validateJSONUnder(ctx context.Context, root string) error {
 	info, err := os.Stat(root)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -261,6 +288,9 @@ func validateJSONUnder(root string) error {
 	return filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
 		}
 		if d.IsDir() || !strings.HasSuffix(strings.ToLower(d.Name()), ".json") {
 			return nil

@@ -1,6 +1,8 @@
 package server
 
 import (
+	"context"
+	"errors"
 	"net/http"
 
 	"github.com/vanadiry/seshat/core/config"
@@ -16,8 +18,11 @@ func handleOrphansPreview(cfg *config.Config) http.HandlerFunc {
 			writeError(w, r, http.StatusConflict, locales.Get("errors.taskRunning", nil))
 			return
 		}
-		plan, err := orphans.BuildPlan(cfg.TrackerDir(), cfg.DataDir())
+		plan, err := orphans.BuildPlanContext(r.Context(), cfg.TrackerDir(), cfg.DataDir())
 		if err != nil {
+			if r.Context().Err() != nil {
+				return
+			}
 			writeError(w, r, http.StatusBadRequest, err.Error())
 			return
 		}
@@ -49,8 +54,12 @@ func handleOrphansClean(cfg *config.Config) http.HandlerFunc {
 			}()
 			p.BeginPhase(1)
 			p.SendPhaseProgress(0, 1, "")
-			plan, err := orphans.BuildPlan(cfg.TrackerDir(), cfg.DataDir())
+			plan, err := orphans.BuildPlanContext(p.Context(), cfg.TrackerDir(), cfg.DataDir())
 			if err != nil {
+				if taskCanceled(p) || errors.Is(err, context.Canceled) {
+					p.Finish()
+					return
+				}
 				log.Warn("orphans scan failed", "err", err)
 				p.Send("error", 0, 0, err.Error())
 				return

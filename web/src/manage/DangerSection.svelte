@@ -9,6 +9,7 @@
     let orphanOverlay = $state(null);
     let orphanTimer = 0;
     let orphanSeq = 0;
+    let orphanScanAbort = null;
 
     async function showOrphanBusy(text) {
         const seq = ++orphanSeq;
@@ -65,15 +66,38 @@
         );
     }
 
-    async function cleanOrphans() {
+    function stopOrphanScan() {
+        const controller = orphanScanAbort;
+        orphanScanAbort = null;
+        if (controller) controller.abort();
+        clearOrphanBusy();
+    }
+
+    function cleanOrphans() {
+        window.confirmDialog(
+            window.wb.t("danger.cleanOrphansPreScan"),
+            startOrphanScan,
+            {
+                title: window.wb.t("danger.cleanOrphans"),
+                okText: window.wb.t("danger.cleanOrphansStartScan")
+            }
+        );
+    }
+
+    async function startOrphanScan() {
+        const controller = new AbortController();
+        orphanScanAbort = controller;
         await showOrphanBusy(window.wb.t("danger.cleanOrphansScanning"));
+        if (controller.signal.aborted) return;
         try {
             const res = await fetch(API_BASE + "/v0/orphans/preview", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: "{}"
+                body: "{}",
+                signal: controller.signal
             });
             const d = await window.readJSON(res);
+            if (orphanScanAbort === controller) orphanScanAbort = null;
             clearOrphanBusy();
             if (!res.ok || !d) {
                 window.showError(window.errText(d, res.status));
@@ -125,7 +149,9 @@
                 }
             );
         } catch (e) {
+            if (orphanScanAbort === controller) orphanScanAbort = null;
             clearOrphanBusy();
+            if (e && e.name === "AbortError") return;
             window.showError(e && e.message ? e.message : String(e));
         }
     }
@@ -211,6 +237,13 @@
             <p class="progress-status flex items-center justify-center gap-2">
                 <span class="spin"></span>{orphanBusy}
             </p>
+            <button
+                type="button"
+                onclick={stopOrphanScan}
+                class="wb-btn wb-btn-danger-outline progress-cancel"
+            >
+                {window.wb.t("danger.stopScan")}
+            </button>
         </div>
     </div>
 {/if}
