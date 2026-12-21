@@ -269,24 +269,17 @@
 </script>
 
 {#snippet prefRow(d)}
-    <div
-        class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-within:bg-active"
-    >
-        <div class="min-w-0">
-            <div class="text-sm text-text truncate" title={d.label}>
-                {d.label}
-            </div>
-            <div class="text-[11px] text-sub truncate mt-0.5" title={d.key}>
-                {d.key}
-            </div>
+    <div class="wb-kv-row focus-within:bg-active">
+        <div class="wb-kv-key">
+            <div class="wb-kv-label" title={d.label}>{d.label}</div>
+            <div class="wb-kv-sub" title={d.key}>{d.key}</div>
         </div>
         {#if d.choices}
-            <span class="select-wrap w-full min-w-0">
+            <span class="wb-select w-full min-w-0">
                 <select
                     id={"f-" + d.key}
                     value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
                     onchange={(e) => setPref(d.key, e.currentTarget.value)}
-                    class="custom-select w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 >
                     {#each d.choices as c}
                         <option value={c.k}>{c.l}</option>
@@ -298,7 +291,7 @@
                 id={"f-" + d.key}
                 value={prefs[d.key] !== undefined ? prefs[d.key] : ""}
                 oninput={(e) => setPref(d.key, e.currentTarget.value)}
-                class="w-full min-w-0 px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                class="wb-input w-full min-w-0"
             />
         {/if}
     </div>
@@ -327,15 +320,18 @@
                             outer="mt-6 mb-3 first:mt-0"
                             label="text-sm"
                         />
-                        {#each defs as d}
-                            {@render prefRow(d)}
-                        {/each}
+                        <div class="wb-kv-list">
+                            {#each defs as d}
+                                {@render prefRow(d)}
+                            {/each}
+                        </div>
                     {/each}
                     <button
                         type="button"
                         onclick={saveSettings}
                         disabled={saving}
-                        class="w-full mt-6 px-4 py-2.5 rounded-card bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-default"
+                        class="wb-btn wb-btn-primary wb-btn-lg mt-6"
+                        style="--wb-btn-width:100%"
                     >
                         {window.wb.t("settings.save")}
                     </button>
@@ -361,51 +357,46 @@
                         outer="mt-6 mb-3 first:mt-0"
                         label="text-sm"
                     />
-                    {#each sec.keys as k}
-                        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                        <div
-                            class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-3 py-1.5 px-2 -mx-2 rounded-control transition-colors duration-200 hover:bg-active focus-visible:bg-active"
-                            tabindex="0"
-                        >
-                            <div class="min-w-0">
-                                <div
-                                    class="text-sm text-text truncate"
-                                    title={sec.labels[k] || k}
-                                >
-                                    {sec.labels[k] || k}
+                    <div class="wb-kv-list">
+                        {#each sec.keys as k}
+                            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                            <div class="wb-kv-row" tabindex="0">
+                                <div class="wb-kv-key">
+                                    <div
+                                        class="wb-kv-label"
+                                        title={sec.labels[k] || k}
+                                    >
+                                        {sec.labels[k] || k}
+                                    </div>
+                                    <div class="wb-kv-sub" title={k}>{k}</div>
                                 </div>
                                 <div
-                                    class="text-[11px] text-sub truncate mt-0.5"
-                                    title={k}
+                                    class="wb-kv-value"
+                                    title={config[k]
+                                        ? String(config[k])
+                                        : k === "data_home"
+                                          ? shortenHomePath(
+                                                window.SESHAT_HOME ||
+                                                    "~/.vSoft/Seshat"
+                                            ) + "/data"
+                                          : ""}
                                 >
-                                    {k}
-                                </div>
-                            </div>
-                            <div
-                                class="min-w-0 text-sm text-text font-mono text-right truncate"
-                                title={config[k]
-                                    ? String(config[k])
-                                    : k === "data_home"
-                                      ? shortenHomePath(
+                                    {#if config[k]}
+                                        {String(config[k])}
+                                    {:else if k === "data_home"}
+                                        {shortenHomePath(
                                             window.SESHAT_HOME ||
                                                 "~/.vSoft/Seshat"
-                                        ) + "/data"
-                                      : ""}
-                            >
-                                {#if config[k]}
-                                    {String(config[k])}
-                                {:else if k === "data_home"}
-                                    {shortenHomePath(
-                                        window.SESHAT_HOME || "~/.vSoft/Seshat"
-                                    ) + "/data"}
-                                {:else}
-                                    <span class="italic text-sub">
-                                        {window.wb.t("settings.notSet")}
-                                    </span>
-                                {/if}
+                                        ) + "/data"}
+                                    {:else}
+                                        <span class="wb-kv-empty">
+                                            {window.wb.t("settings.notSet")}
+                                        </span>
+                                    {/if}
+                                </div>
                             </div>
-                        </div>
-                    {/each}
+                        {/each}
+                    </div>
                 {/each}
             </div>
         </div>
@@ -427,9 +418,7 @@
                             </span>
                         {/if}
                         {#if about.version && (about.license || about.repository)}
-                            <span
-                                class="wb-footer-separator"
-                                aria-hidden="true"
+                            <span class="wb-footer-separator" aria-hidden="true"
                             ></span>
                         {/if}
                         {#if about.license}
@@ -440,9 +429,7 @@
                             </span>
                         {/if}
                         {#if about.license && about.repository}
-                            <span
-                                class="wb-footer-separator"
-                                aria-hidden="true"
+                            <span class="wb-footer-separator" aria-hidden="true"
                             ></span>
                         {/if}
                         {#if about.repository}
@@ -458,9 +445,7 @@
                             </a>
                         {/if}
                         {#if about.version || about.license || about.repository}
-                            <span
-                                class="wb-footer-separator"
-                                aria-hidden="true"
+                            <span class="wb-footer-separator" aria-hidden="true"
                             ></span>
                         {/if}
                         <button

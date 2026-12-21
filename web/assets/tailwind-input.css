@@ -425,30 +425,6 @@ html {
   }
 }
 
-/* 下拉框箭头，复用同一 SVG，通过 mask 跟随主题颜色 */
-.select-wrap {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-}
-.select-wrap select {
-  appearance: none;
-  padding-right: 28px;
-}
-.select-wrap::after {
-  content: "";
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  transform: translateY(-50%);
-  background-color: var(--c-sub);
-  -webkit-mask: url("/assets/svg/chevron-down.svg") center / contain no-repeat;
-  mask: url("/assets/svg/chevron-down.svg") center / contain no-repeat;
-  pointer-events: none;
-}
-
 /* 管理数据页任务遮罩显示时隐藏对应的进度 Toast */
 body.task-overlay-active .toast-task {
   display: none;
