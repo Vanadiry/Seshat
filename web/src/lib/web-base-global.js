@@ -45,3 +45,7 @@ window.highlightLinkHost = wb.highlightLinkHost;
 window.modalLinkRow = wb.modalLinkRow;
 window.externalUrlModal = wb.externalUrlModal;
 window.openExternalUrl = wb.openExternalUrl;
+
+window.loadLicenses = wb.loadLicenses;
+window.clearLicensesCache = wb.clearLicensesCache;
+window.openLicensesModal = wb.openLicensesModal;
