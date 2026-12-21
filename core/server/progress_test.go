@@ -48,7 +48,7 @@ func TestSplitPhaseRanges(t *testing.T) {
 }
 
 func TestFetchPhasePlan(t *testing.T) {
-	withImages := fetchPhasePlan(true)
+	withImages := fetchPhasePlan(true, false)
 	if len(withImages) != 5 {
 		t.Fatalf("阶段数应为 5，实际为 %d", len(withImages))
 	}
@@ -61,9 +61,16 @@ func TestFetchPhasePlan(t *testing.T) {
 			t.Fatalf("其余阶段应平均分配: %v", withImages)
 		}
 	}
-	withoutImages := fetchPhasePlan(false)
+	withoutImages := fetchPhasePlan(false, false)
 	if len(withoutImages) != 2 || withoutImages[0].Start != 0 || withoutImages[0].End != 95 {
 		t.Fatalf("无图片阶段应为 0 到 95 再到 100，实际为 %v", withoutImages)
+	}
+	withAlbums := fetchPhasePlan(true, true)
+	if len(withAlbums) != 7 {
+		t.Fatalf("带相册阶段数应为 7，实际为 %d", len(withAlbums))
+	}
+	if withAlbums[5].Name != "下载角色相册图片" || withAlbums[6].Name != "重建索引" {
+		t.Fatalf("相册阶段名称不对: %v", withAlbums)
 	}
 }
 

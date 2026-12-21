@@ -11,6 +11,7 @@ import (
 	"github.com/vanadiry/seshat/core/fetch"
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/core/photos"
 	"github.com/vanadiry/seshat/core/store"
 	"github.com/vanadiry/seshat/locales"
 )
@@ -28,14 +29,19 @@ const (
 	fetchImagesNone      = "none"
 	fetchImagesFill      = "fill"
 	fetchImagesOverwrite = "overwrite"
+
+	fetchAlbumNone      = "none"
+	fetchAlbumFill      = "fill"
+	fetchAlbumOverwrite = "overwrite"
 )
 
 type fetchRequest struct {
-	Source string   `json:"source"`
-	Names  []string `json:"names"`
-	IDs    []int    `json:"ids"`
-	JSON   string   `json:"json"`
-	Images string   `json:"images"`
+	Source         string   `json:"source"`
+	Names          []string `json:"names"`
+	IDs            []int    `json:"ids"`
+	JSON           string   `json:"json"`
+	Images         string   `json:"images"`
+	CharacterAlbum string   `json:"character_album"`
 }
 
 func (r *fetchRequest) validate() error {
@@ -71,6 +77,11 @@ func (r *fetchRequest) validate() error {
 	case fetchImagesNone, fetchImagesFill, fetchImagesOverwrite:
 	default:
 		return fmt.Errorf("%s", locales.Get("errors.imagesInvalid", nil))
+	}
+	switch r.CharacterAlbum {
+	case "", fetchAlbumNone, fetchAlbumFill, fetchAlbumOverwrite:
+	default:
+		return fmt.Errorf("%s", locales.Get("errors.characterAlbumInvalid", nil))
 	}
 	return nil
 }
@@ -146,13 +157,22 @@ func serveFetchRequest(w http.ResponseWriter, r *http.Request, cfg *config.Confi
 	writeJSON(w, resp)
 }
 
-func fetchPhasePlan(withImages bool) []phaseSpec {
-	var specs []phaseSpec
+func fetchPhasePlan(withImages, withAlbums bool) []phaseSpec {
+	names := []string{locales.Get("progress.fetchSubjects", nil)}
 	if withImages {
-		specs = splitPhaseRanges(0, 95, locales.Get("progress.fetchSubjects", nil), locales.Get("progress.downloadSubjectImages", nil), locales.Get("progress.downloadCharacterImages", nil), locales.Get("progress.downloadPersonImages", nil))
-	} else {
-		specs = splitPhaseRanges(0, 95, locales.Get("progress.fetchSubjects", nil))
+		names = append(names,
+			locales.Get("progress.downloadSubjectImages", nil),
+			locales.Get("progress.downloadCharacterImages", nil),
+			locales.Get("progress.downloadPersonImages", nil),
+		)
 	}
+	if withAlbums {
+		names = append(names,
+			locales.Get("progress.fetchCharacterAlbums", nil),
+			locales.Get("progress.downloadCharacterAlbums", nil),
+		)
+	}
+	specs := splitPhaseRanges(0, 95, names...)
 	return append(specs, phaseSpec{Name: locales.Get("progress.rebuildIndex", nil), Start: 95, End: 100})
 }
 
@@ -162,6 +182,9 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 	}
 	if err := req.validate(); err != nil {
 		return nil, http.StatusBadRequest, err
+	}
+	if req.CharacterAlbum != "" && req.CharacterAlbum != fetchAlbumNone && cfg.Upstream.NextBaseURL == "" {
+		return nil, http.StatusBadRequest, fmt.Errorf("%s", locales.Get("errors.nextBaseURLMissing", nil))
 	}
 	ids, err := resolveFetchIDs(cfg, dd, req)
 	if err != nil {
@@ -175,7 +198,8 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 	}
 
 	p := newProgress(100, "fetch", locales.Get("progress.fetchData", nil))
-	p.SetPlan(fetchPhasePlan(req.Images != fetchImagesNone))
+	withAlbums := req.CharacterAlbum == fetchAlbumFill || req.CharacterAlbum == fetchAlbumOverwrite
+	p.SetPlan(fetchPhasePlan(req.Images != fetchImagesNone, withAlbums))
 	log.Info("unified fetch", "source", req.Source, "count", len(ids), "json", req.JSON, "images", req.Images)
 	go func() {
 		defer p.Finish()
@@ -206,6 +230,21 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 			} else {
 				fetch.DownloadImagesScoped(dd, taskBg, p, 2, ids, cfg.Server.ConcurrencyImage)
 			}
+		}
+
+		if taskCanceled(p) {
+			return
+		}
+		if withAlbums {
+			charIDs := fetch.CollectCharacterIDs(dd, ids)
+			albumBase := 2
+			if req.Images != fetchImagesNone {
+				albumBase += 3
+			}
+			nextBg := bangumi.NewClient(cfg.Upstream.UserAgent, cfg.Upstream.NextBaseURL, func() string {
+				return cfg.Access.Token
+			}, cfg.ProxyURL()).WithContext(p.Context())
+			fetch.SyncAlbums(charIDs, photos.KindCharacter, nextBg, dd, p, req.CharacterAlbum, albumBase, cfg.Server.ConcurrencyInfo, cfg.Server.ConcurrencyImage)
 		}
 
 		if taskCanceled(p) {
