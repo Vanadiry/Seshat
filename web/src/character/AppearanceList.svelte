@@ -1,6 +1,7 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
     import { imgFallback } from "../lib/img.js";
+    import Pager from "../lib/Pager.svelte";
 
     let { items = [], id = "" } = $props();
 
@@ -160,31 +161,18 @@
             </div>
         {/each}
         {#if items.length > 10}
-            <div class="mt-3 text-center">
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.wb.t("common.totalEntries", {
-                        count: items.length
-                    })}
-                </span>
-                {#if visible.length < items.length}
-                    <button
-                        type="button"
-                        onclick={() => (showing += 10)}
-                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >
-                        {window.wb.t("common.showMore")}
-                    </button>
-                    {#if items.length - visible.length > 10}
-                        <button
-                            type="button"
-                            onclick={() => (showing = items.length)}
-                            class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                        >
-                            {window.wb.t("common.showAll")}
-                        </button>
-                    {/if}
-                {/if}
-            </div>
+            <Pager
+                class="mt-3"
+                text={window.wb.t("common.totalEntries", {
+                    count: items.length
+                })}
+                onMore={visible.length < items.length
+                    ? () => (showing += 10)
+                    : null}
+                onAll={items.length - visible.length > 10
+                    ? () => (showing = items.length)
+                    : null}
+            />
         {/if}
     </div>
 {/if}

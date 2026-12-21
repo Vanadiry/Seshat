@@ -1,4 +1,5 @@
 <script>
+    import Pager from "../lib/Pager.svelte";
     import { get } from "svelte/store";
     import { API_BASE, fetchIds, fetchSource, splitIDs } from "./store.js";
 
@@ -194,13 +195,11 @@
                 </div>
             {/each}
             {#if items.length < total}
-                <button
-                    type="button"
-                    onclick={() => search(true)}
-                    class="h-8 w-full px-4 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                >
-                    {window.wb.t("upstream.loadMore")}
-                </button>
+                <Pager
+                    class="mt-1"
+                    onMore={() => search(true)}
+                    moreLabel={window.wb.t("upstream.loadMore")}
+                />
             {/if}
         </div>
     </section>

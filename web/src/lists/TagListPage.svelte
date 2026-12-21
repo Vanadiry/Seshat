@@ -1,4 +1,5 @@
 <script>
+    import Pager from "../lib/Pager.svelte";
     let items = $state([]);
     let loading = $state(true);
     let blocked = $state(false);
@@ -51,39 +52,20 @@
                 </a>
             {/each}
         </div>
-        <div id="pager" class="mt-6 text-center">
-            {#if items.length <= 200}
-                <span
-                    class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
-                >
-                    {window.wb.t("lists.tagsTotal", { count: items.length })}
-                </span>
-            {:else}
-                <span
-                    class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
-                >
-                    {window.wb.t("lists.tagsShowing", {
-                        shown: visible.length,
-                        total: items.length
-                    })}
-                </span>
-                {#if visible.length < items.length}
-                    <button
-                        type="button"
-                        onclick={() => (showing += 200)}
-                        class="wb-btn wb-btn-outline wb-btn-xs md:ml-3"
-                    >
-                        {window.wb.t("common.showMore")}
-                    </button>
-                    <button
-                        type="button"
-                        onclick={() => (showing = items.length)}
-                        class="wb-btn wb-btn-outline wb-btn-xs md:ml-2"
-                    >
-                        {window.wb.t("common.showAll")}
-                    </button>
-                {/if}
-            {/if}
-        </div>
+        <Pager
+            id="pager"
+            text={items.length <= 200
+                ? window.wb.t("lists.tagsTotal", { count: items.length })
+                : window.wb.t("lists.tagsShowing", {
+                      shown: visible.length,
+                      total: items.length
+                  })}
+            onMore={items.length > 200 && visible.length < items.length
+                ? () => (showing += 200)
+                : null}
+            onAll={items.length > 200 && visible.length < items.length
+                ? () => (showing = items.length)
+                : null}
+        />
     </div>
 {/if}

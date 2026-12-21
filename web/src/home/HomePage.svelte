@@ -1,6 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import PosterCard from "../lib/PosterCard.svelte";
+    import Pager from "../lib/Pager.svelte";
 
     let items = $state([]);
     let loading = $state(true);
@@ -229,38 +230,19 @@
             <PosterCard item={s} />
         {/each}
     </div>
-    <div id="pager" class="mt-6 text-center">
-        {#if items.length <= 100}
-            <span
-                class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
-            >
-                {window.wb.t("common.totalEntries", { count: items.length })}
-            </span>
-        {:else}
-            <span
-                class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
-            >
-                {window.wb.t("common.showingEntries", {
-                    shown: visible.length,
-                    total: items.length
-                })}
-            </span>
-            {#if visible.length < items.length}
-                <button
-                    type="button"
-                    onclick={() => (showing += 100)}
-                    class="wb-btn wb-btn-outline wb-btn-xs md:ml-3"
-                >
-                    {window.wb.t("common.showMore")}
-                </button>
-                <button
-                    type="button"
-                    onclick={() => (showing = items.length)}
-                    class="wb-btn wb-btn-outline wb-btn-xs md:ml-2"
-                >
-                    {window.wb.t("common.showAll")}
-                </button>
-            {/if}
-        {/if}
-    </div>
+    <Pager
+        id="pager"
+        text={items.length <= 100
+            ? window.wb.t("common.totalEntries", { count: items.length })
+            : window.wb.t("common.showingEntries", {
+                  shown: visible.length,
+                  total: items.length
+              })}
+        onMore={items.length > 100 && visible.length < items.length
+            ? () => (showing += 100)
+            : null}
+        onAll={items.length > 100 && visible.length < items.length
+            ? () => (showing = items.length)
+            : null}
+    />
 {/if}

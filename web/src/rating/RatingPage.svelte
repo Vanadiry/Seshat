@@ -1,6 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import { imgFallback } from "../lib/img.js";
+    import Pager from "../lib/Pager.svelte";
 
     const API_BASE = window.BACKEND_URL || "/api";
 
@@ -391,31 +392,22 @@
                     </div>
                 {/each}
             </div>
-            <div id="history-pager" class="mt-3 text-center">
-                {#if history.length > 10}
-                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        {window.wb.t("rating.showingRecords", {
-                            shown: Math.min(histShowing, history.length),
-                            total: history.length
-                        })}
-                    </span>
-                    {#if histShowing < history.length}
-                        <button
-                            type="button"
-                            onclick={showMoreHistory}
-                            class="md:ml-3 px-3 py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                        >
-                            {window.wb.t("rating.showMore")}
-                        </button>
-                    {/if}
-                {:else}
-                    <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        {window.wb.t("rating.totalRecords", {
-                            total: history.length
-                        })}
-                    </span>
-                {/if}
-            </div>
+            <Pager
+                id="history-pager"
+                class="mt-3"
+                text={history.length > 10
+                    ? window.wb.t("rating.showingRecords", {
+                          shown: Math.min(histShowing, history.length),
+                          total: history.length
+                      })
+                    : window.wb.t("rating.totalRecords", {
+                          total: history.length
+                      })}
+                onMore={history.length > 10 && histShowing < history.length
+                    ? showMoreHistory
+                    : null}
+                moreLabel={window.wb.t("rating.showMore")}
+            />
         {:else}
             <div id="history-area">
                 <div class="text-center py-6 text-sub">

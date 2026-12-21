@@ -1,6 +1,7 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
     import { imgFallback } from "../lib/img.js";
+    import Pager from "../lib/Pager.svelte";
 
     let { items = [], title = "", id = "", kind = "subjects" } = $props();
 
@@ -194,31 +195,18 @@
             </div>
         {/each}
         {#if sorted.length > 10}
-            <div class="mt-3 text-center">
-                <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.wb.t("common.totalEntries", {
-                        count: sorted.length
-                    })}
-                </span>
-                {#if visible.length < sorted.length}
-                    <button
-                        type="button"
-                        onclick={() => (showing += 10)}
-                        class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                    >
-                        {window.wb.t("common.showMore")}
-                    </button>
-                    {#if sorted.length - visible.length > 10}
-                        <button
-                            type="button"
-                            onclick={() => (showing = sorted.length)}
-                            class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
-                        >
-                            {window.wb.t("common.showAll")}
-                        </button>
-                    {/if}
-                {/if}
-            </div>
+            <Pager
+                class="mt-3"
+                text={window.wb.t("common.totalEntries", {
+                    count: sorted.length
+                })}
+                onMore={visible.length < sorted.length
+                    ? () => (showing += 10)
+                    : null}
+                onAll={sorted.length - visible.length > 10
+                    ? () => (showing = sorted.length)
+                    : null}
+            />
         {/if}
     </div>
 {/if}
