@@ -25,12 +25,12 @@
     });
 </script>
 
-<div class="card-title-hover border-t border-bord-light" style="height:104px">
+<div class="border-t border-bord-light" style="height:104px">
     <div class="flex items-center gap-3 h-full">
         <a
             {href}
             aria-label={c.name}
-            class="card-title-trigger shrink-0 rounded-control overflow-hidden bg-surface"
+            class="group/img relative shrink-0 rounded-control overflow-hidden bg-surface"
             style="width:80px;aspect-ratio:1/1"
         >
             <img
@@ -43,12 +43,16 @@
                 }}
                 class="w-full h-full object-cover object-top bg-surface"
             />
+            <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 bg-scrim-soft opacity-0 transition-opacity duration-150 group-hover/img:opacity-100 group-focus-visible/img:opacity-100"
+            ></span>
         </a>
         <div class="flex-1 min-w-0 py-2 ml-1">
             <div class="flex items-center gap-2 min-w-0">
                 <a
                     {href}
-                    class="card-title-trigger card-title-target font-semibold text-sm text-text inline-block min-w-0 truncate no-underline transition-colors"
+                    class="font-semibold text-sm text-text inline-block min-w-0 truncate no-underline transition-colors hover:text-pink focus-visible:text-pink"
                 >
                     {c.name}
                 </a>
