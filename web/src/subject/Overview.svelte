@@ -5,6 +5,7 @@
     import RatingPanel from "./RatingPanel.svelte";
     import SubjectMiniCard from "./SubjectMiniCard.svelte";
     import { imgFallback } from "../lib/img.js";
+    import { switchTab } from "./state.js";
 
     let {
         subject = {},
@@ -40,10 +41,20 @@
         (window.isRemote("/v0/subjects/" + subject.id + "/characters")
             ? window.globeIcon("w-4 h-4")
             : "") +
-            '<a href="javascript:switchTab(\'chars\')" class="text-pink text-xs ml-auto no-underline">' +
+            '<a href="?id=' +
+            subject.id +
+            '&tab=chars" data-switch-tab="chars" class="text-pink text-xs ml-auto no-underline">' +
             window.wb.t("subject.moreCharacters") +
             "</a>"
     );
+
+    function onOverviewClick(e) {
+        if (!(e.target instanceof Element)) return;
+        var link = e.target.closest("[data-switch-tab]");
+        if (!link) return;
+        e.preventDefault();
+        switchTab(link.getAttribute("data-switch-tab"));
+    }
 
     let relExtra = $derived(
         window.isRemote("/v0/subjects/" + subject.id + "/subjects")
@@ -74,6 +85,8 @@
         return list;
     });
 </script>
+
+<svelte:document onclick={onOverviewClick} />
 
 <div class="fade-in flex flex-col md:flex-row gap-6">
     <div class="w-full md:w-[260px] shrink-0">
