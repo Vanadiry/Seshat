@@ -9,10 +9,6 @@
         ["persons", window.wb.t("subject.tabStaff")]
     ];
 
-    // tab 和导出按钮共用同一套盒子样式，保证高度一致
-    const TAB_CLS =
-        "h-9 md:h-7 px-3 text-sm inline-flex items-center whitespace-nowrap";
-
     let infoOpen = $state(false);
     let infoMounted = $state(false);
     let infoClosing = $state(false);
@@ -192,7 +188,7 @@
         type="button"
         onclick={onExport}
         disabled={$subjectState.exporting}
-        class="{TAB_CLS} shrink-0 border-0 bg-transparent text-sub hover:text-text cursor-pointer disabled:opacity-50 disabled:cursor-default {cls}"
+        class="wb-btn wb-btn-underline {cls}"
         title={window.wb.t("subject.export")}
     >
         {window.wb.t("subject.exportButton")}
@@ -206,9 +202,9 @@
             href={"?id=" + $subjectState.sid + "&tab=" + key}
             id={withId ? "tab-" + key : undefined}
             onclick={(e) => goTab(key, e)}
-            class="{TAB_CLS} {$subjectState.tab === key
-                ? 'text-text border-b-2 border-pink'
-                : 'text-sub hover:text-text'} no-underline"
+            class="wb-btn wb-btn-underline {$subjectState.tab === key
+                ? 'is-active'
+                : ''}"
         >
             {label}{#if count && $subjectState.tab === key}
                 ({count}){/if}
@@ -219,23 +215,24 @@
 {#if $subjectState.subject}
     {@const subject = $subjectState.subject}
     {@const sub = window.subName(subject.name, subject.name_cn)}
-    <div
-        bind:this={headerWrap}
-        class="max-w-[1200px] mx-auto px-4 md:px-6 relative"
-    >
-        <div class="h-12 py-0 flex items-center gap-2 md:gap-3 overflow-x-auto">
+    <div bind:this={headerWrap} class="relative">
+        <div class="wb-topbar-inner">
             <a
                 href="/"
                 onclick={(e) => window.backNav(e)}
-                class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
+                class="wb-btn wb-btn-ghost wb-btn-square"
+                style="border-radius: var(--radius-pill); border-color: var(--wb-border-control)"
                 title={window.wb.t("common.back")}
+                aria-label={window.wb.t("common.back")}
             >
-                <img
-                    src="/assets/svg/back.svg"
-                    alt=""
-                    draggable="false"
-                    class="w-4 h-4 icon-svg-muted"
-                />
+                <span class="w-4 h-4 flex items-center justify-center">
+                    <img
+                        src="/assets/svg/back.svg"
+                        alt=""
+                        draggable="false"
+                        class="w-full h-full icon-svg-muted"
+                    />
+                </span>
             </a>
             {#if window.isRemote("/v0/subjects/" + $subjectState.sid)}
                 {@html window.globeIcon("w-6 h-6")}
@@ -376,15 +373,17 @@
             </span>
         </div>
 
-        <!-- 窄屏：导出按钮和 tab -->
-        <div
-            class="md:hidden h-10 flex items-center gap-2 border-t border-bord-light"
-        >
-            <span class="flex-1 flex gap-0 min-w-0 overflow-x-auto">
-                {@render tabItems(
-                    false
-                )}{#if $subjectState.showBundle}{@render exportButton("")}{/if}
-            </span>
+        <!-- 窄屏：右侧按钮和 tab 移动到次要顶栏下面 -->
+        <div class="md:hidden border-t border-bord-light">
+            <div class="wb-topbar-inner" style="--topbar-h: 40px">
+                <span class="flex-1 flex gap-0 min-w-0 overflow-x-auto">
+                    {@render tabItems(
+                        false
+                    )}{#if $subjectState.showBundle}{@render exportButton(
+                            ""
+                        )}{/if}
+                </span>
+            </div>
         </div>
 
         <!-- 名称浮层 -->

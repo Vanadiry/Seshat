@@ -74,69 +74,75 @@
 </script>
 
 {#if state.person}
-    <div
-        class="max-w-[1200px] mx-auto px-4 md:px-6 h-12 py-0 flex items-center gap-3 relative"
-    >
-        <a
-            href="/persons"
-            onclick={(e) => window.backNav(e)}
-            class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-            title={window.wb.t("common.back")}
-        >
-            <img
-                src="/assets/svg/back.svg"
-                alt=""
-                draggable="false"
-                class="w-4 h-4 icon-svg-muted"
-            />
-        </a>
-        {#if window.isRemote("/v0/persons/" + state.id)}
-            {@html window.globeIcon("w-6 h-6")}
-        {/if}
-        {#if state.person.nsfw}
-            <span
-                class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warn-bg text-warn shrink-0"
+    <div class="relative">
+        <div class="wb-topbar-inner">
+            <a
+                href="/persons"
+                onclick={(e) => window.backNav(e)}
+                class="wb-btn wb-btn-ghost wb-btn-square"
+                style="border-radius: var(--radius-pill); border-color: var(--wb-border-control)"
+                title={window.wb.t("common.back")}
+                aria-label={window.wb.t("common.back")}
             >
-                NSFW
-            </span>
-        {/if}
+                <span class="w-4 h-4 flex items-center justify-center">
+                    <img
+                        src="/assets/svg/back.svg"
+                        alt=""
+                        draggable="false"
+                        class="w-full h-full icon-svg-muted"
+                    />
+                </span>
+            </a>
+            {#if window.isRemote("/v0/persons/" + state.id)}
+                {@html window.globeIcon("w-6 h-6")}
+            {/if}
+            {#if state.person.nsfw}
+                <span
+                    class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warn-bg text-warn shrink-0"
+                >
+                    NSFW
+                </span>
+            {/if}
 
-        <!-- 窄屏：名称按钮，点击显示次要名称和 ID -->
-        <button
-            id="detail-name-btn"
-            type="button"
-            onclick={toggleInfo}
-            class="md:hidden flex items-center gap-1 min-w-0 max-w-full px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
-            aria-expanded={infoOpen}
-            aria-controls="detail-info"
-        >
-            <span class="truncate text-xl font-bold">
+            <!-- 窄屏：名称按钮，点击显示次要名称和 ID -->
+            <button
+                id="detail-name-btn"
+                type="button"
+                onclick={toggleInfo}
+                class="md:hidden flex items-center gap-1 min-w-0 max-w-full px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
+                aria-expanded={infoOpen}
+                aria-controls="detail-info"
+            >
+                <span class="truncate text-xl font-bold">
+                    {window.primaryName(state.person.name, state.cn)}
+                </span>
+                <img
+                    src="/assets/svg/chevron-down.svg"
+                    alt=""
+                    draggable="false"
+                    class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
+                    style="transform:{infoOpen ? 'rotate(180deg)' : ''}"
+                />
+            </button>
+
+            <span
+                class="hidden md:inline select-text text-xl font-bold truncate"
+            >
                 {window.primaryName(state.person.name, state.cn)}
             </span>
-            <img
-                src="/assets/svg/chevron-down.svg"
-                alt=""
-                draggable="false"
-                class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
-                style="transform:{infoOpen ? 'rotate(180deg)' : ''}"
-            />
-        </button>
-
-        <span class="hidden md:inline select-text text-xl font-bold truncate">
-            {window.primaryName(state.person.name, state.cn)}
-        </span>
-        {#if sub()}
+            {#if sub()}
+                <span
+                    class="select-text text-sm text-sub truncate hidden md:inline"
+                >
+                    {sub()}
+                </span>
+            {/if}
             <span
-                class="select-text text-sm text-sub truncate hidden md:inline"
+                class="hidden md:inline select-text text-xs text-sub ml-auto shrink-0"
             >
-                {sub()}
+                ID: {state.person.id}
             </span>
-        {/if}
-        <span
-            class="hidden md:inline select-text text-xs text-sub ml-auto shrink-0"
-        >
-            ID: {state.person.id}
-        </span>
+        </div>
 
         {#if infoMounted}
             <div
