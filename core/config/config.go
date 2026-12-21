@@ -29,8 +29,9 @@ type ServerConfig struct {
 }
 
 type UpstreamConfig struct {
-	BaseURL   string `toml:"base_url"`
-	UserAgent string `toml:"user_agent"`
+	BaseURL     string `toml:"base_url"`
+	NextBaseURL string `toml:"next_base_url"`
+	UserAgent   string `toml:"user_agent"`
 }
 
 // ProxyConfig 上游拉取使用的 HTTP 代理，host 为空则不启用
@@ -40,8 +41,9 @@ type ProxyConfig struct {
 }
 
 type FrontendConfig struct {
-	BackendURL  string `toml:"backend_url"`
-	FallbackURL string `toml:"fallback_url"`
+	BackendURL     string `toml:"backend_url"`
+	FallbackURL    string `toml:"fallback_url"`
+	NextBackendURL string `toml:"next_backend_url"`
 }
 
 type AccessConfig struct {
@@ -153,11 +155,17 @@ func (c *Config) Validate() []string {
 	if c.Upstream.BaseURL != "" && !validHTTPURL(c.Upstream.BaseURL) {
 		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "upstream.base_url"}))
 	}
+	if c.Upstream.NextBaseURL != "" && !validHTTPURL(c.Upstream.NextBaseURL) {
+		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "upstream.next_base_url"}))
+	}
 	if c.Frontend.BackendURL != "" && !validHTTPURL(c.Frontend.BackendURL) {
 		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.backend_url"}))
 	}
 	if c.Frontend.FallbackURL != "" && !validHTTPURL(c.Frontend.FallbackURL) {
 		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.fallback_url"}))
+	}
+	if c.Frontend.NextBackendURL != "" && !validHTTPURL(c.Frontend.NextBackendURL) {
+		errs = append(errs, locales.Get("config.invalidHTTPURL", map[string]any{"field": "frontend.next_backend_url"}))
 	}
 	return errs
 }
@@ -179,6 +187,9 @@ func (c *Config) Warnings() []string {
 	w := []string{}
 	if c.Upstream.BaseURL == "" {
 		w = append(w, locales.Get("config.warnBaseURL", nil))
+	}
+	if c.Upstream.NextBaseURL == "" {
+		w = append(w, locales.Get("config.warnNextBaseURL", nil))
 	}
 	if c.Upstream.UserAgent == "" {
 		w = append(w, locales.Get("config.warnUserAgent", nil))
@@ -231,11 +242,13 @@ func (c *Config) BuildConfigKV() map[string]any {
 		"data_home":            c.Server.DataHome,
 		"log_level":            c.Server.LogLevel,
 		"base_url":             c.Upstream.BaseURL,
+		"next_base_url":        c.Upstream.NextBaseURL,
 		"user_agent":           c.Upstream.UserAgent,
 		"proxy_host":           c.Proxy.Host,
 		"proxy_port":           c.Proxy.Port,
 		"backend_url":          c.Frontend.BackendURL,
 		"fallback_url":         c.Frontend.FallbackURL,
+		"next_backend_url":     c.Frontend.NextBackendURL,
 		"bangumi_access_token": token,
 	}
 }

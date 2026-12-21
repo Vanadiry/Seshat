@@ -67,6 +67,7 @@
     "proxyPortRange": "proxy.port 必须在 1-65535 之间，当前 {value}",
     "invalidHTTPURL": "{field} 不合法，应当为 http 或 https 地址",
     "warnBaseURL": "未配置 base_url，无法拉取数据",
+    "warnNextBaseURL": "未配置 next_base_url，无法拉取角色相册",
     "warnUserAgent": "未设置 user_agent，上游可能拒绝请求",
     "warnAPITokenLoopback": "未设置 api_token，POST 请求不会校验来源",
     "warnAPITokenLAN": "未设置 api_token，局域网内可以调用 POST 修改数据",
@@ -161,7 +162,9 @@
     "invalidTrackerName": "Tracker ID 不合法，仅允许大小写字母、数字、短横线和下划线。",
     "userFetchFailed": "刷新用户数据失败：",
     "noUsername": "未在配置中设置用户名 [user] username，无法刷新用户数据。",
-    "badStatus": "请求失败，状态码 {status}"
+    "badStatus": "请求失败，状态码 {status}",
+    "characterAlbumInvalid": "character_album 不合法",
+    "nextBaseURLMissing": "next_base_url 未配置，无法拉取相册"
   },
   "events": {
     "taskPanic": "任务发生意外错误：{detail}",
@@ -207,7 +210,9 @@
     "collectionsSyncFailed": "收藏列表同步失败",
     "progressSerializeFailed": "进度数据序列化失败",
     "userResponseFailed": "用户数据响应失败",
-    "remotePrefix": "远端："
+    "remotePrefix": "远端：",
+    "albumFailed": "相册 {kind} #{id}：{detail}",
+    "albumImageFailed": "相册图片 {kind} #{id} {size}：{detail}"
   },
   "progress": {
     "rebuildAll": "重建全部",
@@ -241,7 +246,9 @@
     "connect": "连接中",
     "done": "完成",
     "aborted": "任务已中止",
-    "failedStatus": "任务失败"
+    "failedStatus": "任务失败",
+    "fetchCharacterAlbums": "拉取角色相册",
+    "downloadCharacterAlbums": "下载角色相册图片"
   },
   "nav": {
     "anime": "动画",
@@ -356,12 +363,14 @@
     "logLevel": "日志级别",
     "upstream": "上游",
     "baseURL": "上游地址",
+    "nextBaseURL": "Next 上游地址",
     "userAgent": "User Agent",
     "proxy": "代理",
     "proxyHost": "代理地址",
     "proxyPort": "代理端口",
     "frontend": "前端",
     "backendURL": "后端地址",
+    "nextBackendURL": "Next 后端地址",
     "fallbackURL": "回退地址",
     "auth": "身份认证",
     "accessToken": "Bangumi 访问令牌",
@@ -528,7 +537,7 @@
     "exportAborted": "导出已中止",
     "exported": "已导出 {filename}",
     "path": "路径：{path}",
-    "summary": "条目 {subjects}，角色 {characters}，人物 {persons}，图片 {images}",
+    "summary": "条目 {subjects}，角色 {characters}，人物 {persons}，图片 {images}，相册图片 {photos}",
     "source": "来源：{source}",
     "sourceIDs": "指定 ID",
     "sourceTrackers": "指定 Tracker",
@@ -597,7 +606,10 @@
     "idsPlaceholder": "动画 ID，如 51 或 51, 288",
     "addTracker": "添加 Tracker",
     "trackerEmptyHint": "可以直接填写 Tracker ID 或用加号创建",
-    "trackerPlaceholder": "也可以填写 Tracker ID，逗号分隔"
+    "trackerPlaceholder": "也可以填写 Tracker ID，逗号分隔",
+    "characterAlbumLabel": "角色相册：{value}",
+    "characterAlbumHeading": "角色相册",
+    "characterAlbumOverwrite": "全量下载并覆盖"
   },
   "user": {
     "refreshTitle": "刷新用户数据",
@@ -714,5 +726,10 @@
   },
   "elo": {
     "excludeHeader": "# ELO 排除名单，此文件中的条目不会被列入评分配对"
+  },
+  "photo": {
+    "album": "相册",
+    "albumCount": "相册 · {count}",
+    "viewImage": "查看大图"
   }
 }

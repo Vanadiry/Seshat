@@ -29,6 +29,8 @@ func hasError(errs []string, keyword string) bool {
 
 func TestValidateBaseOK(t *testing.T) {
 	cfg := validBase()
+	cfg.Upstream.NextBaseURL = "https://next.bgm.tv"
+	cfg.Frontend.NextBackendURL = "https://next.bgm.tv"
 	if errs := cfg.Validate(); len(errs) != 0 {
 		t.Fatalf("默认配置不应报错: %v", errs)
 	}
@@ -73,17 +75,25 @@ func TestValidateTokenNotRequiredOnNonLoopback(t *testing.T) {
 func TestValidateURLs(t *testing.T) {
 	cfg := validBase()
 	cfg.Upstream.BaseURL = "ftp://api.bgm.tv"
+	cfg.Upstream.NextBaseURL = "not-a-url"
 	cfg.Frontend.BackendURL = "not-a-url"
 	cfg.Frontend.FallbackURL = "https://example.com"
+	cfg.Frontend.NextBackendURL = "ftp://next.bgm.tv"
 	errs := cfg.Validate()
 	if !hasError(errs, "upstream.base_url") {
 		t.Fatalf("base_url 应当报错: %v", errs)
+	}
+	if !hasError(errs, "upstream.next_base_url") {
+		t.Fatalf("next_base_url 应当报错: %v", errs)
 	}
 	if !hasError(errs, "frontend.backend_url") {
 		t.Fatalf("backend_url 应当报错: %v", errs)
 	}
 	if hasError(errs, "frontend.fallback_url") {
 		t.Fatalf("合法 fallback_url 不应报错: %v", errs)
+	}
+	if !hasError(errs, "frontend.next_backend_url") {
+		t.Fatalf("next_backend_url 应当报错: %v", errs)
 	}
 }
 

@@ -44,7 +44,7 @@ func TestWarnings(t *testing.T) {
 	cfg.Server.LogLevel = "bogus"
 	w := cfg.Warnings()
 	joined := strings.Join(w, "|")
-	for _, want := range []string{"base_url", "user_agent", "api_token", "log_level"} {
+	for _, want := range []string{"base_url", "next_base_url", "user_agent", "api_token", "log_level"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("缺少 %q 警告: %v", want, w)
 		}
@@ -60,7 +60,12 @@ func TestWarnings(t *testing.T) {
 func TestBuildConfigKVMasksToken(t *testing.T) {
 	cfg := &Config{}
 	cfg.Access.Token = "abcdefgh"
+	cfg.Upstream.NextBaseURL = "https://next.bgm.tv"
+	cfg.Frontend.NextBackendURL = "https://next.bgm.tv"
 	kv := cfg.BuildConfigKV()
+	if kv["next_base_url"] != "https://next.bgm.tv" || kv["next_backend_url"] != "https://next.bgm.tv" {
+		t.Fatalf("next 配置未包含在 BuildConfigKV: %v", kv)
+	}
 	if kv["bangumi_access_token"] != "abc***fgh" {
 		t.Fatalf("长令牌掩码 = %v", kv["bangumi_access_token"])
 	}

@@ -67,6 +67,7 @@
     "proxyPortRange": "proxy.port must be between 1 and 65535, current {value}",
     "invalidHTTPURL": "{field} is invalid; it must be an http or https URL",
     "warnBaseURL": "base_url is not configured; data cannot be fetched",
+    "warnNextBaseURL": "next_base_url is not configured; character albums cannot be fetched",
     "warnUserAgent": "user_agent is not set; upstream may reject requests",
     "warnAPITokenLoopback": "api_token is not set; POST requests will not verify the source",
     "warnAPITokenLAN": "api_token is not set; POST requests can modify data from the LAN",
@@ -161,7 +162,9 @@
     "invalidTrackerName": "Tracker ID is invalid; only letters, digits, hyphens and underscores are allowed.",
     "userFetchFailed": "Failed to refresh user data: ",
     "noUsername": "Username is not configured in [user] username; user data cannot be refreshed.",
-    "badStatus": "Request failed, status code {status}"
+    "badStatus": "Request failed, status code {status}",
+    "characterAlbumInvalid": "Invalid character_album",
+    "nextBaseURLMissing": "next_base_url is not configured; albums cannot be fetched"
   },
   "events": {
     "taskPanic": "Task encountered an unexpected error: {detail}",
@@ -207,7 +210,9 @@
     "collectionsSyncFailed": "Failed to sync collection list",
     "progressSerializeFailed": "Failed to serialize progress data",
     "userResponseFailed": "Failed to respond with user data",
-    "remotePrefix": "Remote: "
+    "remotePrefix": "Remote: ",
+    "albumFailed": "Album {kind} #{id}: {detail}",
+    "albumImageFailed": "Album image {kind} #{id} {size}: {detail}"
   },
   "progress": {
     "rebuildAll": "Rebuild All",
@@ -241,7 +246,9 @@
     "connect": "Connecting",
     "done": "Done",
     "aborted": "Task aborted",
-    "failedStatus": "Task failed"
+    "failedStatus": "Task failed",
+    "fetchCharacterAlbums": "Fetching character albums",
+    "downloadCharacterAlbums": "Downloading character album images"
   },
   "nav": {
     "anime": "Anime",
@@ -356,12 +363,14 @@
     "logLevel": "Log Level",
     "upstream": "Upstream",
     "baseURL": "Upstream URL",
+    "nextBaseURL": "Next Upstream URL",
     "userAgent": "User Agent",
     "proxy": "Proxy",
     "proxyHost": "Proxy Host",
     "proxyPort": "Proxy Port",
     "frontend": "Frontend",
     "backendURL": "Backend URL",
+    "nextBackendURL": "Next Backend URL",
     "fallbackURL": "Fallback URL",
     "auth": "Authentication",
     "accessToken": "Bangumi Access Token",
@@ -528,7 +537,7 @@
     "exportAborted": "Export aborted",
     "exported": "Exported {filename}",
     "path": "Path: {path}",
-    "summary": "Entries {subjects}, characters {characters}, persons {persons}, images {images}",
+    "summary": "Entries {subjects}, characters {characters}, persons {persons}, images {images}, album photos {photos}",
     "source": "Source: {source}",
     "sourceIDs": "Selected IDs",
     "sourceTrackers": "Selected Trackers",
@@ -597,7 +606,10 @@
     "idsPlaceholder": "Anime IDs, e.g. 51 or 51, 288",
     "addTracker": "Add Tracker",
     "trackerEmptyHint": "You can enter a Tracker ID directly or create one with the plus button",
-    "trackerPlaceholder": "Or enter Tracker IDs, comma separated"
+    "trackerPlaceholder": "Or enter Tracker IDs, comma separated",
+    "characterAlbumLabel": "Character album: {value}",
+    "characterAlbumHeading": "Character album",
+    "characterAlbumOverwrite": "Download all and overwrite"
   },
   "user": {
     "refreshTitle": "Refresh User Data",
@@ -714,5 +726,10 @@
   },
   "elo": {
     "excludeHeader": "# ELO exclude list; entries here are excluded from rating pairs"
+  },
+  "photo": {
+    "album": "Album",
+    "albumCount": "Album · {count}",
+    "viewImage": "View image"
   }
 }

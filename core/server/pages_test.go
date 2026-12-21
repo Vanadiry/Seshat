@@ -66,6 +66,8 @@ func TestServeAppJSInjectsConfig(t *testing.T) {
 	}
 	cfg := &config.Config{}
 	cfg.Server.APIToken = "tok"
+	cfg.Frontend.BackendURL = "https://api.bgm.tv"
+	cfg.Frontend.NextBackendURL = "https://next.bgm.tv"
 	h := serveAppJS(cfg, fsys)
 
 	w := httptest.NewRecorder()
@@ -73,6 +75,9 @@ func TestServeAppJSInjectsConfig(t *testing.T) {
 	body := w.Body.String()
 	if !strings.Contains(body, `window.API_TOKEN="tok"`) {
 		t.Fatalf("没有注入 API_TOKEN: %s", body)
+	}
+	if !strings.Contains(body, `window.NEXT_BACKEND_URL="https://next.bgm.tv"`) {
+		t.Fatalf("没有注入 NEXT_BACKEND_URL: %s", body)
 	}
 	if !strings.Contains(body, "console.log(1)") {
 		t.Fatal("没有返回脚本内容")

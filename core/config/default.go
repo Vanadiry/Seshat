@@ -22,6 +22,8 @@ log_level = "warn"          # log level: "debug" / "info" / "warn" / "error"
 [upstream]
 # Upstream URL used by the backend. Empty disables fetching data.
 base_url = "https://api.bgm.tv"
+# Next API URL used by the backend for character/person albums. Empty disables album fetching.
+next_base_url = "https://next.bgm.tv"
 user_agent = "Vanadiry/Seshat/v%s (https://github.com/Vanadiry/Seshat)"
 
 [proxy]
@@ -34,6 +36,8 @@ port = 0
 backend_url = ""
 # Fallback URL used when local requests return 404. Empty disables fallback.
 fallback_url = ""
+# Next API base URL used by the frontend. Empty follows backend_url; local mode uses /api/p1.
+next_backend_url = ""
 
 [access]
 # Personal access token for restricted entries: https://next.bgm.tv/demo/access-token
@@ -55,6 +59,8 @@ log_level = "warn"          # 日志级别："debug" / "info" / "warn" / "error"
 [upstream]
 # 上游地址，控制后端拉取数据时的请求位置。留空则无法拉取数据。
 base_url = "https://api.bgm.tv"
+# next API 地址，用于后端拉取角色/人物相册。留空则无法拉取相册。
+next_base_url = "https://next.bgm.tv"
 user_agent = "Vanadiry/Seshat/v%s (https://github.com/Vanadiry/Seshat)"
 
 [proxy]
@@ -67,6 +73,8 @@ port = 0
 backend_url = ""
 # 回退地址。本地请求 404 时回退到此地址，留空则不启用回退。
 fallback_url = ""
+# 前端访问 next API 的地址。留空则跟随 backend_url；本地模式使用 /api/p1。
+next_backend_url = ""
 
 [access]
 # 个人访问令牌，用于拉取受限条目。生成地址 https://next.bgm.tv/demo/access-token
