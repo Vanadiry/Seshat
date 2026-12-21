@@ -112,125 +112,16 @@ window.i18nReady.then(function () {
     applyFeatureVisibility(tb);
   });
 
-  // 高度不足时手动收起整块顶栏
-  var shell = tb.closest(".sticky") || tb.parentElement;
-  var collapseBtn = document.getElementById("header-collapse-btn");
-  if (shell && collapseBtn) {
-    shell.classList.add("header-shell");
-    var restore = document.createElement("button");
-    restore.type = "button";
-    restore.id = "header-restore";
-    restore.setAttribute("aria-label", window.t("nav.expandHeader"));
-    restore.setAttribute("title", window.t("nav.expandHeader"));
-    restore.innerHTML = "<span></span>";
-    shell.insertBefore(restore, shell.firstChild);
-
-    var collapsed = false;
-    var animating = false;
-    var animTimer = 0;
-
-    function finishAnim() {
-      animating = false;
-      shell.style.height = "";
-      shell.classList.remove("header-animating");
-    }
-
-    function setCollapsed(v) {
-      if (collapsed === v || animating) return;
-      collapsed = v;
-      if (prefersReducedMotion()) {
-        document.body.classList.toggle("header-collapsed", v);
-        return;
-      }
-      animating = true;
-      clearTimeout(animTimer);
-      if (v) {
-        var h = shell.offsetHeight;
-        shell.style.height = h + "px";
-        shell.offsetHeight;
-        shell.classList.add("header-animating");
-        shell.style.height = "14px";
-        animTimer = setTimeout(function () {
-          document.body.classList.add("header-collapsed");
-          finishAnim();
-        }, 260);
-        return;
-      }
-      document.body.classList.remove("header-collapsed");
-      shell.classList.add("header-animating");
-      shell.style.height = "14px";
-      shell.offsetHeight;
-      shell.style.height = shell.scrollHeight + "px";
-      animTimer = setTimeout(finishAnim, 260);
-    }
-
-    collapseBtn.addEventListener("click", function () {
-      setMenuOpen(false);
-      setCollapsed(true);
-    });
-    restore.addEventListener("click", function () {
-      setCollapsed(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && collapsed) setCollapsed(false);
-    });
-    window.addEventListener("resize", function () {
-      if (collapsed && window.innerHeight >= 600) setCollapsed(false);
-    });
-  }
-
-  // 窄屏导航菜单
-  var menuBtn = document.getElementById("nav-menu-btn");
-  var menu = document.getElementById("nav-menu");
-  var menuChevron = document.getElementById("nav-menu-chevron");
-  var menuOpen = false;
-  var menuTimer = 0;
-  function setMenuOpen(open) {
-    if (!menu || !menuBtn) return;
-    menuOpen = open;
-    clearTimeout(menuTimer);
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (menuChevron) {
-      menuChevron.style.transform = open ? "rotate(180deg)" : "";
-    }
-    if (open) {
-      menu.classList.remove("hidden", "nav-menu-closing");
-      // 重启动画，连续开关也能重新播放
-      void menu.offsetWidth;
-      menu.classList.add("nav-menu-open");
-      window.dispatchEvent(
-        new CustomEvent("seshat-menu", { detail: "topbar" })
-      );
-      return;
-    }
-    if (menu.classList.contains("hidden")) return;
-    menu.classList.remove("nav-menu-open");
-    menu.classList.add("nav-menu-closing");
-    menuTimer = setTimeout(function () {
-      menu.classList.add("hidden");
-      menu.classList.remove("nav-menu-closing");
-    }, 120);
-  }
-  if (menuBtn && menu) {
-    menuBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      setMenuOpen(!menuOpen);
-    });
-    document.addEventListener("click", function (e) {
-      if (!menuOpen) return;
-      if (tb.contains(e.target)) return;
-      setMenuOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setMenuOpen(false);
-    });
-    window.addEventListener("resize", function () {
-      if (window.innerWidth >= 800) setMenuOpen(false);
-    });
-    window.addEventListener("seshat-menu", function (e) {
-      if (e.detail !== "topbar") setMenuOpen(false);
-    });
-  }
+  window.initTopbarBehavior({
+    root: tb,
+    menuButton: "#nav-menu-btn",
+    menu: "#nav-menu",
+    menuChevron: "#nav-menu-chevron",
+    collapseButton: "#header-collapse-btn",
+    eventName: "seshat-menu",
+    instanceId: "topbar",
+    expandLabel: window.t("nav.expandHeader")
+  });
 
   // 页面刷新后重新连接进行中的任务
   apiFor("task", "/v0/tasks").then(function (d) {

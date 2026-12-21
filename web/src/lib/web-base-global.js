@@ -49,3 +49,12 @@ window.openExternalUrl = wb.openExternalUrl;
 window.loadLicenses = wb.loadLicenses;
 window.clearLicensesCache = wb.clearLicensesCache;
 window.openLicensesModal = wb.openLicensesModal;
+
+window.initTopbarBehavior = wb.initTopbarBehavior;
+window.collapseTopbar = wb.collapseTopbar;
+window.expandTopbar = wb.expandTopbar;
+window.toggleTopbar = wb.toggleTopbar;
+window.collapseAllTopbars = wb.collapseAllTopbars;
+window.expandAllTopbars = wb.expandAllTopbars;
+window.toggleAllTopbars = wb.toggleAllTopbars;
+window.isTopbarCollapsed = wb.isTopbarCollapsed;
