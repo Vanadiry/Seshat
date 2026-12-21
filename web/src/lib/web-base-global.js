@@ -101,4 +101,8 @@ window.tooltipBody = wb.tooltipBody;
 window.tooltipDivider = wb.tooltipDivider;
 window.tooltipLinkRow = wb.tooltipLinkRow;
 
+window.bindFloatingCard = wb.bindFloatingCard;
+window.cardDivider = wb.cardDivider;
+window.cardSection = wb.cardSection;
+
 wb.initTheme();

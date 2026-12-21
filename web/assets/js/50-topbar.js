@@ -44,6 +44,39 @@ window.i18nReady.then(function () {
   function navCls(href) {
     return "wb-btn wb-btn-ghost" + (isActive(href) ? " is-active" : "");
   }
+  function menuLink(href, label, feature) {
+    var attrs = "";
+    if (feature) attrs = ' data-feature="' + feature + '"';
+    if (href === "/manage") attrs = ' data-feature-all="fetch,task"';
+    return (
+      '<a href="' +
+      href +
+      '"' +
+      attrs +
+      ' class="' +
+      navStyle(href) +
+      '">' +
+      label +
+      "</a>"
+    );
+  }
+  function mobileMenuContent() {
+    return (
+      '<div class="flex flex-wrap gap-1">' +
+      menuLink("/", window.wb.t("nav.anime")) +
+      menuLink("/characters", window.wb.t("nav.characters")) +
+      menuLink("/persons", window.wb.t("nav.persons")) +
+      menuLink("/tags", window.wb.t("nav.tags"), "tags") +
+      menuLink("/stats", window.wb.t("nav.stats"), "stats") +
+      "</div>" +
+      window.wb.cardDivider() +
+      '<div class="flex flex-wrap gap-1">' +
+      menuLink("/rating", window.wb.t("nav.rating"), "elo") +
+      menuLink("/settings", window.wb.t("nav.settings")) +
+      menuLink("/manage", window.wb.t("nav.manage")) +
+      "</div>"
+    );
+  }
 
   tb.style.cssText = "position:sticky;top:0;z-index:50";
   var navStyle = navCls;
@@ -62,6 +95,12 @@ window.i18nReady.then(function () {
             <a href="/stats" data-feature="stats" class="${navStyle("/stats")}">${window.wb.t("nav.stats")}</a>
           </nav>
         </div>
+        <span class="md:hidden min-w-0">
+          <button id="nav-menu-btn" type="button" class="wb-btn wb-btn-ghost min-w-0" style="flex-shrink:1" aria-label="${window.wb.t("nav.openMenu")}">
+            <span id="nav-menu-label" class="text-sm truncate">${sectionName(path) || window.wb.t("nav.menu")}</span>
+            <img id="nav-menu-chevron" src="/assets/svg/chevron-down.svg" alt="" draggable="false" class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted">
+          </button>
+        </span>
         <div class="wb-topbar-spacer"></div>
         <div class="hidden md:block">
           <nav class="wb-topbar-group">
@@ -71,12 +110,6 @@ window.i18nReady.then(function () {
             <a id="btn-fetch" href="/manage" data-feature-all="fetch,task" class="${navStyle("/manage")}">${window.wb.t("nav.manage")}</a>
           </nav>
         </div>
-        <span class="md:hidden min-w-0">
-          <button id="nav-menu-btn" type="button" class="wb-btn wb-btn-ghost min-w-0" style="flex-shrink:1" aria-expanded="false" aria-controls="nav-menu" aria-label="${window.wb.t("nav.openMenu")}">
-            <span id="nav-menu-label" class="text-sm truncate">${sectionName(path) || window.wb.t("nav.menu")}</span>
-            <img id="nav-menu-chevron" src="/assets/svg/chevron-down.svg" alt="" draggable="false" class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted">
-          </button>
-        </span>
         <span class="md:hidden shrink-0">
           <a href="/search" class="wb-btn wb-btn-ghost" aria-label="${window.wb.t("nav.search")}" title="${window.wb.t("nav.search")}">${window.wb.t("nav.search")}</a>
         </span>
@@ -94,24 +127,6 @@ window.i18nReady.then(function () {
         </div>
       </div>
     </div>
-    <div id="nav-menu" class="hidden md:hidden absolute top-full left-0 right-0 z-50">
-      <div class="max-w-[1200px] mx-auto px-3 pt-1">
-        <div class="bg-surface-raised border border-bord rounded-card shadow-overlay p-2 flex flex-col gap-1">
-          <div class="flex flex-wrap gap-1">
-            <a href="/" class="${navStyle("/")}">${window.wb.t("nav.anime")}</a>
-            <a href="/characters" class="${navStyle("/characters")}">${window.wb.t("nav.characters")}</a>
-            <a href="/persons" class="${navStyle("/persons")}">${window.wb.t("nav.persons")}</a>
-            <a href="/tags" data-feature="tags" class="${navStyle("/tags")}">${window.wb.t("nav.tags")}</a>
-            <a href="/stats" data-feature="stats" class="${navStyle("/stats")}">${window.wb.t("nav.stats")}</a>
-          </div>
-          <div class="flex flex-wrap gap-1 pt-1 border-t border-bord-light">
-            <a href="/rating" data-feature="elo" class="${navStyle("/rating")}">${window.wb.t("nav.rating")}</a>
-            <a href="/settings" class="${navStyle("/settings")}">${window.wb.t("nav.settings")}</a>
-            <a href="/manage" data-feature-all="fetch,task" class="${navStyle("/manage")}">${window.wb.t("nav.manage")}</a>
-          </div>
-        </div>
-      </div>
-    </div>
     <style>
       @keyframes rainbow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
     </style>`;
@@ -122,14 +137,26 @@ window.i18nReady.then(function () {
 
   window.initTopbarBehavior({
     root: tb,
-    menuButton: "#nav-menu-btn",
-    menu: "#nav-menu",
-    menuChevron: "#nav-menu-chevron",
     collapseButton: "#header-collapse-btn",
-    eventName: "seshat-menu",
-    instanceId: "topbar",
     expandLabel: window.wb.t("nav.expandHeader")
   });
+
+  var mobileMenuBtn = document.getElementById("nav-menu-btn");
+  if (mobileMenuBtn) {
+    window.bindFloatingCard(mobileMenuBtn, {
+      content: mobileMenuContent,
+      placement: "bottom",
+      align: "start",
+      width: 300,
+      ariaLabel: window.wb.t("nav.menu")
+    });
+    mobileMenuBtn.addEventListener("click", function () {
+      var controls = mobileMenuBtn.getAttribute("aria-controls");
+      var card = controls ? document.getElementById(controls) : null;
+      if (card) card.style.setProperty("--wb-card-padding", "8px");
+      applyFeatureVisibility(document);
+    });
+  }
 
   // 页面刷新后重新连接进行中的任务
   apiFor("task", "/v0/tasks").then(function (d) {
