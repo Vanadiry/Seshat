@@ -2,6 +2,7 @@
     import { onDestroy } from "svelte";
     import EpisodeTypeMarker from "./EpisodeTypeMarker.svelte";
     import { epTypeMeta } from "./episodeTypes.js";
+    import { episodeTypeLabel, sortedEpisodes } from "./episodes.js";
 
     let { eps = [] } = $props();
 
@@ -62,20 +63,8 @@
         );
     }
 
-    function epTypeLabel(type) {
-        if (!(type >= 0 && type <= 6)) return "";
-        var key = "enum.ep" + type;
-        var label = window.wb.t(key);
-        return label === key ? "" : label;
-    }
-
     let rows = $derived.by(() => {
-        var sorted = eps.slice().sort(function (a, b) {
-            var ta = a.type || 0,
-                tb = b.type || 0;
-            if (ta !== tb) return ta - tb;
-            return (a.sort || 0) - (b.sort || 0);
-        });
+        var sorted = sortedEpisodes(eps);
         var out = [];
         var lastType = -1;
         for (var i = 0; i < sorted.length; i++) {
@@ -85,7 +74,7 @@
                 out.push({
                     kind: "sep",
                     type: t,
-                    label: epTypeLabel(t)
+                    label: episodeTypeLabel(t)
                 });
             }
             lastType = t;
@@ -97,7 +86,7 @@
                 style: epStyle(t),
                 name: window.primaryName(e.name || "", e.name_cn || ""),
                 sub: window.subName(e.name || "", e.name_cn || ""),
-                typeLabel: epTypeLabel(t),
+                typeLabel: episodeTypeLabel(t),
                 airdate: e.airdate,
                 duration: e.duration
             });
