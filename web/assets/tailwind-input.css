@@ -295,6 +295,10 @@ html.light[data-theme-color="miku"] {
   white-space: nowrap;
 }
 
+#nav-menu-btn[data-wb-floating-open="true"] {
+  outline: none;
+}
+
 #nav-menu-btn[data-wb-floating-open="true"] #nav-menu-chevron {
   transform: rotate(180deg);
 }
