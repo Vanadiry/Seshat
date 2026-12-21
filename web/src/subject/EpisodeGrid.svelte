@@ -39,6 +39,7 @@
     }
 
     function showEpTip(e, row) {
+        if (window.wb.isTooltipPinned()) return;
         window.wb.showTooltip({ target: e.currentTarget }, epTip(row));
     }
 
