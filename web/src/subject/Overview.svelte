@@ -2,6 +2,7 @@
     import SectionTitle from "./SectionTitle.svelte";
     import EpisodeGrid from "./EpisodeGrid.svelte";
     import RatingPanel from "./RatingPanel.svelte";
+    import SubjectMiniCard from "./SubjectMiniCard.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -169,46 +170,17 @@
                     style="padding-top:4px"
                 >
                     {#each mainChars as c}
-                        <div
-                            tabindex="0"
-                            role="link"
-                            data-href={"/character?id=" + c.id}
-                            onkeydown={(e) => window.cardKeyNav(e)}
-                            onclick={() =>
-                                (location.href = "/character?id=" + c.id)}
-                            class="shrink-0 w-[96px] cursor-pointer group rounded-control hover:-translate-y-1 transition-transform"
-                        >
-                            <div
-                                class="relative rounded-control overflow-hidden bg-surface"
-                                style="aspect-ratio:1/1.414"
-                            >
-                                <img
-                                    alt=""
-                                    src={window.img("character", c.id, "small")}
-                                    use:imgFallback={{
-                                        kind: "character",
-                                        id: c.id,
-                                        size: "small"
-                                    }}
-                                    class="w-full h-full object-cover object-top"
-                                />
-                                <span
-                                    class="absolute top-1 right-1 bg-black/60 text-white px-1.5 py-0.5 rounded text-[10px] font-semibold"
-                                >
-                                    {c.relation}
-                                </span>
-                            </div>
-                            <div class="mt-1.5 px-0.5">
-                                <div class="text-[13px] font-semibold truncate">
-                                    {window.primaryName(c.name || "", "")}
-                                </div>
-                                {#if c.actors && c.actors.length}
-                                    <div class="text-[11px] text-sub truncate">
-                                        CV: {c.actors[0].name}
-                                    </div>
-                                {/if}
-                            </div>
-                        </div>
+                        <SubjectMiniCard
+                            kind="character"
+                            id={c.id}
+                            title={window.primaryName(c.name || "", "")}
+                            subtitle={c.actors && c.actors.length
+                                ? "CV: " + c.actors[0].name
+                                : ""}
+                            relation={c.relation || ""}
+                            aspect="1/1.414"
+                            imgClass="object-cover object-top"
+                        />
                     {/each}
                 </div>
             </div>
@@ -230,44 +202,14 @@
                                 class="border-l border-bord self-stretch shrink-0 -mx-1"
                             ></div>
                         {/if}
-                        <div
-                            tabindex="0"
-                            role="link"
-                            data-href={"/subject?id=" + r.id}
-                            onkeydown={(e) => window.cardKeyNav(e)}
-                            onclick={() =>
-                                (location.href = "/subject?id=" + r.id)}
-                            class="shrink-0 w-[96px] cursor-pointer group rounded-control hover:-translate-y-1 transition-transform"
-                        >
-                            <div
-                                class="relative rounded-control overflow-hidden bg-surface aspect-square"
-                            >
-                                <img
-                                    alt=""
-                                    src={window.img("subject", r.id, "small")}
-                                    use:imgFallback={{
-                                        kind: "subject",
-                                        id: r.id,
-                                        size: "small"
-                                    }}
-                                    class="w-full h-full object-cover"
-                                />
-                                {#if r.relation}
-                                    <span
-                                        class="absolute top-1 right-1 bg-black/60 text-white px-1.5 py-0.5 rounded text-[10px] font-semibold"
-                                    >
-                                        {r.relation}
-                                    </span>
-                                {/if}
-                            </div>
-                            <div class="mt-1.5 px-0.5">
-                                <div
-                                    class="text-[13px] font-semibold line-clamp-3"
-                                >
-                                    {r.name_cn || r.name || "#" + r.id}
-                                </div>
-                            </div>
-                        </div>
+                        <SubjectMiniCard
+                            kind="subject"
+                            id={r.id}
+                            title={r.name_cn || r.name || "#" + r.id}
+                            relation={r.relation || ""}
+                            aspect="1/1"
+                            lines={3}
+                        />
                     {/each}
                 </div>
             </div>
