@@ -22,5 +22,8 @@
         "tailwindcss": "^4.3.5",
         "terser": "^5.51.4",
         "vite": "^8.4.4"
+    },
+    "dependencies": {
+        "@vanadiry/web-base": "github:Vanadiry/web-base"
     }
 }
