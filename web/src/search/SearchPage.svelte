@@ -221,7 +221,6 @@
     });
 </script>
 
-
 <div id="search-area" style="margin-top:{started ? '0' : '25vh'}">
     <div class="flex items-stretch gap-2">
         <!-- svelte-ignore a11y_autofocus -->
@@ -238,8 +237,8 @@
         <button
             type="button"
             onclick={doSearch}
-            class="bg-pink-solid text-white font-semibold cursor-pointer border-0 hover:opacity-90 shrink-0 h-10 rounded-control"
-            style="width: 72px"
+            class="wb-btn wb-btn-primary wb-btn-lg shrink-0"
+            style="--wb-btn-width:72px"
         >
             {window.wb.t("nav.search")}
         </button>
@@ -259,8 +258,7 @@
                     type="checkbox"
                     checked={typeChecks[key]}
                     onchange={(e) => toggleType(key, e)}
-                    class="cursor-pointer"
-                    style="accent-color: var(--c-pink)"
+                    class="wb-checkbox shrink-0"
                 />
                 {label}
             </label>
