@@ -1,6 +1,6 @@
 <script>
     import { onMount } from "svelte";
-    import { imgFallback } from "../lib/img.js";
+    import PosterCard from "../lib/PosterCard.svelte";
 
     let items = $state([]);
     let loading = $state(true);
@@ -226,95 +226,7 @@
         class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
     >
         {#each visible as s}
-            <a
-                href={"/subject?id=" + s.id}
-                class="fade-in block no-underline bg-surface rounded-card overflow-hidden cursor-pointer border border-bord hover:border-pink hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(254,138,149,.1)] transition-all"
-            >
-                <div class="relative">
-                    <img
-                        alt=""
-                        src={window.img("subject", s.id, "small")}
-                        loading="lazy"
-                        use:imgFallback={{
-                            kind: "subject",
-                            id: s.id,
-                            size: "small"
-                        }}
-                        class="w-full object-cover bg-surface"
-                        style="aspect-ratio:1/1.414"
-                    />
-                    {#if s._elo || s._coll}
-                        <div
-                            class="absolute top-1 right-1 flex flex-col items-end gap-0.5"
-                        >
-                            {#if s._elo}
-                                <span
-                                    class="bg-elo-bg text-elo-text px-1.5 py-px rounded text-[10px] font-semibold"
-                                >
-                                    ELO {s._elo}
-                                </span>
-                            {/if}
-                            {#if s._coll}
-                                {@html window.collBadge(s._coll)}
-                            {/if}
-                        </div>
-                    {/if}
-                </div>
-                <div class="p-2.5">
-                    <div class="text-sm font-semibold truncate">
-                        {window.primaryName(s.name, s.name_cn)}
-                    </div>
-                    <div
-                        class="text-xs text-sub truncate mt-0.5 {window.subName(
-                            s.name,
-                            s.name_cn
-                        )
-                            ? ''
-                            : 'invisible'}"
-                    >
-                        {window.subName(s.name, s.name_cn) || " "}
-                    </div>
-                    <div
-                        class="text-xs text-sub mt-1 flex gap-1.5 items-center truncate"
-                    >
-                        {#if s._my || s.score}
-                            <span
-                                class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
-                                title={s._my && s.score
-                                    ? window.wb.t("home.comboTitle")
-                                    : s._my
-                                      ? window.wb.t("home.myTitle")
-                                      : window.wb.t("home.communityTitle")}
-                            >
-                                {#if s._my && s.score}{window.wb.t(
-                                        "home.scoreLabel"
-                                    )}
-                                    {s.score.toFixed(
-                                        1
-                                    )}｜{s._my}{:else if s._my}{window.wb.t(
-                                        "home.scoreLabel"
-                                    )}
-                                    {s._my}{:else}{window.wb.t(
-                                        "home.scoreLabel"
-                                    )}
-                                    {s.score.toFixed(1)}{/if}
-                            </span>
-                        {/if}
-                        {#if s.platform}
-                            <span
-                                class="bg-pink-bg text-pink px-1.5 py-px rounded-chip text-[12px] shrink-0"
-                            >
-                                {s.platform}
-                            </span>
-                        {/if}
-                        {#if s.date}
-                            <span class="text-sub text-[12px] shrink-0">
-                                {s.date.slice(0, 4)}
-                            </span>
-                        {/if}
-                    </div>
-                </div>
-            </a>
+            <PosterCard item={s} />
         {/each}
     </div>
     <div id="pager" class="mt-6 text-center">
