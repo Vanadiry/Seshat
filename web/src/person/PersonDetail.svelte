@@ -4,6 +4,7 @@
     import CreditList from "./CreditList.svelte";
     import RatingCard from "../lib/RatingCard.svelte";
     import Badge from "../lib/Badge.svelte";
+    import PhotoAlbum from "../lib/PhotoAlbum.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -109,6 +110,8 @@
                 {/if}
             </div>
         {/if}
+
+        <PhotoAlbum kind="persons" id={person.id} />
 
         <CreditList
             items={characters}

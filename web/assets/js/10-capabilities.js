@@ -2,6 +2,7 @@
 window.i18nReady = window.wb.initI18n(window.SESHAT_LOCALE || "zh-CN");
 
 const API = window.BACKEND_URL || "/api";
+const NEXT_API = window.NEXT_BACKEND_URL || window.BACKEND_URL || "/api";
 
 // 能力表，顺序即设置页的展示顺序
 var CAPS = [

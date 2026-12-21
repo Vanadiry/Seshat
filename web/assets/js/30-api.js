@@ -75,6 +75,24 @@ async function api(url) {
     window.endLoading();
   }
 }
+// apiNext 请求 p1/next API，使用独立的 NEXT_BACKEND_URL
+async function apiNext(url) {
+  window.beginLoading();
+  try {
+    var r = await fetch(NEXT_API + url, NEXT_API !== "/api" ? authOpts() : {});
+    if (!r.ok && window.FALLBACK_URL && window.FALLBACK_URL !== NEXT_API) {
+      var fr = await fetch(window.FALLBACK_URL + url, authOpts());
+      if (fr.ok) {
+        markRemote(url);
+        return fr.json();
+      }
+    }
+    if (!r.ok) return null;
+    return r.json();
+  } finally {
+    window.endLoading();
+  }
+}
 // apiLocal 始终请求本机后端，用于列表和索引数据
 function apiLocal(url) {
   return fetch("/api" + url).then(function (r) {

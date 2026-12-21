@@ -3,6 +3,7 @@
     import KVBox from "../lib/KVBox.svelte";
     import AppearanceList from "./AppearanceList.svelte";
     import RatingCard from "../lib/RatingCard.svelte";
+    import PhotoAlbum from "../lib/PhotoAlbum.svelte";
     import { imgFallback } from "../lib/img.js";
 
     let {
@@ -98,6 +99,8 @@
                 </div>
             </div>
         {/if}
+
+        <PhotoAlbum kind="characters" id={character.id} />
 
         <AppearanceList items={appearances} id={character.id} />
     </div>
