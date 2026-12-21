@@ -15,7 +15,9 @@ var CAPS = [
   { key: "stats", i18n: "cap.stats" },
   { key: "task", i18n: "cap.task" },
   { key: "events", i18n: "cap.events" },
-  { key: "bundle", i18n: "cap.bundle" }
+  { key: "bundle", i18n: "cap.bundle" },
+  { key: "photos", i18n: "cap.photos" },
+  { key: "orphans", i18n: "cap.orphans" }
 ];
 var CAPS_ALL = CAPS.map(function (c) {
   return c.key;
@@ -220,7 +222,9 @@ var ROUTE = {
   task: "feature",
   tracker: "feature",
   upstream: "feature",
-  bundle: "feature"
+  bundle: "feature",
+  photos: "feature",
+  orphans: "feature"
 };
 
 // 解析请求归属，返回 remote、local 或 hidden

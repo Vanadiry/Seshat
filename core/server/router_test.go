@@ -21,6 +21,8 @@ func TestFeaturesFixedList(t *testing.T) {
 		"fetch",
 		"lists",
 		"names",
+		"orphans",
+		"photos",
 		"stats",
 		"tags",
 		"task",

@@ -21,6 +21,20 @@
         loading = true;
         (async function () {
             try {
+                if (window.BACKEND_URL) {
+                    await window.capabilitiesReady();
+                    if (
+                        window._caps &&
+                        window._caps.seshat &&
+                        window.resolve("photos") === "hidden"
+                    ) {
+                        if (active) {
+                            photos = [];
+                            loading = false;
+                        }
+                        return;
+                    }
+                }
                 var data = await window.apiNext(path);
                 if (!active) return;
                 photos = data && Array.isArray(data.data) ? data.data : [];

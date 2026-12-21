@@ -106,8 +106,8 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 	r.feature("fetch", "POST /api/v0/fetch/gap", handleFetchGap(cfg, bg, dd, imgDir))
 	r.feature("fetch", "POST /api/v0/fetch/meta", handleFetchMeta(cfg, bg, dd))
 	r.feature("fetch", "POST /api/v0/fetch/index", handleFetchIndex(dd))
-	r.feature("fetch", "POST /api/v0/orphans/preview", handleOrphansPreview(cfg))
-	r.feature("fetch", "POST /api/v0/orphans/clean", handleOrphansClean(cfg))
+	r.feature("orphans", "POST /api/v0/orphans/preview", handleOrphansPreview(cfg))
+	r.feature("orphans", "POST /api/v0/orphans/clean", handleOrphansClean(cfg))
 
 	// Tracker 管理
 	r.feature("tracker", "POST /api/v0/tracker/create", handleTrackerCreate(cfg))
@@ -161,9 +161,9 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 	// 相册 API，本地存储也使用 p1 路径
 	for _, kind := range []string{photos.KindCharacter, photos.KindPerson} {
 		prefix := "/api/p1/" + photos.Domain(kind) + "/{id}/photos"
-		r.core("GET "+prefix, handlePhotoAlbum(dd, kind))
-		r.core("GET "+prefix+"/{photoID}", handlePhotoDetail(dd, kind))
-		r.core("GET "+prefix+"/{photoID}/image", handlePhotoImage(dd, kind))
+		r.feature("photos", "GET "+prefix, handlePhotoAlbum(dd, kind))
+		r.feature("photos", "GET "+prefix+"/{photoID}", handlePhotoDetail(dd, kind))
+		r.feature("photos", "GET "+prefix+"/{photoID}/image", handlePhotoImage(dd, kind))
 	}
 	return r
 }

@@ -4,6 +4,7 @@
     import { API_BASE } from "./store.js";
 
     let eloVisible = window.resolve("elo") !== "hidden";
+    let orphanVisible = window.resolve("orphans") !== "hidden";
     let orphanBusy = $state("");
     let orphanOpen = $state(false);
     let orphanOverlay = $state(null);
@@ -206,10 +207,12 @@
                 onConfirm={rebuildElo}
             />
         {/if}
-        <DangerButton
-            label={window.wb.t("danger.cleanOrphans")}
-            onConfirm={cleanOrphans}
-        />
+        {#if orphanVisible}
+            <DangerButton
+                label={window.wb.t("danger.cleanOrphans")}
+                onConfirm={cleanOrphans}
+            />
+        {/if}
         <DangerButton
             label={window.wb.t("danger.rebuildAll")}
             onConfirm={rebuildAll}

@@ -290,7 +290,9 @@
     "bundle": "Bundles",
     "upstream": "Upstream Search",
     "connecting": "Connecting to backend",
-    "unsupported": "This feature is not supported by the current backend"
+    "unsupported": "This feature is not supported by the current backend",
+    "photos": "Albums",
+    "orphans": "Orphan Cleanup"
   },
   "configWarn": {
     "backendTitle": "Custom Backend Mode",
