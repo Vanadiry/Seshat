@@ -37,3 +37,11 @@ window.closeModal = wb.closeModal;
 window.confirmDialog = wb.confirmDialog;
 window.confirmAction = wb.confirmAction;
 window.showLightbox = wb.showLightbox;
+
+window.copyToClipboard = wb.copyToClipboard;
+window.copyButton = wb.copyButton;
+window.highlightLink = wb.highlightLink;
+window.highlightLinkHost = wb.highlightLinkHost;
+window.modalLinkRow = wb.modalLinkRow;
+window.externalUrlModal = wb.externalUrlModal;
+window.openExternalUrl = wb.openExternalUrl;
