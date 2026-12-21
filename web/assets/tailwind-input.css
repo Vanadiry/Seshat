@@ -325,7 +325,6 @@ html.light[data-theme-color="miku"] {
 
 /* 吸顶高度，页面内容统一避开顶栏 */
 :root {
-  --detail-header-h: calc(var(--topbar-h) * 2);
   --sticky-gap: 16px;
 }
 .sticky-below-topbar {
@@ -370,10 +369,6 @@ html.light[data-theme-color="miku"] {
 
 .sticky-below-detail-header {
   top: var(--sticky-gap);
-}
-
-body.header-collapsed {
-  --detail-header-h: 0px;
 }
 
 /* 横屏刘海和底部横条的安全区 */

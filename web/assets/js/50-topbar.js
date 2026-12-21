@@ -137,8 +137,10 @@ window.i18nReady.then(function () {
     applyFeatureVisibility(tb);
   });
 
+  var topbarShell = tb.closest(".sticky");
   window.initTopbarBehavior({
     root: tb,
+    shell: topbarShell || tb,
     collapseButton: "#header-collapse-btn",
     expandLabel: window.wb.t("nav.expandHeader")
   });
