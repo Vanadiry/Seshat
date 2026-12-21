@@ -1,5 +1,6 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
+    import Badge from "./Badge.svelte";
 
     let { kind = "characters", id = "" } = $props();
 
@@ -43,10 +44,6 @@
         return images.grid || images.large || "";
     }
 
-    function isUrl(text) {
-        return /^https?:\/\//i.test(String(text || ""));
-    }
-
     function openPhoto(photo) {
         var src = imageSrc(photo, "large");
         if (src) window.showLightbox(src);
@@ -59,59 +56,58 @@
             text={window.wb.t("photo.albumCount", { count: photos.length })}
             extra={remote ? window.globeIcon("w-4 h-4") : ""}
         />
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <div
+            class="-mx-6 px-6 md:mx-0 md:px-0 flex items-start gap-3 overflow-x-auto pb-2 thin-scroll"
+            style="padding-top:4px"
+        >
             {#each photos as photo (photo.id)}
-                <div class="min-w-0">
+                <div
+                    tabindex="0"
+                    role="button"
+                    aria-label={photo.title || window.wb.t("photo.viewImage")}
+                    class="wb-hover-lift shrink-0 w-[96px] cursor-pointer rounded-control"
+                    onkeydown={(e) => window.clickKeyNav(e)}
+                    onclick={() => openPhoto(photo)}
+                >
                     <div
-                        tabindex="0"
-                        role="button"
-                        aria-label={photo.title ||
-                            window.wb.t("photo.viewImage")}
-                        class="group relative block w-full aspect-square rounded-control overflow-hidden bg-surface cursor-pointer"
-                        onkeydown={(e) => window.clickKeyNav(e)}
-                        onclick={() => openPhoto(photo)}
+                        class="relative rounded-control overflow-hidden bg-surface"
+                        style="aspect-ratio:1/1"
                     >
                         <img
                             alt=""
                             src={imageSrc(photo, "grid")}
                             loading="lazy"
                             class="w-full h-full object-cover"
+                            style={photo.spoiler
+                                ? "filter:blur(12px);transform:scale(1.08)"
+                                : ""}
                             onerror={(e) => {
                                 if (e.currentTarget.dataset.fallback) return;
                                 e.currentTarget.dataset.fallback = "1";
                                 e.currentTarget.src = "/assets/no-image.png";
                             }}
                         />
+                        {#if photo.spoiler}
+                            <span
+                                aria-hidden="true"
+                                class="pointer-events-none absolute inset-0 bg-scrim-soft"
+                            ></span>
+                            <Badge
+                                text={window.wb.t("photo.spoiler")}
+                                tone="dark"
+                                className="absolute top-1 right-1"
+                            />
+                        {/if}
                     </div>
-                    {#if photo.title}
+                    <div class="mt-1.5 px-0.5">
                         <div
-                            class="text-xs text-text mt-1 truncate"
+                            class="text-[13px] font-semibold wb-card-clamp"
+                            style="--wb-card-lines:2"
                             title={photo.title}
                         >
-                            {photo.title}
+                            {photo.title || "#" + photo.id}
                         </div>
-                    {/if}
-                    {#if photo.comment}
-                        <div class="text-xs text-sub truncate mt-0.5">
-                            {#if isUrl(photo.comment)}
-                                <a
-                                    href={photo.comment}
-                                    class="text-pink no-underline hover:underline"
-                                    onclick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        window.openExternalUrl(photo.comment);
-                                    }}
-                                >
-                                    {photo.comment}
-                                </a>
-                            {:else}
-                                <span title={photo.comment}>
-                                    {photo.comment}
-                                </span>
-                            {/if}
-                        </div>
-                    {/if}
+                    </div>
                 </div>
             {/each}
         </div>

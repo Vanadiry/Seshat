@@ -735,6 +735,7 @@
   "photo": {
     "album": "Album",
     "albumCount": "Album · {count}",
-    "viewImage": "View image"
+    "viewImage": "View image",
+    "spoiler": "Spoiler"
   }
 }

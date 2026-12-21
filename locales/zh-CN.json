@@ -735,6 +735,7 @@
   "photo": {
     "album": "相册",
     "albumCount": "相册 · {count}",
-    "viewImage": "查看大图"
+    "viewImage": "查看大图",
+    "spoiler": "剧透"
   }
 }
