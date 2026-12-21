@@ -276,7 +276,7 @@
                     value="tracker_new"
                     checked={$fetchSource === "tracker_new"}
                     onchange={() => setSource("tracker_new")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.sourceNew")}
             </label>
@@ -287,7 +287,7 @@
                     value="tracker_all"
                     checked={$fetchSource === "tracker_all"}
                     onchange={() => setSource("tracker_all")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.sourceAll")}
             </label>
@@ -298,7 +298,7 @@
                     value="tracker_names"
                     checked={$fetchSource === "tracker_names"}
                     onchange={() => setSource("tracker_names")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.sourceNames")}
             </label>
@@ -318,14 +318,14 @@
                             placeholder={window.wb.t(
                                 "fetch.trackerPlaceholder"
                             )}
-                            class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                            class="wb-input flex-1 min-w-0"
                         />
                         <button
                             type="button"
                             onclick={addTrackers}
                             title={window.wb.t("fetch.addTracker")}
                             aria-label={window.wb.t("fetch.addTracker")}
-                            class="h-10 w-10 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
+                            class="wb-btn wb-btn-outline wb-btn-square shrink-0"
                         >
                             +
                         </button>
@@ -339,7 +339,7 @@
                     value="ids"
                     checked={$fetchSource === "ids"}
                     onchange={() => setSource("ids")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.sourceIDs")}
             </label>
@@ -349,7 +349,7 @@
                         value={$fetchIds}
                         oninput={(e) => fetchIds.set(e.currentTarget.value)}
                         placeholder={window.wb.t("fetch.idsPlaceholder")}
-                        class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                        class="wb-input w-full"
                     />
                 </div>
             {/if}
@@ -360,7 +360,7 @@
                     value="local"
                     checked={$fetchSource === "local"}
                     onchange={() => setSource("local")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.sourceLocal")}
             </label>
@@ -377,7 +377,7 @@
                     value="fill"
                     checked={$fetchJson === "fill"}
                     onchange={() => fetchJson.set("fill")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.jsonFill")}
             </label>
@@ -388,7 +388,7 @@
                     value="overwrite"
                     checked={$fetchJson === "overwrite"}
                     onchange={() => fetchJson.set("overwrite")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.jsonOverwrite")}
             </label>
@@ -405,7 +405,7 @@
                     value="none"
                     checked={$fetchImages === "none"}
                     onchange={() => fetchImages.set("none")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.imagesNone")}
             </label>
@@ -416,7 +416,7 @@
                     value="fill"
                     checked={$fetchImages === "fill"}
                     onchange={() => fetchImages.set("fill")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.jsonFill")}
             </label>
@@ -427,7 +427,7 @@
                     value="overwrite"
                     checked={$fetchImages === "overwrite"}
                     onchange={() => fetchImages.set("overwrite")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("fetch.imagesOverwrite")}
             </label>
@@ -436,7 +436,8 @@
         <button
             type="button"
             onclick={requestFetch}
-            class="h-10 w-full px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
+            class="wb-btn wb-btn-primary"
+            style="--wb-btn-width:100%"
         >
             {window.wb.t("fetch.ok")}
         </button>

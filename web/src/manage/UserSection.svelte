@@ -43,7 +43,8 @@
         <button
             type="button"
             onclick={refreshUser}
-            class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
+            class="wb-btn wb-btn-outline"
+            style="--wb-btn-width:100%"
         >
             {window.wb.t("user.refreshButton")}
         </button>
@@ -51,7 +52,8 @@
             <button
                 type="button"
                 onclick={importCollections}
-                class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
+                class="wb-btn wb-btn-outline"
+                style="--wb-btn-width:100%"
             >
                 {window.wb.t("user.syncButton")}
             </button>

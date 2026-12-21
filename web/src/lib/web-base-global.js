@@ -102,6 +102,7 @@ window.tooltipDivider = wb.tooltipDivider;
 window.tooltipLinkRow = wb.tooltipLinkRow;
 
 window.bindFloatingCard = wb.bindFloatingCard;
+window.bindHoldConfirm = wb.bindHoldConfirm;
 window.cardDivider = wb.cardDivider;
 window.cardSection = wb.cardSection;
 

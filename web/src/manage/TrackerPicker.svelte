@@ -43,7 +43,7 @@
                 checked={!!selected[t.id]}
                 disabled={t.count <= 0}
                 onchange={(e) => onchange(t.id, e.currentTarget.checked)}
-                class="w-4 h-4 accent-pink shrink-0"
+                class="wb-checkbox shrink-0"
             />
             <span class="flex items-center gap-2 flex-1 min-w-0">
                 <span class="truncate min-w-0">{trackerLabel(t)}</span>

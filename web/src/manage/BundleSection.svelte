@@ -331,7 +331,7 @@
                     value="ids"
                     checked={$bundleSource === "ids"}
                     onchange={() => setSource("ids")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("bundle.sourceIDs")}
             </label>
@@ -342,7 +342,7 @@
                     value="trackers"
                     checked={$bundleSource === "trackers"}
                     onchange={() => setSource("trackers")}
-                    class="radio-pink"
+                    class="wb-radio"
                 />
                 {window.wb.t("bundle.sourceTrackers")}
             </label>
@@ -365,7 +365,7 @@
                     value={$bundleIds}
                     oninput={(e) => bundleIds.set(e.currentTarget.value)}
                     placeholder={window.wb.t("bundle.idsPlaceholder")}
-                    class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                    class="wb-input w-full"
                 />
             {:else}
                 <input
@@ -373,21 +373,21 @@
                     oninput={(e) =>
                         bundleTrackerText.set(e.currentTarget.value)}
                     placeholder={window.wb.t("bundle.trackerPlaceholder")}
-                    class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                    class="wb-input w-full"
                 />
             {/if}
             <input
                 value={$bundleDescription}
                 oninput={(e) => bundleDescription.set(e.currentTarget.value)}
                 placeholder={window.wb.t("bundle.descriptionPlaceholder")}
-                class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                class="wb-input w-full"
             />
             <div class="flex gap-2">
                 <button
                     type="button"
                     onclick={requestExport}
                     disabled={exporting}
-                    class="h-10 flex-1 px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text disabled:opacity-50 disabled:cursor-default"
+                    class="wb-btn wb-btn-outline grow"
                 >
                     {window.wb.t("bundle.exportButton")}
                 </button>
@@ -395,7 +395,7 @@
                     <button
                         type="button"
                         onclick={cancelExport}
-                        class="h-10 shrink-0 px-4 py-2 rounded-control border border-[#dc2626] bg-transparent text-[#dc2626] text-sm cursor-pointer hover:bg-pink-bg"
+                        class="wb-btn wb-btn-danger-outline shrink-0"
                     >
                         {window.wb.t("common.cancel")}
                     </button>
@@ -420,7 +420,8 @@
             type="button"
             onclick={chooseFile}
             disabled={importing}
-            class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
+            class="wb-btn wb-btn-outline"
+            style="--wb-btn-width:100%"
         >
             {window.wb.t("bundle.importButton")}
         </button>

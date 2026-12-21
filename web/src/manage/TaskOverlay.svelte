@@ -108,7 +108,7 @@
                 bind:this={abortBtn}
                 type="button"
                 onclick={abortTask}
-                class="mt-5 h-10 px-5 py-2 rounded-control border border-toast-error/50 bg-transparent text-toast-error text-sm cursor-pointer hover:bg-warn-bg"
+                class="wb-btn wb-btn-danger-outline mt-5"
             >
                 {window.wb.t("manage.abortTask")}
             </button>

@@ -121,7 +121,7 @@
                 bind:this={inputEl}
                 bind:value={keyword}
                 placeholder={window.wb.t("upstream.placeholder")}
-                class="h-10 flex-1 px-3 py-2 rounded-control border border-bord bg-input text-sm"
+                class="wb-input flex-1 min-w-0"
                 onkeydown={(e) => {
                     if (e.key === "Enter") {
                         e.preventDefault();
@@ -132,7 +132,7 @@
             <button
                 type="button"
                 onclick={() => search(false)}
-                class="h-10 shrink-0 px-4 py-2 rounded-control bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90"
+                class="wb-btn wb-btn-primary shrink-0"
             >
                 {window.wb.t("upstream.search")}
             </button>
@@ -186,7 +186,7 @@
                     <button
                         type="button"
                         onclick={() => addID(item.id)}
-                        class="h-9 w-9 md:h-8 md:w-8 shrink-0 rounded-control border border-bord bg-transparent text-sub text-lg leading-none cursor-pointer hover:bg-active hover:text-text flex items-center justify-center"
+                        class="wb-btn wb-btn-outline wb-btn-square shrink-0"
                         title={window.wb.t("upstream.add")}
                         aria-label={window.wb.t("upstream.add")}
                     >
