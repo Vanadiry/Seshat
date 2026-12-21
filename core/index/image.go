@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/core/photos"
 	"github.com/vanadiry/seshat/core/store"
 )
 
@@ -77,4 +78,22 @@ func EntryPath(entry store.ImageEntry, size string) string {
 	default:
 		return ""
 	}
+}
+
+// RebuildPhotoIndex 扫描 data/photos 生成角色/人物是否有相册图片的布尔索引
+func RebuildPhotoIndex(dd string) {
+	for _, kind := range []string{photos.KindCharacter, photos.KindPerson} {
+		m := photos.RebuildPresenceIndex(dd, kind)
+		SaveJSON(store.IndexFile(dd, kind+"_albums.json"), m)
+		log.Info("photo index rebuilt", "kind", kind, "count", len(m))
+	}
+}
+
+// LoadAlbumIndex 读取相册布尔索引，缺失时返回空映射
+func LoadAlbumIndex(dd, kind string) map[int]bool {
+	m, err := LoadCached[map[int]bool](store.IndexFile(dd, kind+"_albums.json"))
+	if err != nil || m == nil {
+		return map[int]bool{}
+	}
+	return m
 }

@@ -88,14 +88,26 @@ func (c *Client) setAuth(req *http.Request) {
 
 // GetImage 下载图片，瞬时错误自动重试 3 次，404 和占位图不重试
 func (c *Client) GetImage(urlPath string) ([]byte, error) {
-	url := fmt.Sprintf("%s/%s", c.baseURL, urlPath)
+	return c.getImageURL(fmt.Sprintf("%s/%s", c.baseURL, urlPath))
+}
+
+// GetImageURL 按绝对地址下载图片，瞬时错误自动重试 3 次，404 和占位图不重试
+func (c *Client) GetImageURL(rawURL string) ([]byte, error) {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return nil, fmt.Errorf("invalid image url")
+	}
+	return c.getImageURL(rawURL)
+}
+
+func (c *Client) getImageURL(url string) ([]byte, error) {
 	var lastErr error
 	for attempt := 0; attempt < 4; attempt++ {
 		if err := c.ctx.Err(); err != nil {
 			return nil, err
 		}
 		if attempt > 0 {
-			log.Debug("retrying image request", "path", urlPath, "attempt", attempt)
+			log.Debug("retrying image request", "url", url, "attempt", attempt)
 			if err := c.sleep(time.Duration(attempt) * time.Second); err != nil {
 				return nil, err
 			}

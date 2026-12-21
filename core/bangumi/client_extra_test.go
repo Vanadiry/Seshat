@@ -61,3 +61,24 @@ func TestGetImagePlaceholderNoRetry(t *testing.T) {
 		t.Fatalf("占位图不应重试，实际请求 %d 次", got)
 	}
 }
+
+func TestGetImageURL(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		w.Write([]byte("img"))
+	}))
+	defer srv.Close()
+
+	c := NewClient("test", "http://ignored.invalid", nil, nil)
+	data, err := c.GetImageURL(srv.URL + "/pic/photo.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "img" || gotPath != "/pic/photo.jpg" {
+		t.Fatalf("data=%q path=%q", data, gotPath)
+	}
+	if _, err := c.GetImageURL("ftp://example.com/a.jpg"); err == nil {
+		t.Fatal("非 http URL 应报错")
+	}
+}

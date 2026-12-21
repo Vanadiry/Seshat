@@ -216,9 +216,10 @@ func Build(dd string, report func(step, total int, name string), canceled func()
 	if stopped() {
 		return
 	}
-	// 从磁盘重建图片索引
+	// 从磁盘重建图片索引和相册布尔索引
 	reportStep(4, 5, locales.Get("events.rebuildImageIndex", nil))
 	RebuildImageIndex(dd)
+	RebuildPhotoIndex(dd)
 
 	log.Info("rebuild complete", "subjects", len(subjects), "chars", len(chars), "persons", len(persons), "tags", len(tags))
 }
