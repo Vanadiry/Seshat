@@ -75,12 +75,16 @@
     </div>
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
-            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+            <span
+                class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
+            >
                 {window.wb.t("lists.characterCount", { count: items.length })}
                 {unit}
             </span>
         {:else}
-            <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
+            <span
+                class="block mb-2 md:inline md:mb-0 text-xs leading-[1.6] text-sub"
+            >
                 {window.wb.t("lists.characterShowing", {
                     shown: visible.length,
                     total: items.length
