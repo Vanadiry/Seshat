@@ -2,6 +2,7 @@
     import SectionTitle from "../subject/SectionTitle.svelte";
     import { imgFallback } from "../lib/img.js";
     import Pager from "../lib/Pager.svelte";
+    import RelationBadge from "../lib/RelationBadge.svelte";
 
     let { items = [], title = "", id = "", kind = "subjects" } = $props();
 
@@ -88,7 +89,7 @@
 
 {#snippet card(item)}
     <div
-        class="card-hover-group border-t border-bord-light overflow-hidden"
+        class="card-title-hover border-t border-bord-light overflow-hidden"
         style="height:80px"
     >
         <div class="flex items-center gap-3 h-full">
@@ -98,7 +99,7 @@
                     subjectName(item),
                     subjectNameCn(item)
                 )}
-                class="card-hover-link relative shrink-0 rounded overflow-hidden bg-surface"
+                class="card-title-trigger relative shrink-0 rounded-control overflow-hidden bg-surface"
                 style="width:64px;aspect-ratio:1"
             >
                 <img
@@ -124,7 +125,7 @@
             <div class="flex-1 min-w-0">
                 <a
                     href={"/subject?id=" + subjectId(item)}
-                    class="card-hover-link card-hover-name font-semibold text-[14px] text-text inline-block max-w-full truncate no-underline transition-colors"
+                    class="card-title-trigger card-title-target font-semibold text-sm text-text inline-block max-w-full truncate no-underline transition-colors"
                 >
                     {window.primaryName(subjectName(item), subjectNameCn(item))}
                 </a>
@@ -134,11 +135,7 @@
                     </div>
                 {/if}
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
-                    <span
-                        class="bg-pink-solid text-white px-1.5 py-px rounded text-[11px] font-semibold"
-                    >
-                        {item.staff || ""}
-                    </span>
+                    <RelationBadge text={item.staff || ""} />
                 </div>
             </div>
             {#if kind === "chars"}
@@ -147,14 +144,14 @@
                     role="link"
                     data-href={"/character?id=" + item.id}
                     onkeydown={(e) => window.cardKeyNav(e)}
-                    class="group flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
+                    class="group/inner flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
                     onclick={(e) => {
                         e.stopPropagation();
                         location.href = "/character?id=" + item.id;
                     }}
                 >
                     <span
-                        class="text-[14px] font-semibold transition-colors group-hover:text-pink"
+                        class="text-sm font-semibold transition-colors group-hover/inner:text-pink"
                     >
                         {item.name}
                     </span>

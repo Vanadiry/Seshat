@@ -520,10 +520,15 @@ html.light #pk-right::after {
   }
 }
 
-/* 列表卡片：图片和名称作为同一个悬停目标 */
-.card-hover-group:has(.card-hover-link:hover) .card-hover-name,
-.card-hover-group:has(.card-hover-link:focus-visible) .card-hover-name {
-  color: var(--c-pink);
+/* 横向滚动容器内的声优条目使用内缩焦点框，避免被滚动容器裁剪 */
+.actor-chip:focus-visible {
+  outline-offset: -2px;
+}
+
+/* 列表卡片标题只在指定主链接悬浮/聚焦时高亮，避免内部其他链接触发 */
+.card-title-hover:has(.card-title-trigger:hover) .card-title-target,
+.card-title-hover:has(.card-title-trigger:focus-visible) .card-title-target {
+  color: var(--wb-primary);
 }
 
 /* 主题自适应图标：白色 SVG 在浅色模式下反色 */
