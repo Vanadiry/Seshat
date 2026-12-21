@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -85,6 +86,11 @@ func TestPhotoAlbumMerge(t *testing.T) {
 	}
 	if strings.Contains(w.Body.String(), `"user"`) || strings.Contains(w.Body.String(), "upstream") {
 		t.Fatalf("不应透传上游字段: %s", w.Body.String())
+	}
+	for _, key := range []string{"large", "common", "medium", "small", "grid"} {
+		if _, ok := placeholder.Images[key]; !ok {
+			t.Fatalf("images 缺少 %s: %+v", key, placeholder.Images)
+		}
 	}
 }
 
@@ -170,8 +176,22 @@ func TestPhotoDetailAndImage(t *testing.T) {
 	if w.Code != http.StatusOK || w.Body.String() != "grid-body" {
 		t.Fatalf("large 回退 = %d %q", w.Code, w.Body.String())
 	}
-	if w := servePhoto(t, dd, photos.KindCharacter, "/api/p1/characters/183280/photos/26552/image?type=small"); w.Code != http.StatusBadRequest {
-		t.Fatalf("非法 type = %d", w.Code)
+	// 官方尺寸不存在时按现有回退顺序路由到本地已有尺寸
+	for _, c := range []struct {
+		photoID int
+		size    string
+		want    string
+	}{
+		{26552, "small", "large-body"},
+		{26552, "medium", "large-body"},
+		{26552, "common", "large-body"},
+		{26358, "small", "grid-body"},
+	} {
+		path := "/api/p1/characters/183280/photos/" + strconv.Itoa(c.photoID) + "/image?type=" + c.size
+		w := servePhoto(t, dd, photos.KindCharacter, path)
+		if w.Code != http.StatusOK || w.Body.String() != c.want {
+			t.Fatalf("%s 回退 = %d %q", path, w.Code, w.Body.String())
+		}
 	}
 	if w := servePhoto(t, dd, photos.KindCharacter, "/api/p1/characters/183280/photos/999/image?type=large"); w.Code != http.StatusNotFound {
 		t.Fatalf("不存在图片应 404，实际 %d", w.Code)

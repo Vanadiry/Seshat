@@ -87,15 +87,7 @@ func handlePhotoImage(dd, kind string) http.HandlerFunc {
 		if size == "" {
 			size = photos.SizeGrid
 		}
-		if size != photos.SizeLarge && size != photos.SizeGrid {
-			writeError(w, r, http.StatusBadRequest, locales.Get("errors.fieldInvalid", map[string]any{"field": "type"}))
-			return
-		}
-		order := []string{photos.SizeLarge, photos.SizeGrid}
-		if size == photos.SizeGrid {
-			order = []string{photos.SizeGrid, photos.SizeLarge}
-		}
-		for _, candidate := range order {
+		for _, candidate := range photoImageSizeOrder(size) {
 			path := photos.ImagePath(dd, kind, id, photoID, candidate)
 			info, err := os.Stat(path)
 			if err != nil || !info.Mode().IsRegular() {
@@ -182,10 +174,22 @@ func buildPhotoAlbum(dd, kind string, id int, r *http.Request) (localPhotoAlbum,
 	return localPhotoAlbum{Total: len(items), Data: items}, true
 }
 
+// photoImageSizeOrder 按现有实体图片的回退规则筛选出相册实际支持的尺寸
+func photoImageSizeOrder(requested string) []string {
+	var order []string
+	for _, candidate := range imageSizeOrder(requested) {
+		if candidate == photos.SizeLarge || candidate == photos.SizeGrid {
+			order = append(order, candidate)
+		}
+	}
+	return order
+}
+
 func buildPhotoImageURLs(base, kind string, id, photoID int) map[string]string {
 	prefix := base + "/api/p1/" + photos.Domain(kind) + "/" + strconv.Itoa(id) + "/photos/" + strconv.Itoa(photoID) + "/image?type="
-	return map[string]string{
-		photos.SizeLarge: prefix + photos.SizeLarge,
-		photos.SizeGrid:  prefix + photos.SizeGrid,
+	out := make(map[string]string, 5)
+	for _, key := range []string{"large", "common", "medium", "small", "grid"} {
+		out[key] = prefix + key
 	}
+	return out
 }
