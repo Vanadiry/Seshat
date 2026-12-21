@@ -3,6 +3,8 @@ package server
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/vanadiry/seshat/locales"
 )
 
 func TestTaskLockedIgnoresBufferedEvents(t *testing.T) {
@@ -52,7 +54,7 @@ func TestFetchPhasePlan(t *testing.T) {
 	if len(withImages) != 5 {
 		t.Fatalf("阶段数应为 5，实际为 %d", len(withImages))
 	}
-	if withImages[4].Name != "重建索引" || withImages[4].Start != 95 || withImages[4].End != 100 {
+	if withImages[4].Name != locales.Get("progress.rebuildIndex", nil) || withImages[4].Start != 95 || withImages[4].End != 100 {
 		t.Fatalf("索引阶段应占 5%%: %v", withImages[4])
 	}
 	for i := 0; i < 4; i++ {
@@ -69,7 +71,8 @@ func TestFetchPhasePlan(t *testing.T) {
 	if len(withAlbums) != 7 {
 		t.Fatalf("带相册阶段数应为 7，实际为 %d", len(withAlbums))
 	}
-	if withAlbums[5].Name != "下载角色相册图片" || withAlbums[6].Name != "重建索引" {
+	if withAlbums[5].Name != locales.Get("progress.downloadCharacterAlbums", nil) ||
+		withAlbums[6].Name != locales.Get("progress.rebuildIndex", nil) {
 		t.Fatalf("相册阶段名称不对: %v", withAlbums)
 	}
 }
@@ -186,7 +189,9 @@ func TestFetchPhasePlanWithPersonAlbums(t *testing.T) {
 	if len(specs) != 6 {
 		t.Fatalf("阶段数应为 6，实际为 %d", len(specs))
 	}
-	if specs[3].Name != "拉取人物相册" || specs[4].Name != "下载人物相册图片" || specs[5].Name != "重建索引" {
+	if specs[3].Name != locales.Get("progress.fetchPersonAlbums", nil) ||
+		specs[4].Name != locales.Get("progress.downloadPersonAlbums", nil) ||
+		specs[5].Name != locales.Get("progress.rebuildIndex", nil) {
 		t.Fatalf("人物相册阶段名称不对: %v", specs)
 	}
 }

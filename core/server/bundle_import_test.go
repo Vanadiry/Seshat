@@ -14,6 +14,7 @@ import (
 
 	"github.com/vanadiry/seshat/core/config"
 	"github.com/vanadiry/seshat/core/store"
+	"github.com/vanadiry/seshat/locales"
 )
 
 func waitBundleTask(t *testing.T, id string) {
@@ -136,7 +137,7 @@ func TestBundleImportPhasePlan(t *testing.T) {
 	if len(specs) != 3 {
 		t.Fatalf("阶段数应为 3，实际为 %d", len(specs))
 	}
-	if specs[2].Name != "重建索引" || specs[2].Start != 95 || specs[2].End != 100 {
+	if specs[2].Name != locales.Get("progress.rebuildIndex", nil) || specs[2].Start != 95 || specs[2].End != 100 {
 		t.Fatalf("索引阶段应占 5%%: %v", specs[2])
 	}
 }
