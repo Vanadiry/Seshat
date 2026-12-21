@@ -1,5 +1,7 @@
 <script>
     import { onDestroy } from "svelte";
+    import EpisodeTypeMarker from "./EpisodeTypeMarker.svelte";
+    import { epTypeMeta } from "./episodeTypes.js";
 
     let { eps = [] } = $props();
 
@@ -45,38 +47,9 @@
         window.wb.closeTooltip();
     });
 
-    const epCls = {
-        0: "bg-surface-alt text-sub",
-        1: "bg-tier-gold-bg text-tier-gold",
-        2: "bg-tier-blue-bg text-tier-blue",
-        3: "bg-tier-purple-bg text-tier-purple",
-        4: "bg-tier-green-bg text-tier-green",
-        5: "bg-pink-bg text-pink",
-        6: "bg-surface-alt text-sub"
-    };
-    const sepCls = {
-        1: "text-tier-gold",
-        2: "text-tier-blue",
-        3: "text-tier-purple",
-        4: "text-tier-green",
-        5: "text-pink",
-        6: "text-sub"
-    };
-
-    function sepStyle(type) {
-        var gap = "gap-1",
-            text = "text-[9px]";
-        if (type >= 1 && type <= 3) {
-            gap = "gap-1.5";
-            text = "text-[14px]";
-        } else if (type === 4 || type === 6) {
-            gap = "gap-1";
-            text = "text-[12px]";
-        } else if (type === 5) {
-            gap = "gap-0.5";
-            text = "text-[10px]";
-        }
-        return { gap: gap, text: text };
+    function epStyle(type) {
+        const meta = epTypeMeta(type);
+        return "background:" + meta.bg + ";color:" + meta.color;
     }
 
     function epTypeLabel(type) {
@@ -111,7 +84,7 @@
                 kind: "ep",
                 num: epNum.padStart(2, "0"),
                 epNum: epNum,
-                cls: epCls[t] || "bg-surface-alt text-sub",
+                style: epStyle(t),
                 name: window.primaryName(e.name || "", e.name_cn || ""),
                 sub: window.subName(e.name || "", e.name_cn || ""),
                 typeLabel: epTypeLabel(t),
@@ -127,19 +100,13 @@
     <div class="flex flex-wrap gap-1.5">
         {#each rows as row, index}
             {#if row.kind === "sep"}
-                {@const st = sepStyle(row.type)}
-                <span
-                    class="w-9 h-9 md:w-8 md:h-8 flex items-center pl-0 font-semibold cursor-default {st.gap} {st.text} {sepCls[
-                        row.type
-                    ] || 'text-sub'}"
-                >
-                    <span class="border-l border-current h-7"></span>{row.label}
-                </span>
+                <EpisodeTypeMarker type={row.type} label={row.label} />
             {:else}
                 <span
                     tabindex="0"
                     role="button"
-                    class="ep-num w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded text-xs font-semibold cursor-pointer {row.cls}"
+                    class="wb-btn wb-btn-square ep-num"
+                    style={row.style}
                     onmouseenter={(e) => showEpTip(e, row)}
                     onmouseleave={() => window.wb.hideTooltip()}
                     onfocus={(e) => showEpTip(e, row)}
