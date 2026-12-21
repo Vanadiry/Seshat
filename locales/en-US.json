@@ -164,7 +164,8 @@
     "noUsername": "Username is not configured in [user] username; user data cannot be refreshed.",
     "badStatus": "Request failed, status code {status}",
     "characterAlbumInvalid": "Invalid character_album",
-    "nextBaseURLMissing": "next_base_url is not configured; albums cannot be fetched"
+    "nextBaseURLMissing": "next_base_url is not configured; albums cannot be fetched",
+    "personAlbumInvalid": "Invalid person_album"
   },
   "events": {
     "taskPanic": "Task encountered an unexpected error: {detail}",
@@ -248,7 +249,9 @@
     "aborted": "Task aborted",
     "failedStatus": "Task failed",
     "fetchCharacterAlbums": "Fetching character albums",
-    "downloadCharacterAlbums": "Downloading character album images"
+    "downloadCharacterAlbums": "Downloading character album images",
+    "fetchPersonAlbums": "Fetching person albums",
+    "downloadPersonAlbums": "Downloading person album images"
   },
   "nav": {
     "anime": "Anime",
@@ -609,7 +612,9 @@
     "trackerPlaceholder": "Or enter Tracker IDs, comma separated",
     "characterAlbumLabel": "Character album: {value}",
     "characterAlbumHeading": "Character album",
-    "characterAlbumOverwrite": "Download all and overwrite"
+    "characterAlbumOverwrite": "Download all and overwrite",
+    "personAlbumLabel": "Person album: {value}",
+    "personAlbumHeading": "Person album"
   },
   "user": {
     "refreshTitle": "Refresh User Data",

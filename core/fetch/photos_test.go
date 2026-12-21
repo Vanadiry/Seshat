@@ -178,3 +178,19 @@ func TestCollectCharacterIDs(t *testing.T) {
 		t.Fatalf("ids = %v", got)
 	}
 }
+
+func TestCollectPersonIDs(t *testing.T) {
+	dd := t.TempDir()
+	put := func(sid int, name, body string) {
+		if err := store.Put(dd, store.Key("subjects", sid, name), []byte(body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(1, "persons.json", `[{"id":100}]`)
+	put(1, "characters.json", `[{"id":5,"actors":[{"id":101},{"id":100}]}]`)
+	put(2, "persons.json", `[{"id":100},{"id":102}]`)
+	got := CollectPersonIDs(dd, []int{1, 2, 99})
+	if len(got) != 3 || got[0] != 100 || got[1] != 101 || got[2] != 102 {
+		t.Fatalf("ids = %v", got)
+	}
+}

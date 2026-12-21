@@ -42,6 +42,7 @@ type fetchRequest struct {
 	JSON           string   `json:"json"`
 	Images         string   `json:"images"`
 	CharacterAlbum string   `json:"character_album"`
+	PersonAlbum    string   `json:"person_album"`
 }
 
 func (r *fetchRequest) validate() error {
@@ -82,6 +83,11 @@ func (r *fetchRequest) validate() error {
 	case "", fetchAlbumNone, fetchAlbumFill, fetchAlbumOverwrite:
 	default:
 		return fmt.Errorf("%s", locales.Get("errors.characterAlbumInvalid", nil))
+	}
+	switch r.PersonAlbum {
+	case "", fetchAlbumNone, fetchAlbumFill, fetchAlbumOverwrite:
+	default:
+		return fmt.Errorf("%s", locales.Get("errors.personAlbumInvalid", nil))
 	}
 	return nil
 }
@@ -157,7 +163,7 @@ func serveFetchRequest(w http.ResponseWriter, r *http.Request, cfg *config.Confi
 	writeJSON(w, resp)
 }
 
-func fetchPhasePlan(withImages, withAlbums bool) []phaseSpec {
+func fetchPhasePlan(withImages, withCharacterAlbums, withPersonAlbums bool) []phaseSpec {
 	names := []string{locales.Get("progress.fetchSubjects", nil)}
 	if withImages {
 		names = append(names,
@@ -166,10 +172,16 @@ func fetchPhasePlan(withImages, withAlbums bool) []phaseSpec {
 			locales.Get("progress.downloadPersonImages", nil),
 		)
 	}
-	if withAlbums {
+	if withCharacterAlbums {
 		names = append(names,
 			locales.Get("progress.fetchCharacterAlbums", nil),
 			locales.Get("progress.downloadCharacterAlbums", nil),
+		)
+	}
+	if withPersonAlbums {
+		names = append(names,
+			locales.Get("progress.fetchPersonAlbums", nil),
+			locales.Get("progress.downloadPersonAlbums", nil),
 		)
 	}
 	specs := splitPhaseRanges(0, 95, names...)
@@ -183,7 +195,8 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 	if err := req.validate(); err != nil {
 		return nil, http.StatusBadRequest, err
 	}
-	if req.CharacterAlbum != "" && req.CharacterAlbum != fetchAlbumNone && cfg.Upstream.NextBaseURL == "" {
+	if (req.CharacterAlbum != "" && req.CharacterAlbum != fetchAlbumNone ||
+		req.PersonAlbum != "" && req.PersonAlbum != fetchAlbumNone) && cfg.Upstream.NextBaseURL == "" {
 		return nil, http.StatusBadRequest, fmt.Errorf("%s", locales.Get("errors.nextBaseURLMissing", nil))
 	}
 	ids, err := resolveFetchIDs(cfg, dd, req)
@@ -198,8 +211,9 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 	}
 
 	p := newProgress(100, "fetch", locales.Get("progress.fetchData", nil))
-	withAlbums := req.CharacterAlbum == fetchAlbumFill || req.CharacterAlbum == fetchAlbumOverwrite
-	p.SetPlan(fetchPhasePlan(req.Images != fetchImagesNone, withAlbums))
+	withCharacterAlbums := req.CharacterAlbum == fetchAlbumFill || req.CharacterAlbum == fetchAlbumOverwrite
+	withPersonAlbums := req.PersonAlbum == fetchAlbumFill || req.PersonAlbum == fetchAlbumOverwrite
+	p.SetPlan(fetchPhasePlan(req.Images != fetchImagesNone, withCharacterAlbums, withPersonAlbums))
 	log.Info("unified fetch", "source", req.Source, "count", len(ids), "json", req.JSON, "images", req.Images)
 	go func() {
 		defer p.Finish()
@@ -235,8 +249,7 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 		if taskCanceled(p) {
 			return
 		}
-		if withAlbums {
-			charIDs := fetch.CollectCharacterIDs(dd, ids)
+		if withCharacterAlbums || withPersonAlbums {
 			albumBase := 2
 			if req.Images != fetchImagesNone {
 				albumBase += 3
@@ -244,7 +257,15 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 			nextBg := bangumi.NewClient(cfg.Upstream.UserAgent, cfg.Upstream.NextBaseURL, func() string {
 				return cfg.Access.Token
 			}, cfg.ProxyURL()).WithContext(p.Context())
-			fetch.SyncAlbums(charIDs, photos.KindCharacter, nextBg, dd, p, req.CharacterAlbum, albumBase, cfg.Server.ConcurrencyInfo, cfg.Server.ConcurrencyImage)
+			if withCharacterAlbums {
+				charIDs := fetch.CollectCharacterIDs(dd, ids)
+				fetch.SyncAlbums(charIDs, photos.KindCharacter, nextBg, dd, p, req.CharacterAlbum, albumBase, cfg.Server.ConcurrencyInfo, cfg.Server.ConcurrencyImage)
+				albumBase += 2
+			}
+			if withPersonAlbums && !taskCanceled(p) {
+				personIDs := fetch.CollectPersonIDs(dd, ids)
+				fetch.SyncAlbums(personIDs, photos.KindPerson, nextBg, dd, p, req.PersonAlbum, albumBase, cfg.Server.ConcurrencyInfo, cfg.Server.ConcurrencyImage)
+			}
 		}
 
 		if taskCanceled(p) {

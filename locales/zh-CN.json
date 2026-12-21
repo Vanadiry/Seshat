@@ -164,7 +164,8 @@
     "noUsername": "未在配置中设置用户名 [user] username，无法刷新用户数据。",
     "badStatus": "请求失败，状态码 {status}",
     "characterAlbumInvalid": "character_album 不合法",
-    "nextBaseURLMissing": "next_base_url 未配置，无法拉取相册"
+    "nextBaseURLMissing": "next_base_url 未配置，无法拉取相册",
+    "personAlbumInvalid": "person_album 不合法"
   },
   "events": {
     "taskPanic": "任务发生意外错误：{detail}",
@@ -248,7 +249,9 @@
     "aborted": "任务已中止",
     "failedStatus": "任务失败",
     "fetchCharacterAlbums": "拉取角色相册",
-    "downloadCharacterAlbums": "下载角色相册图片"
+    "downloadCharacterAlbums": "下载角色相册图片",
+    "fetchPersonAlbums": "拉取人物相册",
+    "downloadPersonAlbums": "下载人物相册图片"
   },
   "nav": {
     "anime": "动画",
@@ -609,7 +612,9 @@
     "trackerPlaceholder": "也可以填写 Tracker ID，逗号分隔",
     "characterAlbumLabel": "角色相册：{value}",
     "characterAlbumHeading": "角色相册",
-    "characterAlbumOverwrite": "全量下载并覆盖"
+    "characterAlbumOverwrite": "全量下载并覆盖",
+    "personAlbumLabel": "人物相册：{value}",
+    "personAlbumHeading": "人物相册"
   },
   "user": {
     "refreshTitle": "刷新用户数据",

@@ -48,7 +48,7 @@ func TestSplitPhaseRanges(t *testing.T) {
 }
 
 func TestFetchPhasePlan(t *testing.T) {
-	withImages := fetchPhasePlan(true, false)
+	withImages := fetchPhasePlan(true, false, false)
 	if len(withImages) != 5 {
 		t.Fatalf("阶段数应为 5，实际为 %d", len(withImages))
 	}
@@ -61,11 +61,11 @@ func TestFetchPhasePlan(t *testing.T) {
 			t.Fatalf("其余阶段应平均分配: %v", withImages)
 		}
 	}
-	withoutImages := fetchPhasePlan(false, false)
+	withoutImages := fetchPhasePlan(false, false, false)
 	if len(withoutImages) != 2 || withoutImages[0].Start != 0 || withoutImages[0].End != 95 {
 		t.Fatalf("无图片阶段应为 0 到 95 再到 100，实际为 %v", withoutImages)
 	}
-	withAlbums := fetchPhasePlan(true, true)
+	withAlbums := fetchPhasePlan(true, true, false)
 	if len(withAlbums) != 7 {
 		t.Fatalf("带相册阶段数应为 7，实际为 %d", len(withAlbums))
 	}
@@ -178,5 +178,15 @@ func TestProgressSnapshotStepCounts(t *testing.T) {
 	}
 	if tasks[0]["percent"] != 0 || tasks[0]["done"] != 4 || tasks[0]["total"] != 652 {
 		t.Fatalf("任务列表应带整体百分比和阶段计数，实际为 %v", tasks[0])
+	}
+}
+
+func TestFetchPhasePlanWithPersonAlbums(t *testing.T) {
+	specs := fetchPhasePlan(false, true, true)
+	if len(specs) != 6 {
+		t.Fatalf("阶段数应为 6，实际为 %d", len(specs))
+	}
+	if specs[3].Name != "拉取人物相册" || specs[4].Name != "下载人物相册图片" || specs[5].Name != "重建索引" {
+		t.Fatalf("人物相册阶段名称不对: %v", specs)
 	}
 }

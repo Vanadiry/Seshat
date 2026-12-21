@@ -70,6 +70,45 @@ func CollectCharacterIDs(dd string, subjectIDs []int) []int {
 	return ids
 }
 
+// CollectPersonIDs 从选中条目的 persons.json 和 characters.json 的 actors 收集人物 ID
+func CollectPersonIDs(dd string, subjectIDs []int) []int {
+	seen := map[int]bool{}
+	var ids []int
+	add := func(id int) {
+		if id > 0 && !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
+		}
+	}
+	for _, sid := range subjectIDs {
+		if data, err := store.Get(dd, store.Key("subjects", sid, "persons.json")); err == nil {
+			var persons []struct {
+				ID int `json:"id"`
+			}
+			if json.Unmarshal(data, &persons) == nil {
+				for _, p := range persons {
+					add(p.ID)
+				}
+			}
+		}
+		if data, err := store.Get(dd, store.Key("subjects", sid, "characters.json")); err == nil {
+			var chars []struct {
+				Actors []struct {
+					ID int `json:"id"`
+				} `json:"actors"`
+			}
+			if json.Unmarshal(data, &chars) == nil {
+				for _, c := range chars {
+					for _, a := range c.Actors {
+						add(a.ID)
+					}
+				}
+			}
+		}
+	}
+	return ids
+}
+
 // SyncAlbums 按指定模式同步角色/人物相册元数据和图片
 func SyncAlbums(ids []int, kind string, bg *bangumi.Client, dd string, p Progress, mode string, phaseBase, concurrencyInfo, concurrencyImage int) {
 	if mode == "" || mode == AlbumNone || len(ids) == 0 {
