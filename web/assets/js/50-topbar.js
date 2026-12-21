@@ -1,57 +1,57 @@
 // 加载条和顶栏
 (function () {
-    var bar = document.createElement("div");
-    bar.id = "load-bar";
-    document.body.appendChild(bar);
+  var bar = document.createElement("div");
+  bar.id = "load-bar";
+  document.body.appendChild(bar);
 })();
 
 window.i18nReady.then(function () {
-    const tb = document.getElementById("topbar");
-    if (!tb) return;
+  const tb = document.getElementById("topbar");
+  if (!tb) return;
 
-    const path = location.pathname;
-    var titleKey = "pageTitle.home";
-    if (path === "/characters") titleKey = "pageTitle.characters";
-    else if (path === "/character") titleKey = "pageTitle.character";
-    else if (path === "/persons") titleKey = "pageTitle.persons";
-    else if (path === "/person") titleKey = "pageTitle.person";
-    else if (path === "/tags") titleKey = "pageTitle.tags";
-    else if (path === "/tag") titleKey = "pageTitle.tag";
-    else if (path === "/manage") titleKey = "pageTitle.manage";
-    else if (path === "/rating") titleKey = "pageTitle.rating";
-    else if (path === "/search") titleKey = "pageTitle.search";
-    else if (path === "/settings") titleKey = "pageTitle.settings";
-    else if (path === "/stats") titleKey = "pageTitle.stats";
-    else if (path === "/subject") titleKey = "pageTitle.subject";
-    document.title = window.t(titleKey);
-    // 窄屏顶栏显示当前所处位置
-    function sectionName(p) {
-        if (p === "/" || p === "/subject") return window.t("nav.anime");
-        if (p === "/characters" || p === "/character")
-            return window.t("nav.characters");
-        if (p === "/persons" || p === "/person") return window.t("nav.persons");
-        if (p === "/tags" || p === "/tag") return window.t("nav.tags");
-        if (p === "/stats") return window.t("nav.stats");
-        if (p === "/rating") return window.t("nav.rating");
-        if (p === "/search") return window.t("nav.search");
-        if (p === "/settings") return window.t("nav.settings");
-        if (p === "/manage") return window.t("nav.manage");
-        return "";
-    }
-    function navCls(href) {
-        var p = path;
-        if (p === "/subject") p = "/";
-        else if (p === "/character") p = "/characters";
-        else if (p === "/person") p = "/persons";
-        else if (p === "/tag") p = "/tags";
-        if (href === "/" && p === "/") return "bg-active text-text";
-        if (href !== "/" && p.startsWith(href)) return "bg-active text-text";
-        return "hover:bg-active hover:text-text";
-    }
+  const path = location.pathname;
+  var titleKey = "pageTitle.home";
+  if (path === "/characters") titleKey = "pageTitle.characters";
+  else if (path === "/character") titleKey = "pageTitle.character";
+  else if (path === "/persons") titleKey = "pageTitle.persons";
+  else if (path === "/person") titleKey = "pageTitle.person";
+  else if (path === "/tags") titleKey = "pageTitle.tags";
+  else if (path === "/tag") titleKey = "pageTitle.tag";
+  else if (path === "/manage") titleKey = "pageTitle.manage";
+  else if (path === "/rating") titleKey = "pageTitle.rating";
+  else if (path === "/search") titleKey = "pageTitle.search";
+  else if (path === "/settings") titleKey = "pageTitle.settings";
+  else if (path === "/stats") titleKey = "pageTitle.stats";
+  else if (path === "/subject") titleKey = "pageTitle.subject";
+  document.title = window.t(titleKey);
+  // 窄屏顶栏显示当前所处位置
+  function sectionName(p) {
+    if (p === "/" || p === "/subject") return window.t("nav.anime");
+    if (p === "/characters" || p === "/character")
+      return window.t("nav.characters");
+    if (p === "/persons" || p === "/person") return window.t("nav.persons");
+    if (p === "/tags" || p === "/tag") return window.t("nav.tags");
+    if (p === "/stats") return window.t("nav.stats");
+    if (p === "/rating") return window.t("nav.rating");
+    if (p === "/search") return window.t("nav.search");
+    if (p === "/settings") return window.t("nav.settings");
+    if (p === "/manage") return window.t("nav.manage");
+    return "";
+  }
+  function navCls(href) {
+    var p = path;
+    if (p === "/subject") p = "/";
+    else if (p === "/character") p = "/characters";
+    else if (p === "/person") p = "/persons";
+    else if (p === "/tag") p = "/tags";
+    if (href === "/" && p === "/") return "bg-active text-text";
+    if (href !== "/" && p.startsWith(href)) return "bg-active text-text";
+    return "hover:bg-active hover:text-text";
+  }
 
-    tb.style.cssText = "position:sticky;top:0;z-index:50";
-    var navStyle = navCls;
-    tb.innerHTML = `
+  tb.style.cssText = "position:sticky;top:0;z-index:50";
+  var navStyle = navCls;
+  tb.innerHTML = `
     <div class="bg-surface-raised border-b border-bord">
       <div class="max-w-[1200px] mx-auto px-4 md:px-6 flex items-center gap-2 md:gap-3 h-12 relative overflow-x-auto">
         <h1 class="text-lg font-bold shrink-0"><a href="/" class="no-underline">Seshat</a></h1>
@@ -108,158 +108,155 @@ window.i18nReady.then(function () {
       @keyframes rainbow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
     </style>`;
 
-    capabilitiesReady().then(function () {
-        applyFeatureVisibility(tb);
+  capabilitiesReady().then(function () {
+    applyFeatureVisibility(tb);
+  });
+
+  // 高度不足时手动收起整块顶栏
+  var shell = tb.closest(".sticky") || tb.parentElement;
+  var collapseBtn = document.getElementById("header-collapse-btn");
+  if (shell && collapseBtn) {
+    shell.classList.add("header-shell");
+    var restore = document.createElement("button");
+    restore.type = "button";
+    restore.id = "header-restore";
+    restore.setAttribute("aria-label", window.t("nav.expandHeader"));
+    restore.setAttribute("title", window.t("nav.expandHeader"));
+    restore.innerHTML = "<span></span>";
+    shell.insertBefore(restore, shell.firstChild);
+
+    var collapsed = false;
+    var animating = false;
+    var animTimer = 0;
+
+    function finishAnim() {
+      animating = false;
+      shell.style.height = "";
+      shell.classList.remove("header-animating");
+    }
+
+    function setCollapsed(v) {
+      if (collapsed === v || animating) return;
+      collapsed = v;
+      if (prefersReducedMotion()) {
+        document.body.classList.toggle("header-collapsed", v);
+        return;
+      }
+      animating = true;
+      clearTimeout(animTimer);
+      if (v) {
+        var h = shell.offsetHeight;
+        shell.style.height = h + "px";
+        shell.offsetHeight;
+        shell.classList.add("header-animating");
+        shell.style.height = "14px";
+        animTimer = setTimeout(function () {
+          document.body.classList.add("header-collapsed");
+          finishAnim();
+        }, 260);
+        return;
+      }
+      document.body.classList.remove("header-collapsed");
+      shell.classList.add("header-animating");
+      shell.style.height = "14px";
+      shell.offsetHeight;
+      shell.style.height = shell.scrollHeight + "px";
+      animTimer = setTimeout(finishAnim, 260);
+    }
+
+    collapseBtn.addEventListener("click", function () {
+      setMenuOpen(false);
+      setCollapsed(true);
     });
-
-    // 高度不足时手动收起整块顶栏
-    var shell = tb.closest(".sticky") || tb.parentElement;
-    var collapseBtn = document.getElementById("header-collapse-btn");
-    if (shell && collapseBtn) {
-        shell.classList.add("header-shell");
-        var restore = document.createElement("button");
-        restore.type = "button";
-        restore.id = "header-restore";
-        restore.setAttribute("aria-label", window.t("nav.expandHeader"));
-        restore.setAttribute("title", window.t("nav.expandHeader"));
-        restore.innerHTML = "<span></span>";
-        shell.insertBefore(restore, shell.firstChild);
-
-        var collapsed = false;
-        var animating = false;
-        var animTimer = 0;
-
-        function finishAnim() {
-            animating = false;
-            shell.style.height = "";
-            shell.classList.remove("header-animating");
-        }
-
-        function setCollapsed(v) {
-            if (collapsed === v || animating) return;
-            collapsed = v;
-            if (prefersReducedMotion()) {
-                document.body.classList.toggle("header-collapsed", v);
-                return;
-            }
-            animating = true;
-            clearTimeout(animTimer);
-            if (v) {
-                var h = shell.offsetHeight;
-                shell.style.height = h + "px";
-                shell.offsetHeight;
-                shell.classList.add("header-animating");
-                shell.style.height = "14px";
-                animTimer = setTimeout(function () {
-                    document.body.classList.add("header-collapsed");
-                    finishAnim();
-                }, 260);
-                return;
-            }
-            document.body.classList.remove("header-collapsed");
-            shell.classList.add("header-animating");
-            shell.style.height = "14px";
-            shell.offsetHeight;
-            shell.style.height = shell.scrollHeight + "px";
-            animTimer = setTimeout(finishAnim, 260);
-        }
-
-        collapseBtn.addEventListener("click", function () {
-            setMenuOpen(false);
-            setCollapsed(true);
-        });
-        restore.addEventListener("click", function () {
-            setCollapsed(false);
-        });
-        document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape" && collapsed) setCollapsed(false);
-        });
-        window.addEventListener("resize", function () {
-            if (collapsed && window.innerHeight >= 600) setCollapsed(false);
-        });
-    }
-
-    // 窄屏导航菜单
-    var menuBtn = document.getElementById("nav-menu-btn");
-    var menu = document.getElementById("nav-menu");
-    var menuChevron = document.getElementById("nav-menu-chevron");
-    var menuOpen = false;
-    var menuTimer = 0;
-    function setMenuOpen(open) {
-        if (!menu || !menuBtn) return;
-        menuOpen = open;
-        clearTimeout(menuTimer);
-        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        if (menuChevron) {
-            menuChevron.style.transform = open ? "rotate(180deg)" : "";
-        }
-        if (open) {
-            menu.classList.remove("hidden", "nav-menu-closing");
-            // 重启动画，连续开关也能重新播放
-            void menu.offsetWidth;
-            menu.classList.add("nav-menu-open");
-            window.dispatchEvent(
-                new CustomEvent("seshat-menu", { detail: "topbar" })
-            );
-            return;
-        }
-        if (menu.classList.contains("hidden")) return;
-        menu.classList.remove("nav-menu-open");
-        menu.classList.add("nav-menu-closing");
-        menuTimer = setTimeout(function () {
-            menu.classList.add("hidden");
-            menu.classList.remove("nav-menu-closing");
-        }, 120);
-    }
-    if (menuBtn && menu) {
-        menuBtn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            setMenuOpen(!menuOpen);
-        });
-        document.addEventListener("click", function (e) {
-            if (!menuOpen) return;
-            if (tb.contains(e.target)) return;
-            setMenuOpen(false);
-        });
-        document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") setMenuOpen(false);
-        });
-        window.addEventListener("resize", function () {
-            if (window.innerWidth >= 800) setMenuOpen(false);
-        });
-        window.addEventListener("seshat-menu", function (e) {
-            if (e.detail !== "topbar") setMenuOpen(false);
-        });
-    }
-
-    // 页面刷新后重新连接进行中的任务
-    apiFor("task", "/v0/tasks").then(function (d) {
-        if (d && d.data && d.data.length) {
-            for (var i = 0; i < d.data.length; i++) {
-                startProgress(d.data[i].id, d.data[i].label);
-            }
-        }
+    restore.addEventListener("click", function () {
+      setCollapsed(false);
     });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && collapsed) setCollapsed(false);
+    });
+    window.addEventListener("resize", function () {
+      if (collapsed && window.innerHeight >= 600) setCollapsed(false);
+    });
+  }
 
-    // 加载用户头像
-    if (window.USERNAME) {
-        api("/v0/users/" + window.USERNAME).then(function (u) {
-            if (u && u.id) {
-                var av = document.getElementById("user-avatar");
-                av.onerror = function () {
-                    av.style.display = "none";
-                    document.getElementById("user-placeholder").style.display =
-                        "";
-                };
-                av.src =
-                    API + "/v0/users/" + window.USERNAME + "/avatar?type=large";
-                av.style.display = "";
-                document.getElementById("user-placeholder").style.display =
-                    "none";
-            }
-        });
+  // 窄屏导航菜单
+  var menuBtn = document.getElementById("nav-menu-btn");
+  var menu = document.getElementById("nav-menu");
+  var menuChevron = document.getElementById("nav-menu-chevron");
+  var menuOpen = false;
+  var menuTimer = 0;
+  function setMenuOpen(open) {
+    if (!menu || !menuBtn) return;
+    menuOpen = open;
+    clearTimeout(menuTimer);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (menuChevron) {
+      menuChevron.style.transform = open ? "rotate(180deg)" : "";
     }
+    if (open) {
+      menu.classList.remove("hidden", "nav-menu-closing");
+      // 重启动画，连续开关也能重新播放
+      void menu.offsetWidth;
+      menu.classList.add("nav-menu-open");
+      window.dispatchEvent(
+        new CustomEvent("seshat-menu", { detail: "topbar" })
+      );
+      return;
+    }
+    if (menu.classList.contains("hidden")) return;
+    menu.classList.remove("nav-menu-open");
+    menu.classList.add("nav-menu-closing");
+    menuTimer = setTimeout(function () {
+      menu.classList.add("hidden");
+      menu.classList.remove("nav-menu-closing");
+    }, 120);
+  }
+  if (menuBtn && menu) {
+    menuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setMenuOpen(!menuOpen);
+    });
+    document.addEventListener("click", function (e) {
+      if (!menuOpen) return;
+      if (tb.contains(e.target)) return;
+      setMenuOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setMenuOpen(false);
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 800) setMenuOpen(false);
+    });
+    window.addEventListener("seshat-menu", function (e) {
+      if (e.detail !== "topbar") setMenuOpen(false);
+    });
+  }
 
-    // 全局事件总线（SSE）
-    initEventBus();
+  // 页面刷新后重新连接进行中的任务
+  apiFor("task", "/v0/tasks").then(function (d) {
+    if (d && d.data && d.data.length) {
+      for (var i = 0; i < d.data.length; i++) {
+        startProgress(d.data[i].id, d.data[i].label);
+      }
+    }
+  });
+
+  // 加载用户头像
+  if (window.USERNAME) {
+    api("/v0/users/" + window.USERNAME).then(function (u) {
+      if (u && u.id) {
+        var av = document.getElementById("user-avatar");
+        av.onerror = function () {
+          av.style.display = "none";
+          document.getElementById("user-placeholder").style.display = "";
+        };
+        av.src = API + "/v0/users/" + window.USERNAME + "/avatar?type=large";
+        av.style.display = "";
+        document.getElementById("user-placeholder").style.display = "none";
+      }
+    });
+  }
+
+  // 全局事件总线（SSE）
+  initEventBus();
 });
