@@ -1,5 +1,6 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
+    import KVBox from "../lib/KVBox.svelte";
     import AppearanceList from "./AppearanceList.svelte";
     import RatingCard from "../lib/RatingCard.svelte";
     import { imgFallback } from "../lib/img.js";
@@ -54,20 +55,7 @@
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
-        {#if infoItems.length}
-            <div class="mt-3 flex flex-col gap-0.5">
-                {#each infoItems as item}
-                    <div
-                        class="select-text py-1 border-b border-bord-light text-[14px]"
-                        class:ml-4={item[2]}
-                    >
-                        <span class="text-sub">
-                            {item[0] ? item[0] + ": " : ""}
-                        </span><span>{@html String(item[1])}</span>
-                    </div>
-                {/each}
-            </div>
-        {/if}
+        <KVBox items={infoItems} />
     </div>
 
     <div class="flex-1 min-w-0 flex flex-col gap-5">
