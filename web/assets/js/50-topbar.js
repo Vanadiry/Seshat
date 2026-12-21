@@ -48,7 +48,7 @@ window.i18nReady.then(function () {
   tb.style.cssText = "position:sticky;top:0;z-index:50";
   var navStyle = navCls;
   tb.innerHTML = `
-    <div class="bg-surface-raised border-b border-bord-light">
+    <div class="bg-surface-raised border-b border-bord">
       <div class="wb-topbar-inner relative">
         <div class="wb-topbar-group">
           <h1 class="text-lg font-bold shrink-0"><a href="/" class="no-underline">Seshat</a></h1>

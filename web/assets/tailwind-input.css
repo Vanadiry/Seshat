@@ -306,7 +306,7 @@ html.light[data-theme-color="miku"] {
 #topbar:empty {
   min-height: var(--topbar-h);
   background: var(--c-surface-raised);
-  border-bottom: 1px solid var(--c-bord-light);
+  border-bottom: 1px solid var(--c-bord);
 }
 
 /* 上游 ID 添加后的闪烁反馈 */
