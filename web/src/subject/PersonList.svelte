@@ -55,9 +55,9 @@
             <div
                 class="w-[140px] shrink-0 hidden md:block sticky sticky-below-detail-header self-start"
             >
-                <div class="bg-surface-alt rounded-control overflow-hidden">
+                <div class="scroll-area-frame bg-surface-alt rounded-control">
                     <div
-                        class="p-3 max-h-[calc(100vh-8rem)] overflow-y-auto thin-scroll"
+                        class="scroll-area scroll-area-thin p-3 max-h-[calc(100vh-8rem)]"
                     >
                         {#each groups as [key, list], i}
                             <a
