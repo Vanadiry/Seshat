@@ -6,6 +6,9 @@ wb.configure({
   icons: {
     close: "svg/close.svg"
   },
+  tooltip: {
+    pinnable: true
+  },
   theme: {
     storageKey: "theme",
     colorStorageKey: "theme_color",
@@ -85,5 +88,17 @@ window.setI18nMessages = wb.setI18nMessages;
 window.getI18nReady = wb.getI18nReady;
 window.getLocale = wb.getLocale;
 window.flattenI18n = wb.flattenI18n;
+
+window.showTooltip = wb.showTooltip;
+window.hideTooltip = wb.hideTooltip;
+window.pinTooltip = wb.pinTooltip;
+window.closeTooltip = wb.closeTooltip;
+window.isTooltipPinned = wb.isTooltipPinned;
+window.tooltipTitle = wb.tooltipTitle;
+window.tooltipSubtitle = wb.tooltipSubtitle;
+window.tooltipHeader = wb.tooltipHeader;
+window.tooltipBody = wb.tooltipBody;
+window.tooltipDivider = wb.tooltipDivider;
+window.tooltipLinkRow = wb.tooltipLinkRow;
 
 wb.initTheme();

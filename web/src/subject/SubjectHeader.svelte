@@ -9,21 +9,13 @@
         ["persons", window.wb.t("subject.tabStaff")]
     ];
 
-    let infoOpen = $state(false);
-    let infoMounted = $state(false);
-    let infoClosing = $state(false);
-    let infoTimer = 0;
-
-    let headerWrap = $state(null);
     let wideRow = $state(null);
     let wideActions = $state(null);
-    let wideNameBtn = $state(null);
     let measureName = $state(null);
     let measureSub = $state(null);
     let measurePlatform = $state(null);
     let measurePlatformText = $state(null);
     let measureId = $state(null);
-    let wideInfoLeft = $state(16);
     let hideSub = $state(false);
     let hideId = $state(false);
 
@@ -75,15 +67,6 @@
         }
         if (hideId !== nextHideId) hideId = nextHideId;
         if (hideSub !== nextHideSub) hideSub = nextHideSub;
-        if (!hideId && !hideSub && infoOpen) setInfoOpen(false);
-    }
-
-    function placeWideInfo() {
-        if (!headerWrap || !wideNameBtn) return;
-        var wr = headerWrap.getBoundingClientRect();
-        var br = wideNameBtn.getBoundingClientRect();
-        var maxLeft = Math.max(16, wr.width - 336);
-        wideInfoLeft = Math.min(Math.max(16, br.left - wr.left), maxLeft);
     }
 
     onMount(function () {
@@ -109,78 +92,87 @@
         tick().then(updateWideLayout);
     });
 
-    function setInfoOpen(open) {
-        clearTimeout(infoTimer);
-        if (open) {
-            infoClosing = false;
-            infoMounted = true;
-            infoOpen = true;
-            window.dispatchEvent(
-                new CustomEvent("seshat-menu", { detail: MENU_ID })
-            );
-            tick().then(placeWideInfo);
-            return;
-        }
-        if (!infoMounted) return;
-        infoOpen = false;
-        infoClosing = true;
-        infoTimer = setTimeout(function () {
-            infoClosing = false;
-            infoMounted = false;
-        }, 120);
-    }
-
     $effect(() => {
         var onOther = function (e) {
-            if (e.detail !== MENU_ID) setInfoOpen(false);
+            if (e.detail !== MENU_ID) window.wb.closeTooltip();
         };
         window.addEventListener("seshat-menu", onOther);
         return function () {
             window.removeEventListener("seshat-menu", onOther);
+            window.wb.closeTooltip();
         };
     });
 
-    function goTab(key, e) {
-        e.preventDefault();
-        setInfoOpen(false);
-        switchTab(key);
+    function tooltipHtml(withSub, withId) {
+        var subject = $subjectState.subject;
+        if (!subject) return "";
+        var rows = [];
+        var sub = window.subName(subject.name, subject.name_cn);
+        if (withSub && sub) {
+            var label =
+                window.PREFER_LANG === "chinese"
+                    ? window.wb.t("common.originalName")
+                    : window.wb.t("common.chineseName");
+            rows.push(
+                '<div class="flex gap-2"><span class="text-sub shrink-0">' +
+                    window.escapeHtml(label) +
+                    '</span><span class="select-text break-all">' +
+                    window.escapeHtml(sub) +
+                    "</span></div>"
+            );
+        }
+        if (withId) {
+            rows.push(
+                '<div class="flex gap-2' +
+                    (rows.length ? " mt-1" : "") +
+                    '"><span class="text-sub shrink-0">ID</span><span class="select-text">' +
+                    window.escapeHtml(String($subjectState.sid)) +
+                    "</span></div>"
+            );
+        }
+        return rows.length ? window.wb.tooltipBody(rows.join("")) : "";
     }
 
-    function toggleInfo(e) {
+    function showWideInfo(e) {
+        var html = tooltipHtml(hideSub, hideId);
+        if (html) window.wb.showTooltip({ target: e.currentTarget }, html);
+    }
+
+    function hideWideInfo() {
+        window.wb.hideTooltip();
+    }
+
+    function toggleWideInfo(e) {
+        e.preventDefault();
         e.stopPropagation();
-        setInfoOpen(!infoOpen);
+        var html = tooltipHtml(hideSub, hideId);
+        if (!html) return;
+        window.dispatchEvent(
+            new CustomEvent("seshat-menu", { detail: MENU_ID })
+        );
+        window.wb.pinTooltip({ target: e.currentTarget }, html);
+    }
+
+    function toggleMobileInfo(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var html = tooltipHtml(true, true);
+        if (!html) return;
+        window.dispatchEvent(
+            new CustomEvent("seshat-menu", { detail: MENU_ID })
+        );
+        window.wb.pinTooltip({ target: e.currentTarget }, html);
+    }
+
+    function goTab(key, e) {
+        e.preventDefault();
+        window.wb.closeTooltip();
+        switchTab(key);
     }
 
     async function onExport() {
         await exportBundle();
     }
-
-    $effect(() => {
-        if (!infoOpen) return;
-        var close = function (e) {
-            var t = e.target;
-            if (t instanceof Element && t.closest("#detail-name-btn")) return;
-            if (t instanceof Element && t.closest("#detail-name-btn-wide"))
-                return;
-            if (t instanceof Element && t.closest("#detail-info")) return;
-            if (t instanceof Element && t.closest("#detail-info-wide")) return;
-            setInfoOpen(false);
-        };
-        var onResize = function () {
-            if (window.innerWidth >= 800) setInfoOpen(false);
-        };
-        var onKey = function (e) {
-            if (e.key === "Escape") setInfoOpen(false);
-        };
-        document.addEventListener("click", close);
-        window.addEventListener("resize", onResize);
-        document.addEventListener("keydown", onKey);
-        return function () {
-            document.removeEventListener("click", close);
-            window.removeEventListener("resize", onResize);
-            document.removeEventListener("keydown", onKey);
-        };
-    });
 </script>
 
 {#snippet exportButton(cls)}
@@ -215,7 +207,7 @@
 {#if $subjectState.subject}
     {@const subject = $subjectState.subject}
     {@const sub = window.subName(subject.name, subject.name_cn)}
-    <div bind:this={headerWrap} class="relative">
+    <div class="relative">
         <div class="wb-topbar-inner">
             <a
                 href="/"
@@ -249,10 +241,8 @@
             <button
                 id="detail-name-btn"
                 type="button"
-                onclick={toggleInfo}
-                class="md:hidden flex items-center gap-1 min-w-0 max-w-full px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
-                aria-expanded={infoOpen}
-                aria-controls="detail-info"
+                onclick={toggleMobileInfo}
+                class="detail-title-trigger md:hidden flex items-center gap-1 min-w-0 max-w-full px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
             >
                 <span class="truncate text-xl font-bold">
                     {window.primaryName(subject.name, subject.name_cn)}
@@ -261,8 +251,7 @@
                     src="/assets/svg/chevron-down.svg"
                     alt=""
                     draggable="false"
-                    class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
-                    style="transform:{infoOpen ? 'rotate(180deg)' : ''}"
+                    class="detail-title-chevron w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
                 />
             </button>
 
@@ -280,12 +269,13 @@
                 {#if hideId || hideSub}
                     <button
                         id="detail-name-btn-wide"
-                        bind:this={wideNameBtn}
                         type="button"
-                        onclick={toggleInfo}
-                        class="flex items-center gap-1 shrink-0 px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
-                        aria-expanded={infoOpen}
-                        aria-controls="detail-info-wide"
+                        onclick={toggleWideInfo}
+                        onmouseenter={showWideInfo}
+                        onmouseleave={hideWideInfo}
+                        onfocus={showWideInfo}
+                        onblur={hideWideInfo}
+                        class="detail-title-trigger flex items-center gap-1 shrink-0 px-0 py-1 border-0 bg-transparent text-text cursor-pointer"
                     >
                         <span
                             class="select-text text-xl font-bold whitespace-nowrap"
@@ -296,8 +286,7 @@
                             src="/assets/svg/chevron-down.svg"
                             alt=""
                             draggable="false"
-                            class="w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
-                            style="transform:{infoOpen ? 'rotate(180deg)' : ''}"
+                            class="detail-title-chevron w-3.5 h-3.5 shrink-0 transition-transform icon-svg-muted"
                         />
                     </button>
                 {:else}
@@ -385,64 +374,5 @@
                 </span>
             </div>
         </div>
-
-        <!-- 名称浮层 -->
-        {#if infoMounted}
-            <div
-                id="detail-info"
-                class="md:hidden absolute left-0 right-0 top-full z-50 px-4 pt-1 {infoClosing
-                    ? 'nav-menu-closing'
-                    : 'nav-menu-open'}"
-            >
-                <div
-                    class="bg-surface-raised border border-bord rounded-card shadow-overlay px-3 py-2 text-xs"
-                >
-                    {#if sub}
-                        <div class="flex gap-2">
-                            <span class="text-sub shrink-0">
-                                {window.PREFER_LANG === "chinese"
-                                    ? window.wb.t("common.originalName")
-                                    : window.wb.t("common.chineseName")}
-                            </span>
-                            <span class="select-text break-all">{sub}</span>
-                        </div>
-                    {/if}
-                    <div class="flex gap-2 mt-1">
-                        <span class="text-sub shrink-0">ID</span>
-                        <span class="select-text">{$subjectState.sid}</span>
-                    </div>
-                </div>
-            </div>
-        {/if}
-        {#if infoMounted && (hideId || hideSub)}
-            <div
-                id="detail-info-wide"
-                class="hidden md:block absolute top-full z-50 pt-1 {infoClosing
-                    ? 'nav-menu-closing'
-                    : 'nav-menu-open'}"
-                style="left:{wideInfoLeft}px"
-            >
-                <div
-                    class="bg-surface-raised border border-bord rounded-card shadow-overlay px-3 py-2 text-xs w-max max-w-[320px]"
-                >
-                    {#if hideSub && sub}
-                        <div class="flex gap-2">
-                            <span class="text-sub shrink-0">
-                                {window.PREFER_LANG === "chinese"
-                                    ? window.wb.t("common.originalName")
-                                    : window.wb.t("common.chineseName")}
-                            </span>
-                            <span class="select-text break-all">{sub}</span>
-                        </div>
-                    {/if}
-                    {#if hideId}
-                        <div class="flex gap-2 {hideSub && sub ? 'mt-1' : ''}">
-                            <span class="text-sub shrink-0">ID</span>
-                            <span class="select-text">{$subjectState.sid}</span>
-                        </div>
-                    {/if}
-                </div>
-            </div>
-        {/if}
     </div>
 {/if}

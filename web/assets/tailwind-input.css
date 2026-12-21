@@ -295,6 +295,14 @@ html.light[data-theme-color="miku"] {
   white-space: nowrap;
 }
 
+.detail-title-trigger[data-wb-tooltip-pinned="true"] {
+  outline: none;
+}
+
+.detail-title-trigger[data-wb-tooltip-pinned="true"] .detail-title-chevron {
+  transform: rotate(180deg);
+}
+
 /* 吸顶高度，页面内容统一避开顶栏 */
 :root {
   --detail-header-h: calc(var(--topbar-h) * 2);
