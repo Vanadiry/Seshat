@@ -398,7 +398,7 @@
                         onclick={cancelExport}
                         class="wb-btn wb-btn-danger-outline shrink-0"
                     >
-                        {window.wb.t("common.cancel")}
+                        {window.wb.t("manage.abort")}
                     </button>
                 {/if}
             </div>

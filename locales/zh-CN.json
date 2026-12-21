@@ -654,8 +654,7 @@
     "cleanOrphansCleaning": "正在清理孤立数据…",
     "cleanOrphansNone": "没有发现孤立数据",
     "cleanOrphansPreScan": "将先扫描孤立数据，不会立即清理。",
-    "cleanOrphansStartScan": "开始扫描",
-    "stopScan": "停止扫描"
+    "cleanOrphansStartScan": "开始扫描"
   },
   "tracker": {
     "none": "暂无 Tracker，{hint}",

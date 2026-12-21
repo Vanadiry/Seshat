@@ -654,8 +654,7 @@
     "cleanOrphansCleaning": "Cleaning orphaned data...",
     "cleanOrphansNone": "No orphaned data found",
     "cleanOrphansPreScan": "Orphaned data will be scanned first; nothing will be cleaned yet.",
-    "cleanOrphansStartScan": "Start Scan",
-    "stopScan": "Stop Scan"
+    "cleanOrphansStartScan": "Start Scan"
   },
   "tracker": {
     "none": "No Trackers, {hint}",

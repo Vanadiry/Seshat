@@ -242,7 +242,7 @@
                 onclick={stopOrphanScan}
                 class="wb-btn wb-btn-danger-outline progress-cancel"
             >
-                {window.wb.t("danger.stopScan")}
+                {window.wb.t("manage.abortTask")}
             </button>
         </div>
     </div>
