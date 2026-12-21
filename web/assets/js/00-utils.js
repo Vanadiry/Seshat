@@ -1,4 +1,4 @@
-// 通用工具：HTML 转义、键盘导航、减少动效和滚动辅助
+// 通用工具：HTML 转义、键盘导航和滚动辅助
 
 // HTML 转义，避免 innerHTML 注入
 function escapeHtml(str) {
@@ -32,16 +32,6 @@ function backNav(e) {
     e.preventDefault();
     history.back();
   }
-}
-
-// 是否减少动态效果
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-// 按减少动效偏好返回实际动画时长
-function motionDuration(ms) {
-  return prefersReducedMotion() ? 0 : ms;
 }
 
 // 卡片键盘导航

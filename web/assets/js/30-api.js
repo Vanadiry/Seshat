@@ -116,17 +116,6 @@ function imgFallbackSrc(kind, id, size) {
     (size || "grid")
   );
 }
-// imgOnError 返回 onerror 属性，配置回退时第一次错误走
-// FALLBACK_URL，第二次错误显示本地占位图。未配置回退时直接显示占位图
-function imgOnError(kind, id, size) {
-  var fb = imgFallbackSrc(kind, id, size);
-  if (!fb) return "onerror=\"this.src='/assets/no-image.png'\"";
-  return (
-    "onerror=\"if(!this._r){this._r=1;this.src='" +
-    fb +
-    "';addRemoteGlobe(this);}else{this.src='/assets/no-image.png';}\""
-  );
-}
 // attachImgFallback 给已有 img 应用同一套回退链
 function attachImgFallback(el, kind, id, size) {
   removeRemoteGlobe(el);
