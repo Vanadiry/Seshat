@@ -106,6 +106,8 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 	r.feature("fetch", "POST /api/v0/fetch/gap", handleFetchGap(cfg, bg, dd, imgDir))
 	r.feature("fetch", "POST /api/v0/fetch/meta", handleFetchMeta(cfg, bg, dd))
 	r.feature("fetch", "POST /api/v0/fetch/index", handleFetchIndex(dd))
+	r.feature("fetch", "POST /api/v0/orphans/preview", handleOrphansPreview(cfg))
+	r.feature("fetch", "POST /api/v0/orphans/clean", handleOrphansClean(cfg))
 
 	// Tracker 管理
 	r.feature("tracker", "POST /api/v0/tracker/create", handleTrackerCreate(cfg))
