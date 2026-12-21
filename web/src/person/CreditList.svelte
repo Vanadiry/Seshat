@@ -1,9 +1,7 @@
 <script>
     import SectionTitle from "../subject/SectionTitle.svelte";
-    import { imgFallback } from "../lib/img.js";
     import Pager from "../lib/Pager.svelte";
-    import Badge from "../lib/Badge.svelte";
-    import { subjectTypeTone } from "../lib/badge.js";
+    import CreditCard from "../lib/CreditCard.svelte";
 
     let { items = [], title = "", id = "", kind = "subjects" } = $props();
 
@@ -30,21 +28,6 @@
 
     function subjectType(item) {
         return kind === "chars" ? item.subject_type : item.type;
-    }
-
-    function subjectTypeLabel(type) {
-        if (
-            type !== 1 &&
-            type !== 2 &&
-            type !== 3 &&
-            type !== 4 &&
-            type !== 6
-        ) {
-            return "";
-        }
-        var key = "enum.subject" + type;
-        var label = window.wb.t(key);
-        return label === key ? "" : label;
     }
 
     let sorted = $derived.by(() => {
@@ -81,85 +64,16 @@
 </script>
 
 {#snippet card(item)}
-    <div
-        class="card-title-hover border-t border-bord-light overflow-hidden"
-        style="height:80px"
-    >
-        <div class="flex items-center gap-3 h-full">
-            <a
-                href={"/subject?id=" + subjectId(item)}
-                aria-label={window.primaryName(
-                    subjectName(item),
-                    subjectNameCn(item)
-                )}
-                class="card-title-trigger relative shrink-0 rounded-control overflow-hidden bg-surface"
-                style="width:64px;aspect-ratio:1"
-            >
-                <img
-                    alt=""
-                    src={window.img("subject", subjectId(item), "grid")}
-                    use:imgFallback={{
-                        kind: "subject",
-                        id: subjectId(item),
-                        size: "grid"
-                    }}
-                    class="w-full h-full object-cover"
-                />
-                {#if subjectTypeLabel(subjectType(item))}
-                    <Badge
-                        text={subjectTypeLabel(subjectType(item))}
-                        tone={subjectTypeTone(subjectType(item))}
-                        className="absolute top-1 right-1"
-                    />
-                {/if}
-            </a>
-            <div class="flex-1 min-w-0">
-                <a
-                    href={"/subject?id=" + subjectId(item)}
-                    class="card-title-trigger card-title-target font-semibold text-sm text-text inline-block max-w-full truncate no-underline transition-colors"
-                >
-                    {window.primaryName(subjectName(item), subjectNameCn(item))}
-                </a>
-                {#if window.subName(subjectName(item), subjectNameCn(item))}
-                    <div class="text-xs text-sub truncate mt-0.5">
-                        {window.subName(subjectName(item), subjectNameCn(item))}
-                    </div>
-                {/if}
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
-                    <Badge text={item.staff || ""} tone="primary" />
-                </div>
-            </div>
-            {#if kind === "chars"}
-                <div
-                    tabindex="0"
-                    role="link"
-                    data-href={"/character?id=" + item.id}
-                    onkeydown={(e) => window.cardKeyNav(e)}
-                    class="group/inner flex items-start gap-2 shrink-0 cursor-pointer self-start mt-2"
-                    onclick={(e) => {
-                        e.stopPropagation();
-                        location.href = "/character?id=" + item.id;
-                    }}
-                >
-                    <span
-                        class="text-sm font-semibold transition-colors group-hover/inner:text-pink"
-                    >
-                        {item.name}
-                    </span>
-                    <img
-                        alt=""
-                        src={window.img("character", item.id, "grid")}
-                        use:imgFallback={{
-                            kind: "character",
-                            id: item.id,
-                            size: "grid"
-                        }}
-                        class="w-10 h-10 rounded-control object-cover bg-surface"
-                    />
-                </div>
-            {/if}
-        </div>
-    </div>
+    <CreditCard
+        subjectId={subjectId(item)}
+        name={subjectName(item)}
+        nameCn={subjectNameCn(item)}
+        type={subjectType(item)}
+        staff={item.staff || ""}
+        creditKind="character"
+        creditId={kind === "chars" ? item.id : null}
+        creditName={kind === "chars" ? item.name : ""}
+    />
 {/snippet}
 
 {#if !sorted.length}

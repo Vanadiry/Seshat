@@ -525,12 +525,6 @@ html.light #pk-right::after {
   outline-offset: -2px;
 }
 
-/* 列表卡片标题只在指定主链接悬浮/聚焦时高亮，避免内部其他链接触发 */
-.card-title-hover:has(.card-title-trigger:hover) .card-title-target,
-.card-title-hover:has(.card-title-trigger:focus-visible) .card-title-target {
-  color: var(--wb-primary);
-}
-
 /* 主题自适应图标：白色 SVG 在浅色模式下反色 */
 .link-icon {
   background-color: currentColor;

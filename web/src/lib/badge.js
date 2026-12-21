@@ -37,3 +37,12 @@ export function subjectTypeTone(type) {
     }[type] || "muted"
   );
 }
+
+export function subjectTypeLabel(type) {
+  if (type !== 1 && type !== 2 && type !== 3 && type !== 4 && type !== 6) {
+    return "";
+  }
+  const key = "enum.subject" + type;
+  const label = window.wb.t(key);
+  return label === key ? "" : label;
+}
