@@ -1,5 +1,7 @@
 <script>
     import { imgFallback } from "./img.js";
+    import Badge from "./Badge.svelte";
+    import { collectionTone } from "./badge.js";
 
     let { item, showSubtitle = true } = $props();
 
@@ -51,14 +53,13 @@
         {#if item._elo || item._coll}
             <div class="absolute top-1 right-1 flex flex-col items-end gap-0.5">
                 {#if item._elo}
-                    <span
-                        class="bg-elo-bg text-elo-text px-1.5 py-px rounded text-[10px] font-semibold"
-                    >
-                        ELO {item._elo}
-                    </span>
+                    <Badge text={"ELO " + item._elo} tone="elo" />
                 {/if}
                 {#if item._coll}
-                    {@html window.collBadge(item._coll)}
+                    <Badge
+                        text={window.COLL_TYPES[item._coll] || ""}
+                        tone={collectionTone(item._coll)}
+                    />
                 {/if}
             </div>
         {/if}
@@ -81,19 +82,10 @@
         {/if}
         <div class="text-xs text-sub mt-1 flex gap-1.5 items-center truncate">
             {#if scoreText}
-                <span
-                    class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
-                    title={scoreTitle}
-                >
-                    {scoreText}
-                </span>
+                <Badge text={scoreText} tone="primary" title={scoreTitle} />
             {/if}
             {#if item.platform}
-                <span
-                    class="bg-pink-bg text-pink px-1.5 py-px rounded-chip text-[12px] shrink-0"
-                >
-                    {item.platform}
-                </span>
+                <Badge text={item.platform} tone="pink" />
             {/if}
             {#if item.date}
                 <span class="text-sub text-[12px] shrink-0">

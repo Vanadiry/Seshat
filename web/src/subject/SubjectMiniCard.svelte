@@ -1,5 +1,6 @@
 <script>
     import { imgFallback } from "../lib/img.js";
+    import Badge from "../lib/Badge.svelte";
 
     let {
         kind = "subject",
@@ -36,11 +37,11 @@
             class="w-full h-full {imgClass}"
         />
         {#if relation}
-            <span
-                class="absolute top-1 right-1 bg-black/60 text-white px-1.5 py-0.5 rounded text-[10px] font-semibold"
-            >
-                {relation}
-            </span>
+            <Badge
+                text={relation}
+                tone="dark"
+                className="absolute top-1 right-1"
+            />
         {/if}
     </div>
     <div class="mt-1.5 px-0.5">

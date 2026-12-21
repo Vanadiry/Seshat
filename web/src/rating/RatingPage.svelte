@@ -3,6 +3,7 @@
     import { imgFallback } from "../lib/img.js";
     import Pager from "../lib/Pager.svelte";
     import SectionTitle from "../subject/SectionTitle.svelte";
+    import Badge from "../lib/Badge.svelte";
 
     const API_BASE = window.BACKEND_URL || "/api";
 
@@ -314,12 +315,12 @@
                                 }}
                                 class="w-full h-full object-cover"
                             />
-                            <span
+                            <Badge
                                 id={"pk-" + side + "-id"}
-                                class="absolute top-0.5 right-0.5 text-[9px] font-semibold bg-black/60 text-white px-1 py-px rounded"
-                            >
-                                #{item.id}
-                            </span>
+                                text={"#" + item.id}
+                                tone="dark"
+                                className="absolute top-1 right-1"
+                            />
                         </div>
                         <div
                             id={"pk-" + side + "-name"}

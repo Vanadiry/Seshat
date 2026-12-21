@@ -2,21 +2,14 @@
     import SectionTitle from "../subject/SectionTitle.svelte";
     import { imgFallback } from "../lib/img.js";
     import Pager from "../lib/Pager.svelte";
-    import RelationBadge from "../lib/RelationBadge.svelte";
+    import Badge from "../lib/Badge.svelte";
+    import { subjectTypeTone } from "../lib/badge.js";
 
     let { items = [], title = "", id = "", kind = "subjects" } = $props();
 
     let showing = $state(10);
 
     const order = { 2: 0, 4: 1, 1: 2, 3: 3, 6: 4 };
-    const typeCls = {
-        1: "bg-tier-gold-bg text-tier-gold",
-        2: "bg-tier-blue-bg text-tier-blue",
-        3: "bg-tier-purple-bg text-tier-purple",
-        4: "bg-tier-green-bg text-tier-green",
-        6: "bg-surface-alt text-sub"
-    };
-
     function typeField() {
         return kind === "chars" ? "subject_type" : "type";
     }
@@ -113,13 +106,11 @@
                     class="w-full h-full object-cover"
                 />
                 {#if subjectTypeLabel(subjectType(item))}
-                    <span
-                        class="absolute top-0.5 right-0.5 text-[9px] font-semibold {typeCls[
-                            subjectType(item)
-                        ] || ''} px-1 py-px rounded"
-                    >
-                        {subjectTypeLabel(subjectType(item))}
-                    </span>
+                    <Badge
+                        text={subjectTypeLabel(subjectType(item))}
+                        tone={subjectTypeTone(subjectType(item))}
+                        className="absolute top-1 right-1"
+                    />
                 {/if}
             </a>
             <div class="flex-1 min-w-0">
@@ -135,7 +126,7 @@
                     </div>
                 {/if}
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
-                    <RelationBadge text={item.staff || ""} />
+                    <Badge text={item.staff || ""} tone="primary" />
                 </div>
             </div>
             {#if kind === "chars"}

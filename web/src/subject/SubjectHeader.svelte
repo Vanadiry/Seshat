@@ -1,5 +1,6 @@
 <script>
     import { subjectState, switchTab, exportBundle } from "./state.js";
+    import Badge from "../lib/Badge.svelte";
     import { onMount, tick } from "svelte";
 
     const tabs = [
@@ -234,11 +235,7 @@
                 {@html window.globeIcon("w-6 h-6")}
             {/if}
             {#if subject.nsfw}
-                <span
-                    class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warn-bg text-warn shrink-0"
-                >
-                    NSFW
-                </span>
+                <Badge text="NSFW" tone="warn" />
             {/if}
 
             <!-- 窄屏：名称按钮，点击显示次要名称和 ID -->

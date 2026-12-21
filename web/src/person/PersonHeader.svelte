@@ -1,5 +1,6 @@
 <script>
     import { personState } from "./state.js";
+    import Badge from "../lib/Badge.svelte";
 
     let state = $derived($personState);
     const MENU_ID = "detail-name";
@@ -84,11 +85,7 @@
                 {@html window.globeIcon("w-6 h-6")}
             {/if}
             {#if state.person.nsfw}
-                <span
-                    class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-warn-bg text-warn shrink-0"
-                >
-                    NSFW
-                </span>
+                <Badge text="NSFW" tone="warn" />
             {/if}
 
             <!-- 窄屏：名称按钮，点击显示次要名称和 ID -->

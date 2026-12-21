@@ -1,6 +1,6 @@
 <script>
     import { imgFallback } from "../lib/img.js";
-    import RelationBadge from "../lib/RelationBadge.svelte";
+    import Badge from "../lib/Badge.svelte";
     import ActorChip from "./ActorChip.svelte";
 
     let { c } = $props();
@@ -52,7 +52,7 @@
                 >
                     {c.name}
                 </a>
-                <RelationBadge text={c.relation} />
+                <Badge text={c.relation} tone="primary" />
             </div>
             {#if info.length}
                 <div
