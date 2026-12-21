@@ -14,6 +14,7 @@ import (
 	"github.com/vanadiry/seshat/core/events"
 	"github.com/vanadiry/seshat/core/index"
 	"github.com/vanadiry/seshat/core/log"
+	"github.com/vanadiry/seshat/core/photos"
 	"github.com/vanadiry/seshat/core/store"
 	"github.com/vanadiry/seshat/locales"
 )
@@ -154,6 +155,14 @@ func buildRouter(cfg *config.Config, embedFS fs.FS) *router {
 	r.core("GET /api/v0/subjects/{id}/image", imgHandler("subject"))
 	r.core("GET /api/v0/characters/{id}/image", imgHandler("character"))
 	r.core("GET /api/v0/persons/{id}/image", imgHandler("person"))
+
+	// 相册 API，本地存储也使用 p1 路径
+	for _, kind := range []string{photos.KindCharacter, photos.KindPerson} {
+		prefix := "/api/p1/" + photos.Domain(kind) + "/{id}/photos"
+		r.core("GET "+prefix, handlePhotoAlbum(dd, kind))
+		r.core("GET "+prefix+"/{photoID}", handlePhotoDetail(dd, kind))
+		r.core("GET "+prefix+"/{photoID}/image", handlePhotoImage(dd, kind))
+	}
 	return r
 }
 
