@@ -217,7 +217,7 @@
             <button
                 type="button"
                 onclick={loadPair}
-                class="ml-2 px-3 py-2.5 md:py-1 rounded-control text-xs cursor-pointer border border-bord bg-transparent text-sub hover:text-text"
+                class="wb-btn wb-btn-outline wb-btn-xs ml-2"
             >
                 {window.wb.t("rating.refresh")}
             </button>
