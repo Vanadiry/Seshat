@@ -175,12 +175,13 @@ func saveELOHistory(h []eloHistory) {
 		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 		return
 	}
-	data, err := json.Marshal(h)
+	data, err := json.MarshalIndent(h, "", "  ")
 	if err != nil {
 		log.Error("saveELOHistory marshal", "err", err)
 		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 		return
 	}
+	data = append(data, '\n')
 	if err := store.WriteAtomic(eloHistoryPath(), data, 0o644); err != nil {
 		log.Error("saveELOHistory write", "err", err)
 		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))

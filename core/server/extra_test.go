@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -145,5 +146,13 @@ func TestUpdateELO(t *testing.T) {
 	history := loadELOHistory()
 	if len(history) != 1 || history[0].Winner != 1 || history[0].Loser != 2 {
 		t.Fatalf("历史 = %+v", history)
+	}
+
+	raw, err := os.ReadFile(eloHistoryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "\n  {\n    \"winner\"") || !strings.HasSuffix(string(raw), "\n") {
+		t.Fatalf("历史文件应为格式化 JSON 且以换行结尾: %q", raw)
 	}
 }
