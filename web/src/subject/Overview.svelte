@@ -20,7 +20,8 @@
 
     let summaryHtml = $derived(
         window.formatSummary(
-            window.escapeHtml(subject.summary) || window.t("subject.noSummary")
+            window.escapeHtml(subject.summary) ||
+                window.wb.t("subject.noSummary")
         )
     );
 
@@ -38,7 +39,7 @@
             ? window.globeIcon("w-4 h-4")
             : "") +
             '<a href="javascript:switchTab(\'chars\')" class="text-pink text-xs ml-auto no-underline">' +
-            window.t("subject.moreCharacters") +
+            window.wb.t("subject.moreCharacters") +
             "</a>"
     );
 
@@ -82,7 +83,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label={window.t("common.viewImage")}
+            aria-label={window.wb.t("common.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -108,14 +109,17 @@
                 {#if eps.length}
                     <div class="mb-4">
                         <SectionTitle
-                            text={window.t("subject.episodes")}
+                            text={window.wb.t("subject.episodes")}
                             outer="mb-2"
                             extra={epExtra}
                         />
                         <EpisodeGrid {eps} />
                     </div>
                 {/if}
-                <SectionTitle text={window.t("subject.profile")} outer="mb-2" />
+                <SectionTitle
+                    text={window.wb.t("subject.profile")}
+                    outer="mb-2"
+                />
                 <p
                     class="select-text text-[14px] leading-relaxed text-sub mb-4"
                 >
@@ -124,7 +128,7 @@
                 {#if subject.tags && subject.tags.length}
                     <div class="mb-2">
                         <SectionTitle
-                            text={window.t("subject.tags")}
+                            text={window.wb.t("subject.tags")}
                             outer="mb-2"
                         />
                         <div class="flex flex-wrap gap-x-2 gap-y-1">
@@ -158,7 +162,7 @@
         {#if mainChars.length}
             <div>
                 <SectionTitle
-                    text={window.t("subject.mainCharacters")}
+                    text={window.wb.t("subject.mainCharacters")}
                     extra={charExtra}
                 />
                 <div
@@ -214,7 +218,7 @@
         {#if sortedRels.length}
             <div>
                 <SectionTitle
-                    text={window.t("subject.related")}
+                    text={window.wb.t("subject.related")}
                     extra={relExtra}
                 />
                 <div

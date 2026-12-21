@@ -37,6 +37,21 @@
         return kind === "chars" ? item.subject_type : item.type;
     }
 
+    function subjectTypeLabel(type) {
+        if (
+            type !== 1 &&
+            type !== 2 &&
+            type !== 3 &&
+            type !== 4 &&
+            type !== 6
+        ) {
+            return "";
+        }
+        var key = "enum.subject" + type;
+        var label = window.wb.t(key);
+        return label === key ? "" : label;
+    }
+
     let sorted = $derived.by(() => {
         const field = typeField();
         return items.slice().sort(function (a, b) {
@@ -95,13 +110,13 @@
                     }}
                     class="w-full h-full object-cover"
                 />
-                {#if window.MSG.subjectTypes[subjectType(item)]}
+                {#if subjectTypeLabel(subjectType(item))}
                     <span
                         class="absolute top-0.5 right-0.5 text-[9px] font-semibold {typeCls[
                             subjectType(item)
                         ] || ''} px-1 py-px rounded"
                     >
-                        {window.MSG.subjectTypes[subjectType(item)]}
+                        {subjectTypeLabel(subjectType(item))}
                     </span>
                 {/if}
             </a>
@@ -161,7 +176,9 @@
 {#if !sorted.length}
     <div>
         <SectionTitle text={title} extra={remoteExtra} />
-        <div class="text-center py-6 text-sub">{window.t("common.noData")}</div>
+        <div class="text-center py-6 text-sub">
+            {window.wb.t("common.noData")}
+        </div>
     </div>
 {:else}
     <div>
@@ -179,7 +196,9 @@
         {#if sorted.length > 10}
             <div class="mt-3 text-center">
                 <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.t("common.totalEntries", { count: sorted.length })}
+                    {window.wb.t("common.totalEntries", {
+                        count: sorted.length
+                    })}
                 </span>
                 {#if visible.length < sorted.length}
                     <button
@@ -187,7 +206,7 @@
                         onclick={() => (showing += 10)}
                         class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                     >
-                        {window.t("common.showMore")}
+                        {window.wb.t("common.showMore")}
                     </button>
                     {#if sorted.length - visible.length > 10}
                         <button
@@ -195,7 +214,7 @@
                             onclick={() => (showing = sorted.length)}
                             class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
-                            {window.t("common.showAll")}
+                            {window.wb.t("common.showAll")}
                         </button>
                     {/if}
                 {/if}

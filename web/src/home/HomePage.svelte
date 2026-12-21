@@ -142,7 +142,7 @@
             await enrichSubjects(subjects);
             finishLoad(subjects);
         } catch (e) {
-            error = window.t("common.connectionFailed");
+            error = window.wb.t("common.connectionFailed");
             loading = false;
         }
     }
@@ -155,7 +155,7 @@
                 "/v0/search?q=" + encodeURIComponent(q) + "&type=subjects"
             );
             if (!d) {
-                error = window.t("common.searchError");
+                error = window.wb.t("common.searchError");
                 loading = false;
                 return;
             }
@@ -164,7 +164,7 @@
             items = subjects;
             searchEmpty = !items.length;
         } catch (_) {
-            error = window.t("common.connectionFailed");
+            error = window.wb.t("common.connectionFailed");
         }
         loading = false;
     }
@@ -181,8 +181,8 @@
     >
         <div class="col-span-full text-center py-20 text-sub">
             <span class="spin"></span>{searchMode
-                ? window.t("common.searching")
-                : window.t("common.loading")}
+                ? window.wb.t("common.searching")
+                : window.wb.t("common.loading")}
         </div>
     </div>
 {:else if error}
@@ -196,7 +196,7 @@
         class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
     >
         <div class="col-span-full text-center py-20 text-sub">
-            {window.t("common.noResults")}
+            {window.wb.t("common.noResults")}
         </div>
     </div>
 {:else if !items.length}
@@ -204,7 +204,7 @@
         class="grid grid-cols-1 min-[300px]:grid-cols-2 min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(175px,calc((100%_-_2rem)/3)),1fr))] gap-4"
     >
         <div class="col-span-full text-center py-20 text-sub">
-            {window.t("home.emptyHint")}<br /><br />{window.t(
+            {window.wb.t("home.emptyHint")}<br /><br />{window.wb.t(
                 "home.guidePrefix"
             )}<a
                 href="https://github.com/Vanadiry/Seshat/blob/main/docs/guide.md"
@@ -216,7 +216,7 @@
                 }}
                 class="text-pink hover:underline ml-1 select-text"
             >
-                {window.t("home.guide")}
+                {window.wb.t("home.guide")}
             </a>
         </div>
     </div>
@@ -281,20 +281,22 @@
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold shrink-0"
                                 title={s._my && s.score
-                                    ? window.t("home.comboTitle")
+                                    ? window.wb.t("home.comboTitle")
                                     : s._my
-                                      ? window.t("home.myTitle")
-                                      : window.t("home.communityTitle")}
+                                      ? window.wb.t("home.myTitle")
+                                      : window.wb.t("home.communityTitle")}
                             >
-                                {#if s._my && s.score}{window.t(
+                                {#if s._my && s.score}{window.wb.t(
                                         "home.scoreLabel"
                                     )}
                                     {s.score.toFixed(
                                         1
-                                    )}｜{s._my}{:else if s._my}{window.t(
+                                    )}｜{s._my}{:else if s._my}{window.wb.t(
                                         "home.scoreLabel"
                                     )}
-                                    {s._my}{:else}{window.t("home.scoreLabel")}
+                                    {s._my}{:else}{window.wb.t(
+                                        "home.scoreLabel"
+                                    )}
                                     {s.score.toFixed(1)}{/if}
                             </span>
                         {/if}
@@ -318,11 +320,11 @@
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                {window.t("common.totalEntries", { count: items.length })}
+                {window.wb.t("common.totalEntries", { count: items.length })}
             </span>
         {:else}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                {window.t("common.showingEntries", {
+                {window.wb.t("common.showingEntries", {
                     shown: visible.length,
                     total: items.length
                 })}
@@ -333,14 +335,14 @@
                     onclick={() => (showing += 100)}
                     class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    {window.t("common.showMore")}
+                    {window.wb.t("common.showMore")}
                 </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
                     class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    {window.t("common.showAll")}
+                    {window.wb.t("common.showAll")}
                 </button>
             {/if}
         {/if}

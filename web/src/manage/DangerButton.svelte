@@ -14,7 +14,9 @@
     let raf = 0;
     let suppressClick = false;
 
-    let labelText = $derived(mode === "idle" ? label : window.t("danger.held"));
+    let labelText = $derived(
+        mode === "idle" ? label : window.wb.t("danger.held")
+    );
 
     function cancelTimers() {
         cancelAnimationFrame(raf);

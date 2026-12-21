@@ -3,26 +3,28 @@
 
     function refreshUser() {
         if (!window.USERNAME) {
-            window.showError(window.MSG.errNoUsername);
+            window.showError(window.wb.t("errors.noUsername"));
             return;
         }
         window.confirmDialog(
-            window.MSG.confirmUserFetch(),
+            window.wb.t("manage.confirmUserFetch", {
+                user: window.USERNAME
+            }),
             window.doUserFetch,
             {
-                title: window.t("user.refreshTitle"),
-                okText: window.t("user.refreshOk")
+                title: window.wb.t("user.refreshTitle"),
+                okText: window.wb.t("user.refreshOk")
             }
         );
     }
 
     function importCollections() {
         window.confirmDialog(
-            window.t("user.confirmImport"),
+            window.wb.t("user.confirmImport"),
             window.doImportCollections,
             {
-                title: window.t("user.syncTitle"),
-                okText: window.t("user.syncOk"),
+                title: window.wb.t("user.syncTitle"),
+                okText: window.wb.t("user.syncOk"),
                 danger: true
             }
         );
@@ -32,10 +34,10 @@
 <section class="mb-8">
     <div class="wb-section-title mb-3">
         <span class="wb-section-bar" aria-hidden="true"></span>
-        <h2 class="wb-section-title-label">{window.t("user.heading")}</h2>
+        <h2 class="wb-section-title-label">{window.wb.t("user.heading")}</h2>
     </div>
     <p class="text-xs text-sub mb-3">
-        {window.t("user.hint")}
+        {window.wb.t("user.hint")}
     </p>
     <div class="flex flex-col gap-2">
         <button
@@ -43,7 +45,7 @@
             onclick={refreshUser}
             class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
         >
-            {window.t("user.refreshButton")}
+            {window.wb.t("user.refreshButton")}
         </button>
         {#if trackerVisible}
             <button
@@ -51,7 +53,7 @@
                 onclick={importCollections}
                 class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
             >
-                {window.t("user.syncButton")}
+                {window.wb.t("user.syncButton")}
             </button>
         {/if}
     </div>

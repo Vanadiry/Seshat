@@ -1,19 +1,19 @@
 // 收藏类型与徽标
 var COLL_TYPES = {
   get 1() {
-    return window.t("enum.wish");
+    return window.wb.t("enum.wish");
   },
   get 2() {
-    return window.t("enum.watched");
+    return window.wb.t("enum.watched");
   },
   get 3() {
-    return window.t("enum.watching");
+    return window.wb.t("enum.watching");
   },
   get 4() {
-    return window.t("enum.onHold");
+    return window.wb.t("enum.onHold");
   },
   get 5() {
-    return window.t("enum.dropped");
+    return window.wb.t("enum.dropped");
   }
 };
 var COLL_CLS = {
@@ -104,7 +104,7 @@ function errText(d, status) {
   if (d && d.description) return d.description;
   if (d && d.title) return d.title;
   if (d && d.error) return d.error;
-  return window.t("errors.requestStatus", { status: status });
+  return window.wb.t("errors.requestStatus", { status: status });
 }
 // readJSON 解析响应体，失败时返回 null
 function readJSON(res) {
@@ -168,7 +168,7 @@ function globeIcon(cls) {
     '<img alt="" src="/assets/svg/remote.svg" class="' +
     (cls || "w-5 h-5") +
     ' shrink-0 icon-svg-muted" title="' +
-    window.t("errors.remoteData") +
+    window.wb.t("errors.remoteData") +
     '">'
   );
 }
@@ -191,7 +191,7 @@ function addRemoteGlobe(el) {
   globe.className = "remote-globe";
   globe.style.cssText =
     "position:absolute;top:4px;left:4px;z-index:10;width:20px;height:20px;pointer-events:none;";
-  globe.title = window.t("errors.remoteImage");
+  globe.title = window.wb.t("errors.remoteImage");
   wrap.appendChild(globe);
 }
 

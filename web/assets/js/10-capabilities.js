@@ -29,7 +29,7 @@ function capLabels(features) {
   var out = [];
   for (var j = 0; j < CAPS.length; j++) {
     if (on[CAPS[j].key]) {
-      out.push(window.t(CAPS[j].i18n));
+      out.push(window.wb.t(CAPS[j].i18n));
       delete on[CAPS[j].key];
     }
   }
@@ -37,7 +37,7 @@ function capLabels(features) {
     var key = features[k];
     if (!on[key]) continue;
     delete on[key];
-    if (CAPS_LABELS[key]) out.push(window.t(CAPS_LABELS[key]));
+    if (CAPS_LABELS[key]) out.push(window.wb.t(CAPS_LABELS[key]));
     else out.push(key);
   }
   return out;
@@ -81,7 +81,7 @@ function _showProbeOverlay() {
       "fixed inset-0 z-[200] bg-bg text-text flex items-center justify-center";
     el.innerHTML =
       '<div class="text-sm text-sub"><span class="spin"></span>' +
-      window.t("cap.connecting") +
+      window.wb.t("cap.connecting") +
       "</div>";
     document.body.appendChild(el);
     _probeOverlay = el;
@@ -280,7 +280,7 @@ async function requireFeature(key) {
   if (main) {
     main.innerHTML =
       '<div class="text-center py-24 text-sub">' +
-      window.t("cap.unsupported") +
+      window.wb.t("cap.unsupported") +
       "</div>";
   }
   return false;

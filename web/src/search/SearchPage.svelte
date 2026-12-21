@@ -6,10 +6,10 @@
     const API_BASE = window.BACKEND_URL || "/api";
 
     const TYPE_LABELS = {
-        subjects: window.t("search.typeSubjects"),
-        characters: window.t("search.typeCharacters"),
-        persons: window.t("search.typePersons"),
-        tags: window.t("search.typeTags")
+        subjects: window.wb.t("search.typeSubjects"),
+        characters: window.wb.t("search.typeCharacters"),
+        persons: window.wb.t("search.typePersons"),
+        tags: window.wb.t("search.typeTags")
     };
     const TYPE_LINKS = {
         subjects: "/subject?id=",
@@ -200,7 +200,7 @@
                 {@html highlightText(it.name, currentKeyword)}
             </div>
             <div class="text-xs text-sub">
-                {window.t("search.countEntries", { count: it.count })}
+                {window.wb.t("search.countEntries", { count: it.count })}
             </div>
         </a>
     {:else}
@@ -253,9 +253,9 @@
                 {#if it.match && (it.match.field === "infobox" || it.match.field === "summary")}
                     <div class="text-xs text-sub truncate leading-tight mt-0.5">
                         {it.match.field === "summary"
-                            ? window.t("search.summary")
+                            ? window.wb.t("search.summary")
                             : it.match.key ||
-                              window.t("search.info")}：{@html highlightText(
+                              window.wb.t("search.info")}：{@html highlightText(
                             snippetAround(
                                 it.match.text || "",
                                 currentKeyword,
@@ -281,7 +281,7 @@
         <!-- svelte-ignore a11y_autofocus -->
         <input
             id="q"
-            placeholder={window.t("search.placeholder")}
+            placeholder={window.wb.t("search.placeholder")}
             class="flex-1 px-4 py-3 bg-transparent text-base outline-none border-0 min-w-0"
             autofocus
             bind:value={keyword}
@@ -295,14 +295,14 @@
             class="bg-pink-solid text-white font-semibold cursor-pointer border-0 hover:opacity-90 shrink-0 py-3"
             style="width: 72px"
         >
-            {window.t("nav.search")}
+            {window.wb.t("nav.search")}
         </button>
     </div>
     <div
         id="search-types"
         class="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-sub"
     >
-        {#each [["subjects", window.t("search.typeSubjects")], ["characters", window.t("search.typeCharacters")], ["persons", window.t("search.typePersons")], ["tags", window.t("search.typeTags")]] as [key, label]}
+        {#each [["subjects", window.wb.t("search.typeSubjects")], ["characters", window.wb.t("search.typeCharacters")], ["persons", window.wb.t("search.typePersons")], ["tags", window.wb.t("search.typeTags")]] as [key, label]}
             <label
                 class="flex items-center gap-1.5 py-1.5 cursor-pointer select-none {key ===
                     'tags' && !tagsVisible
@@ -325,11 +325,11 @@
 <div id="results" class="mt-6">
     {#if searching}
         <div class="text-center py-10 text-sub">
-            <span class="spin"></span>{window.t("search.searching")}
+            <span class="spin"></span>{window.wb.t("search.searching")}
         </div>
     {:else if noResults}
         <div class="text-center py-16 text-sub">
-            {window.t("search.noResults")}
+            {window.wb.t("search.noResults")}
         </div>
     {:else}
         {#each sections as section}
@@ -337,7 +337,7 @@
                 {#if section.error}
                     <SectionTitle text={TYPE_LABELS[section.type]} />
                     <div class="text-center py-6 text-sub">
-                        {window.t("search.error")}
+                        {window.wb.t("search.error")}
                     </div>
                 {:else}
                     <SectionTitle

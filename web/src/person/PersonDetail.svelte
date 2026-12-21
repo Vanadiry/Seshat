@@ -27,24 +27,32 @@
     let hasCollects = $derived(!!(person.stat && person.stat.collects));
 
     let posterSrc = $derived(window.img("person", person.id, "large"));
+
+    function careerLabel(value) {
+        var raw = String(value || "");
+        if (!raw) return "";
+        var key = "enum.career" + raw.charAt(0).toUpperCase() + raw.slice(1);
+        var label = window.wb.t(key);
+        return label === key ? raw : label;
+    }
 </script>
 
 {#snippet leftBlock()}
     {#if career.length}
-        <SectionTitle text={window.t("person.occupation")} />
+        <SectionTitle text={window.wb.t("person.occupation")} />
         <div class="flex flex-wrap gap-1.5">
             {#each career as c}
                 <span
                     class="bg-pink-bg text-pink px-2 py-0.5 rounded-chip text-[12px]"
                 >
-                    {window.MSG.careerMap[c] || c}
+                    {careerLabel(c)}
                 </span>
             {/each}
         </div>
     {/if}
     {#if person.summary}
         <div class={career.length ? "mt-4" : ""}>
-            <SectionTitle text={window.t("person.profile")} />
+            <SectionTitle text={window.wb.t("person.profile")} />
             <p class="select-text text-[14px] leading-relaxed text-sub">
                 {@html window.formatSummary(window.escapeHtml(person.summary))}
             </p>
@@ -66,7 +74,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label={window.t("person.viewImage")}
+            aria-label={window.wb.t("person.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -98,7 +106,7 @@
                     >
                         <div class="bg-surface-alt px-4 py-2">
                             <span class="font-bold text-sm">
-                                {window.t("person.collection")}
+                                {window.wb.t("person.collection")}
                             </span>
                         </div>
                         <div class="border-t border-bord-mid"></div>
@@ -107,7 +115,7 @@
                                 <span class="text-2xl font-bold">
                                     {person.stat.collects}
                                 </span><span class="text-xs text-sub ml-1">
-                                    {window.t("common.peopleCount")}
+                                    {window.wb.t("common.peopleCount")}
                                 </span>
                             </div>
                         </div>
@@ -120,13 +128,13 @@
 
         <CreditList
             items={characters}
-            title={window.t("person.roles")}
+            title={window.wb.t("person.roles")}
             kind="chars"
             id={person.id}
         />
         <CreditList
             items={subjects}
-            title={window.t("person.credits")}
+            title={window.wb.t("person.credits")}
             kind="subjects"
             id={person.id}
         />

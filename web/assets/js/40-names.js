@@ -249,19 +249,32 @@ function formatSummary(text) {
 function infoboxData(d) {
   var items = [];
   // 顶层字段
-  if (d.gender)
-    items.push([MSG.infoboxGender, MSG.genderMap[d.gender] || d.gender]);
+  if (d.gender) {
+    var genderKey =
+      d.gender === "male"
+        ? "enum.genderMale"
+        : d.gender === "female"
+          ? "enum.genderFemale"
+          : "";
+    var genderLabel = (genderKey && window.wb.t(genderKey)) || d.gender;
+    items.push([window.wb.t("linkify.gender"), genderLabel]);
+  }
   if (d.blood_type) {
-    var bt = MSG.bloodTypeMap;
-    items.push([MSG.infoboxBloodType, bt[d.blood_type] || d.blood_type]);
+    var bt = { 1: "A", 2: "B", 3: "AB", 4: "O" };
+    items.push([
+      window.wb.t("linkify.bloodType"),
+      bt[d.blood_type] || d.blood_type
+    ]);
   }
   if (d.birth_mon || d.birth_day) {
     var bd = [];
     if (d.birth_year)
-      bd.push(window.t("linkify.year", { value: d.birth_year }));
-    if (d.birth_mon) bd.push(window.t("linkify.month", { value: d.birth_mon }));
-    if (d.birth_day) bd.push(window.t("linkify.day", { value: d.birth_day }));
-    items.push([MSG.infoboxBirthday, bd.join("")]);
+      bd.push(window.wb.t("linkify.year", { value: d.birth_year }));
+    if (d.birth_mon)
+      bd.push(window.wb.t("linkify.month", { value: d.birth_mon }));
+    if (d.birth_day)
+      bd.push(window.wb.t("linkify.day", { value: d.birth_day }));
+    items.push([window.wb.t("linkify.birthday"), bd.join("")]);
   }
   // 信息栏数组
   var ib = d.infobox;

@@ -3,10 +3,10 @@
     import { onMount, tick } from "svelte";
 
     const tabs = [
-        ["overview", window.t("subject.tabOverview")],
-        ["ep", window.t("subject.tabEpisodes")],
-        ["chars", window.t("subject.tabCharacters")],
-        ["persons", window.t("subject.tabStaff")]
+        ["overview", window.wb.t("subject.tabOverview")],
+        ["ep", window.wb.t("subject.tabEpisodes")],
+        ["chars", window.wb.t("subject.tabCharacters")],
+        ["persons", window.wb.t("subject.tabStaff")]
     ];
 
     // tab 和导出按钮共用同一套盒子样式，保证高度一致
@@ -193,9 +193,9 @@
         onclick={onExport}
         disabled={$subjectState.exporting}
         class="{TAB_CLS} shrink-0 border-0 bg-transparent text-sub hover:text-text cursor-pointer disabled:opacity-50 disabled:cursor-default {cls}"
-        title={window.t("subject.export")}
+        title={window.wb.t("subject.export")}
     >
-        {window.t("subject.exportButton")}
+        {window.wb.t("subject.exportButton")}
     </button>
 {/snippet}
 
@@ -228,7 +228,7 @@
                 href="/"
                 onclick={(e) => window.backNav(e)}
                 class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-                title={window.t("common.back")}
+                title={window.wb.t("common.back")}
             >
                 <img
                     src="/assets/svg/back.svg"
@@ -402,8 +402,8 @@
                         <div class="flex gap-2">
                             <span class="text-sub shrink-0">
                                 {window.PREFER_LANG === "chinese"
-                                    ? window.t("common.originalName")
-                                    : window.t("common.chineseName")}
+                                    ? window.wb.t("common.originalName")
+                                    : window.wb.t("common.chineseName")}
                             </span>
                             <span class="select-text break-all">{sub}</span>
                         </div>
@@ -430,8 +430,8 @@
                         <div class="flex gap-2">
                             <span class="text-sub shrink-0">
                                 {window.PREFER_LANG === "chinese"
-                                    ? window.t("common.originalName")
-                                    : window.t("common.chineseName")}
+                                    ? window.wb.t("common.originalName")
+                                    : window.wb.t("common.chineseName")}
                             </span>
                             <span class="select-text break-all">{sub}</span>
                         </div>

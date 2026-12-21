@@ -10,13 +10,13 @@
 {:else if state.missing}
     <div class="grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-4">
         <div class="col-span-full text-center py-20 text-sub">
-            {window.t("tag.missing")}
+            {window.wb.t("tag.missing")}
         </div>
     </div>
 {:else if state.error}
     <div class="grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-4">
         <div class="col-span-full text-center py-20 text-sub">
-            {window.t("common.renderError", { detail: state.error })}
+            {window.wb.t("common.renderError", { detail: state.error })}
         </div>
     </div>
 {:else if state.tag}

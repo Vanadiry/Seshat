@@ -33,7 +33,7 @@
             class="mx-auto w-auto max-w-[220px] max-h-[45vh] rounded-card cursor-pointer object-contain md:mx-0 md:w-full md:max-w-none md:max-h-none"
             tabindex="0"
             role="button"
-            aria-label={window.t("character.viewImage")}
+            aria-label={window.wb.t("character.viewImage")}
             onkeydown={(e) => window.clickKeyNav(e)}
             onclick={() => window.showLightbox(posterSrc)}
         />
@@ -58,7 +58,7 @@
             <div class="flex flex-col md:flex-row gap-4">
                 <div class="flex-1 min-w-0">
                     {#if character.summary}
-                        <SectionTitle text={window.t("character.profile")} />
+                        <SectionTitle text={window.wb.t("character.profile")} />
                         <p
                             class="select-text text-[14px] leading-relaxed text-sub"
                         >
@@ -74,7 +74,7 @@
                     >
                         <div class="bg-surface-alt px-4 py-2">
                             <span class="font-bold text-sm">
-                                {window.t("character.collection")}
+                                {window.wb.t("character.collection")}
                             </span>
                         </div>
                         <div class="border-t border-bord-mid"></div>
@@ -83,7 +83,7 @@
                                 <span class="text-2xl font-bold">
                                     {character.stat.collects}
                                 </span><span class="text-xs text-sub ml-1">
-                                    {window.t("common.peopleCount")}
+                                    {window.wb.t("common.peopleCount")}
                                 </span>
                             </div>
                         </div>
@@ -95,7 +95,7 @@
         {#if character.actors && character.actors.length}
             <div>
                 <SectionTitle
-                    text={window.t("character.voiceActor")}
+                    text={window.wb.t("character.voiceActor")}
                     extra={remoteExtra}
                 />
                 <div class="flex flex-wrap gap-2">

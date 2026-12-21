@@ -1,7 +1,7 @@
 <script>
     import { imgFallback } from "../lib/img.js";
 
-    let { kind = "character", unit = window.t("lists.characterUnit") } =
+    let { kind = "character", unit = window.wb.t("lists.characterUnit") } =
         $props();
 
     let items = $state([]);
@@ -17,7 +17,7 @@
             const res = await window.apiFor("lists", "/v0/" + kind + "s/list");
             items = res && Array.isArray(res.data) ? res.data : [];
         } catch (e) {
-            error = e.message || window.t("common.loadFailed");
+            error = e.message || window.wb.t("common.loadFailed");
         }
         loading = false;
     }
@@ -29,14 +29,14 @@
     <div class="text-center py-20 text-sub"><span class="spin"></span></div>
 {:else if error}
     <div class="text-center py-20 text-sub">
-        {window.t("common.renderError", { detail: error })}
+        {window.wb.t("common.renderError", { detail: error })}
     </div>
 {:else if !items.length}
     <div
         class="grid grid-cols-1 min-[450px]:grid-cols-[repeat(auto-fill,minmax(min(220px,calc((100%_-_0.5rem)/2)),1fr))] gap-2"
     >
         <div class="col-span-full text-center py-20 text-sub">
-            {window.t("common.noData")}
+            {window.wb.t("common.noData")}
         </div>
     </div>
 {:else}
@@ -76,12 +76,12 @@
     <div id="pager" class="mt-6 text-center">
         {#if items.length <= 100}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                {window.t("lists.characterCount", { count: items.length })}
+                {window.wb.t("lists.characterCount", { count: items.length })}
                 {unit}
             </span>
         {:else}
             <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                {window.t("lists.characterShowing", {
+                {window.wb.t("lists.characterShowing", {
                     shown: visible.length,
                     total: items.length
                 })}
@@ -93,14 +93,14 @@
                     onclick={() => (showing += 100)}
                     class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    {window.t("common.showMore")}
+                    {window.wb.t("common.showMore")}
                 </button>
                 <button
                     type="button"
                     onclick={() => (showing = items.length)}
                     class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                 >
-                    {window.t("common.showAll")}
+                    {window.wb.t("common.showAll")}
                 </button>
             {/if}
         {/if}

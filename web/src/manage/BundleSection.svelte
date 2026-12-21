@@ -26,7 +26,7 @@
     let showTrackerPicker = $derived($bundleSource === "trackers");
 
     async function ensureTrackers() {
-        trackerStatus = window.t("common.loading");
+        trackerStatus = window.wb.t("common.loading");
         await loadTrackers(false);
         trackerStatus = "";
     }
@@ -47,7 +47,7 @@
     let exportAbort = null;
 
     async function doExport(body) {
-        bundleExportStatus.set(window.t("bundle.exporting"));
+        bundleExportStatus.set(window.wb.t("bundle.exporting"));
         exporting = true;
         exportAbort = new AbortController();
         try {
@@ -60,15 +60,15 @@
             const d = await window.readJSON(res);
             if (!res.ok || !d) {
                 window.showError(window.errText(d, res.status));
-                bundleExportStatus.set(window.t("bundle.exportFailed"));
+                bundleExportStatus.set(window.wb.t("bundle.exportFailed"));
                 return;
             }
             const lines = [
-                window.t("bundle.exported", { filename: d.filename })
+                window.wb.t("bundle.exported", { filename: d.filename })
             ];
             if (d.counts) {
                 lines.push(
-                    window.t("bundle.summary", {
+                    window.wb.t("bundle.summary", {
                         subjects: d.counts.subjects,
                         characters: d.counts.characters,
                         persons: d.counts.persons,
@@ -76,18 +76,18 @@
                     })
                 );
             }
-            lines.push(window.t("bundle.path", { path: d.path }));
+            lines.push(window.wb.t("bundle.path", { path: d.path }));
             bundleExportStatus.set(lines.join("\n"));
             window.showSuccess(
-                window.t("bundle.exported", { filename: d.filename })
+                window.wb.t("bundle.exported", { filename: d.filename })
             );
         } catch (e) {
             if (e && e.name === "AbortError") {
-                bundleExportStatus.set(window.t("bundle.exportAborted"));
+                bundleExportStatus.set(window.wb.t("bundle.exportAborted"));
                 return;
             }
-            window.showError(window.t("bundle.exportFailed"));
-            bundleExportStatus.set(window.t("bundle.exportFailed"));
+            window.showError(window.wb.t("bundle.exportFailed"));
+            bundleExportStatus.set(window.wb.t("bundle.exportFailed"));
         } finally {
             exporting = false;
             exportAbort = null;
@@ -105,21 +105,21 @@
             description: $bundleDescription.trim()
         };
         const lines = [
-            window.t("bundle.source", {
+            window.wb.t("bundle.source", {
                 source:
                     source === "ids"
-                        ? window.t("bundle.sourceIDs")
-                        : window.t("bundle.sourceTrackers")
+                        ? window.wb.t("bundle.sourceIDs")
+                        : window.wb.t("bundle.sourceTrackers")
             })
         ];
         if (source === "ids") {
             body.ids = splitIDs($bundleIds);
             if (!body.ids.length) {
-                window.showError(window.t("bundle.idsEmpty"));
+                window.showError(window.wb.t("bundle.idsEmpty"));
                 return;
             }
             lines.push(
-                "ID：" + body.ids.join(window.t("common.listSeparator"))
+                "ID：" + body.ids.join(window.wb.t("common.listSeparator"))
             );
         } else {
             const trackers = [];
@@ -140,34 +140,34 @@
             }
             body.trackers = trackers;
             if (!trackers.length) {
-                window.showError(window.t("bundle.noTracker"));
+                window.showError(window.wb.t("bundle.noTracker"));
                 return;
             }
             for (let i = 0; i < trackers.length; i++) {
                 if (!/^[a-zA-Z0-9_-]+$/.test(trackers[i])) {
-                    window.showError(window.MSG.errInvalidTrackerName);
+                    window.showError(window.wb.t("errors.invalidTrackerName"));
                     return;
                 }
             }
             lines.push(
-                "Tracker：" + trackers.join(window.t("common.listSeparator"))
+                "Tracker：" + trackers.join(window.wb.t("common.listSeparator"))
             );
         }
         if (body.description)
             lines.push(
-                window.t("bundle.description", {
+                window.wb.t("bundle.description", {
                     description: body.description
                 })
             );
-        lines.push(window.t("bundle.confirmExport"));
+        lines.push(window.wb.t("bundle.confirmExport"));
         window.confirmDialog(
             lines.join("\n"),
             function () {
                 doExport(body);
             },
             {
-                title: window.t("bundle.exportTitle"),
-                okText: window.t("bundle.exportOk")
+                title: window.wb.t("bundle.exportTitle"),
+                okText: window.wb.t("bundle.exportOk")
             }
         );
     }
@@ -187,7 +187,7 @@
             xhr.upload.onprogress = function (e) {
                 if (!e.lengthComputable || !e.total) return;
                 bundleImportStatus.set(
-                    window.t("bundle.uploading", {
+                    window.wb.t("bundle.uploading", {
                         percent: Math.round((e.loaded / e.total) * 100)
                     })
                 );
@@ -214,26 +214,26 @@
 
     async function startImport(file) {
         importing = true;
-        bundleImportStatus.set(window.t("bundle.uploadingZero"));
+        bundleImportStatus.set(window.wb.t("bundle.uploadingZero"));
         try {
             const res = await uploadBundle(file);
             if (!res.ok || !res.data) {
                 window.showError(window.errText(res.data, res.status));
-                bundleImportStatus.set(window.t("bundle.importFailed"));
+                bundleImportStatus.set(window.wb.t("bundle.importFailed"));
                 importing = false;
                 return;
             }
             if (res.data.task_id) {
                 bundleTaskId.set(res.data.task_id);
-                bundleImportStatus.set(window.t("bundle.importing"));
+                bundleImportStatus.set(window.wb.t("bundle.importing"));
                 window.startProgress(res.data.task_id);
             } else {
-                bundleImportStatus.set(window.t("bundle.importStarted"));
+                bundleImportStatus.set(window.wb.t("bundle.importStarted"));
                 importing = false;
             }
         } catch (_) {
-            window.showError(window.t("bundle.importFailed"));
-            bundleImportStatus.set(window.t("bundle.importFailed"));
+            window.showError(window.wb.t("bundle.importFailed"));
+            bundleImportStatus.set(window.wb.t("bundle.importFailed"));
             importing = false;
         }
     }
@@ -247,12 +247,12 @@
         const file = input.files && input.files[0];
         if (!file) return;
         if (!/\.tar$/i.test(file.name)) {
-            window.showError(window.t("bundle.noTar"));
+            window.showError(window.wb.t("bundle.noTar"));
             input.value = "";
             return;
         }
         if (file.size > 1024 * 1024 * 1024) {
-            window.showError(window.t("bundle.tooLarge"));
+            window.showError(window.wb.t("bundle.tooLarge"));
             input.value = "";
             return;
         }
@@ -260,13 +260,13 @@
             file.name + "，" + Math.round(file.size / 1024) + " KB"
         );
         window.confirmDialog(
-            window.t("bundle.confirmImport", { name: file.name }),
+            window.wb.t("bundle.confirmImport", { name: file.name }),
             function () {
                 startImport(file);
             },
             {
-                title: window.t("bundle.importTitle"),
-                okText: window.t("bundle.importOk"),
+                title: window.wb.t("bundle.importTitle"),
+                okText: window.wb.t("bundle.importOk"),
                 danger: true
             }
         );
@@ -285,10 +285,10 @@
             ) {
                 bundleImportStatus.set(
                     d.step === "error"
-                        ? window.t("bundle.importFailed")
+                        ? window.wb.t("bundle.importFailed")
                         : d.step === "cancelled"
-                          ? window.t("bundle.importAborted")
-                          : window.t("bundle.importDone")
+                          ? window.wb.t("bundle.importAborted")
+                          : window.wb.t("bundle.importDone")
                 );
                 bundleTaskId.set("");
                 importing = false;
@@ -297,7 +297,7 @@
         function onError(e) {
             const taskId = get(bundleTaskId);
             if (!taskId || e.detail.id !== taskId) return;
-            bundleImportStatus.set(window.t("bundle.importFailed"));
+            bundleImportStatus.set(window.wb.t("bundle.importFailed"));
             bundleTaskId.set("");
             importing = false;
         }
@@ -314,12 +314,14 @@
     <section class="mb-8">
         <div class="wb-section-title mb-3">
             <span class="wb-section-bar" aria-hidden="true"></span>
-            <h2 class="wb-section-title-label">{window.t("bundle.title")}</h2>
+            <h2 class="wb-section-title-label">
+                {window.wb.t("bundle.title")}
+            </h2>
         </div>
-        <p class="text-xs text-sub mb-3">{window.t("bundle.hint")}</p>
+        <p class="text-xs text-sub mb-3">{window.wb.t("bundle.hint")}</p>
 
         <div class="text-xs text-sub mb-2">
-            {window.t("bundle.exportSection")}
+            {window.wb.t("bundle.exportSection")}
         </div>
         <div class="flex flex-col gap-2 mb-2">
             <label class="flex items-center gap-2 cursor-pointer">
@@ -331,7 +333,7 @@
                     onchange={() => setSource("ids")}
                     class="radio-pink"
                 />
-                {window.t("bundle.sourceIDs")}
+                {window.wb.t("bundle.sourceIDs")}
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
                 <input
@@ -342,7 +344,7 @@
                     onchange={() => setSource("trackers")}
                     class="radio-pink"
                 />
-                {window.t("bundle.sourceTrackers")}
+                {window.wb.t("bundle.sourceTrackers")}
             </label>
         </div>
 
@@ -351,7 +353,7 @@
                 <TrackerPicker
                     selected={$bundleTrackerIds}
                     onchange={onTracker}
-                    emptyHint={window.t("bundle.trackerEmptyHint")}
+                    emptyHint={window.wb.t("bundle.trackerEmptyHint")}
                     status={trackerStatus}
                 />
             </div>
@@ -362,7 +364,7 @@
                 <input
                     value={$bundleIds}
                     oninput={(e) => bundleIds.set(e.currentTarget.value)}
-                    placeholder={window.t("bundle.idsPlaceholder")}
+                    placeholder={window.wb.t("bundle.idsPlaceholder")}
                     class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 />
             {:else}
@@ -370,14 +372,14 @@
                     value={$bundleTrackerText}
                     oninput={(e) =>
                         bundleTrackerText.set(e.currentTarget.value)}
-                    placeholder={window.t("bundle.trackerPlaceholder")}
+                    placeholder={window.wb.t("bundle.trackerPlaceholder")}
                     class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
                 />
             {/if}
             <input
                 value={$bundleDescription}
                 oninput={(e) => bundleDescription.set(e.currentTarget.value)}
-                placeholder={window.t("bundle.descriptionPlaceholder")}
+                placeholder={window.wb.t("bundle.descriptionPlaceholder")}
                 class="h-10 w-full px-3 py-2 rounded-control border border-bord bg-input text-sm"
             />
             <div class="flex gap-2">
@@ -387,7 +389,7 @@
                     disabled={exporting}
                     class="h-10 flex-1 px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text disabled:opacity-50 disabled:cursor-default"
                 >
-                    {window.t("bundle.exportButton")}
+                    {window.wb.t("bundle.exportButton")}
                 </button>
                 {#if exporting}
                     <button
@@ -395,7 +397,7 @@
                         onclick={cancelExport}
                         class="h-10 shrink-0 px-4 py-2 rounded-control border border-[#dc2626] bg-transparent text-[#dc2626] text-sm cursor-pointer hover:bg-pink-bg"
                     >
-                        {window.t("common.cancel")}
+                        {window.wb.t("common.cancel")}
                     </button>
                 {/if}
             </div>
@@ -405,7 +407,7 @@
         </div>
 
         <div class="text-xs text-sub mb-2">
-            {window.t("bundle.importSection")}
+            {window.wb.t("bundle.importSection")}
         </div>
         <input
             bind:this={fileInput}
@@ -420,7 +422,7 @@
             disabled={importing}
             class="h-10 w-full px-4 py-2 rounded-control border border-bord bg-transparent text-sub text-sm cursor-pointer hover:bg-active hover:text-text"
         >
-            {window.t("bundle.importButton")}
+            {window.wb.t("bundle.importButton")}
         </button>
         <div class="text-xs text-sub mt-2">{$bundleImportStatus}</div>
     </section>

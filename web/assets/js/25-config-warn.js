@@ -66,14 +66,14 @@ function showConfigWarn() {
   var token = location.host + "|" + mode;
   if (_configWarnSeen(token)) return;
   _markConfigWarn(token);
-  var title = MSG.configWarnBackendTitle;
-  var body = MSG.configWarnBackendBody;
+  var title = window.wb.t("configWarn.backendTitle");
+  var body = window.wb.t("configWarn.backendBody");
   if (mode === "fallback") {
-    title = MSG.configWarnFallbackTitle;
-    body = MSG.configWarnFallbackBody;
+    title = window.wb.t("configWarn.fallbackTitle");
+    body = window.wb.t("configWarn.fallbackBody");
   } else if (mode === "both") {
-    title = MSG.configWarnBothTitle;
-    body = MSG.configWarnBothBody;
+    title = window.wb.t("configWarn.bothTitle");
+    body = window.wb.t("configWarn.bothBody");
   }
   _configWarnToast = window.wb.createToast({
     title: title,
@@ -89,15 +89,15 @@ function showConfigWarn() {
 function showConfigFailure() {
   if (_configWarnToast && !_configWarnToast.closed()) {
     _configWarnToast.update({
-      title: MSG.configWarnFailedTitle,
-      body: MSG.configWarnFailedBody
+      title: window.wb.t("configWarn.failedTitle"),
+      body: window.wb.t("configWarn.failedBody")
     });
     return true;
   }
   showWarn(
-    MSG.configWarnFailedTitle +
-      window.t("common.listSeparator") +
-      MSG.configWarnFailedBody
+    window.wb.t("configWarn.failedTitle") +
+      window.wb.t("common.listSeparator") +
+      window.wb.t("configWarn.failedBody")
   );
   return false;
 }

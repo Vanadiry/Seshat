@@ -8,7 +8,7 @@
     let relCounts = $derived.by(() => {
         var counts = {};
         for (var i = 0; i < chars.length; i++) {
-            var rel = chars[i].relation || window.t("character.other");
+            var rel = chars[i].relation || window.wb.t("character.other");
             counts[rel] = (counts[rel] || 0) + 1;
         }
         return counts;
@@ -20,7 +20,8 @@
         filter === "all"
             ? chars
             : chars.filter(
-                  (c) => (c.relation || window.t("character.other")) === filter
+                  (c) =>
+                      (c.relation || window.wb.t("character.other")) === filter
               )
     );
 
@@ -34,7 +35,8 @@
 
     function charInfo(c) {
         var out = [];
-        if (c.gender) out.push(window.t("subject.gender", { value: c.gender }));
+        if (c.gender)
+            out.push(window.wb.t("subject.gender", { value: c.gender }));
         if (c.infobox) {
             try {
                 var info = JSON.parse(c.infobox);
@@ -142,7 +144,7 @@
 <div class="select-text fade-in">
     {#if !chars.length}
         <div class="text-center py-10 text-sub">
-            {window.t("subject.noCharacters")}
+            {window.wb.t("subject.noCharacters")}
         </div>
     {:else}
         <div class="flex flex-wrap gap-1.5 mb-3">
@@ -156,7 +158,7 @@
                     ? 'bg-pink-solid text-white'
                     : 'bg-surface-alt text-sub hover:text-text'}"
             >
-                {window.t("subject.allCharacters", { count: chars.length })}
+                {window.wb.t("subject.allCharacters", { count: chars.length })}
             </span>
             {#each relKeys as rel}
                 <span
@@ -176,7 +178,7 @@
         <div id="char-list">
             {#if !visible.length}
                 <div class="text-center py-10 text-sub">
-                    {window.t("subject.noMatchingCharacters")}
+                    {window.wb.t("subject.noMatchingCharacters")}
                 </div>
             {/if}
             {#each pairs(visible) as pair}

@@ -10,76 +10,79 @@
     const PREFS = $derived([
         {
             key: "theme",
-            label: window.t("settings.theme"),
+            label: window.wb.t("settings.theme"),
             choices: [
-                { k: "auto", l: window.t("settings.themeAuto") },
-                { k: "dark", l: window.t("settings.themeDark") },
-                { k: "light", l: window.t("settings.themeLight") }
+                { k: "auto", l: window.wb.t("settings.themeAuto") },
+                { k: "dark", l: window.wb.t("settings.themeDark") },
+                { k: "light", l: window.wb.t("settings.themeLight") }
             ],
-            section: window.t("settings.appearance")
+            section: window.wb.t("settings.appearance")
         },
         {
             key: "theme_color",
-            label: window.t("settings.themeColor"),
+            label: window.wb.t("settings.themeColor"),
             choices: [
-                { k: "default", l: window.t("settings.themeColorDefault") },
-                { k: "miku", l: window.t("settings.themeColorMiku") }
+                { k: "default", l: window.wb.t("settings.themeColorDefault") },
+                { k: "miku", l: window.wb.t("settings.themeColorMiku") }
             ],
-            section: window.t("settings.appearance")
+            section: window.wb.t("settings.appearance")
         },
         {
             key: "language",
-            label: window.t("settings.language"),
+            label: window.wb.t("settings.language"),
             choices: [
-                { k: "auto", l: window.t("settings.languageAuto") }
+                { k: "auto", l: window.wb.t("settings.languageAuto") }
             ].concat(
                 (languages || []).map(function (lang) {
                     return { k: lang.code, l: lang.name };
                 })
             ),
-            section: window.t("settings.appearance")
+            section: window.wb.t("settings.appearance")
         },
         {
             key: "prefer_lang",
-            label: window.t("settings.preferLang"),
+            label: window.wb.t("settings.preferLang"),
             choices: [
-                { k: "original", l: window.t("settings.preferLangOriginal") },
-                { k: "chinese", l: window.t("settings.preferLangChinese") }
+                {
+                    k: "original",
+                    l: window.wb.t("settings.preferLangOriginal")
+                },
+                { k: "chinese", l: window.wb.t("settings.preferLangChinese") }
             ],
-            section: window.t("settings.appearance")
+            section: window.wb.t("settings.appearance")
         },
         {
             key: "subject_sort",
-            label: window.t("settings.subjectSort"),
+            label: window.wb.t("settings.subjectSort"),
             choices: [
-                { k: "elo", l: window.t("settings.sortElo") },
-                { k: "my", l: window.t("settings.sortMy") },
-                { k: "bgm_rank", l: window.t("settings.sortBgm") },
-                { k: "watching", l: window.t("settings.sortWatching") },
-                { k: "random", l: window.t("settings.sortRandom") },
-                { k: "none", l: window.t("settings.sortNone") }
+                { k: "elo", l: window.wb.t("settings.sortElo") },
+                { k: "my", l: window.wb.t("settings.sortMy") },
+                { k: "bgm_rank", l: window.wb.t("settings.sortBgm") },
+                { k: "watching", l: window.wb.t("settings.sortWatching") },
+                { k: "random", l: window.wb.t("settings.sortRandom") },
+                { k: "none", l: window.wb.t("settings.sortNone") }
             ],
-            section: window.t("settings.dataBrowse")
+            section: window.wb.t("settings.dataBrowse")
         },
         {
             key: "auto_link_names",
-            label: window.t("settings.autoLinkNames"),
+            label: window.wb.t("settings.autoLinkNames"),
             choices: [
-                { k: "true", l: window.t("settings.on") },
-                { k: "false", l: window.t("settings.off") }
+                { k: "true", l: window.wb.t("settings.on") },
+                { k: "false", l: window.wb.t("settings.off") }
             ],
-            section: window.t("settings.dataBrowse")
+            section: window.wb.t("settings.dataBrowse")
         },
         {
             key: "username",
-            label: window.t("settings.username"),
-            section: window.t("settings.account")
+            label: window.wb.t("settings.username"),
+            section: window.wb.t("settings.account")
         }
     ]);
 
     const CONFIG_SECTIONS = $derived([
         {
-            title: window.t("settings.localServer"),
+            title: window.wb.t("settings.localServer"),
             keys: [
                 "bind_addr",
                 "port",
@@ -89,42 +92,44 @@
                 "log_level"
             ],
             labels: {
-                bind_addr: window.t("settings.bindAddr"),
-                port: window.t("settings.port"),
-                concurrency_info: window.t("settings.concurrencyInfo"),
-                concurrency_image: window.t("settings.concurrencyImage"),
-                data_home: window.t("settings.dataHome"),
-                log_level: window.t("settings.logLevel")
+                bind_addr: window.wb.t("settings.bindAddr"),
+                port: window.wb.t("settings.port"),
+                concurrency_info: window.wb.t("settings.concurrencyInfo"),
+                concurrency_image: window.wb.t("settings.concurrencyImage"),
+                data_home: window.wb.t("settings.dataHome"),
+                log_level: window.wb.t("settings.logLevel")
             }
         },
         {
-            title: window.t("settings.upstream"),
+            title: window.wb.t("settings.upstream"),
             keys: ["base_url", "user_agent"],
             labels: {
-                base_url: window.t("settings.baseURL"),
-                user_agent: window.t("settings.userAgent")
+                base_url: window.wb.t("settings.baseURL"),
+                user_agent: window.wb.t("settings.userAgent")
             }
         },
         {
-            title: window.t("settings.proxy"),
+            title: window.wb.t("settings.proxy"),
             keys: ["proxy_host", "proxy_port"],
             labels: {
-                proxy_host: window.t("settings.proxyHost"),
-                proxy_port: window.t("settings.proxyPort")
+                proxy_host: window.wb.t("settings.proxyHost"),
+                proxy_port: window.wb.t("settings.proxyPort")
             }
         },
         {
-            title: window.t("settings.frontend"),
+            title: window.wb.t("settings.frontend"),
             keys: ["backend_url", "fallback_url"],
             labels: {
-                backend_url: window.t("settings.backendURL"),
-                fallback_url: window.t("settings.fallbackURL")
+                backend_url: window.wb.t("settings.backendURL"),
+                fallback_url: window.wb.t("settings.fallbackURL")
             }
         },
         {
-            title: window.t("settings.auth"),
+            title: window.wb.t("settings.auth"),
             keys: ["bangumi_access_token"],
-            labels: { bangumi_access_token: window.t("settings.accessToken") }
+            labels: {
+                bangumi_access_token: window.wb.t("settings.accessToken")
+            }
         }
     ]);
 
@@ -170,18 +175,18 @@
         if (!window.BACKEND_URL) {
             return window
                 .capLabels(window.CAPS_ALL)
-                .join(window.t("settings.capsSeparator"));
+                .join(window.wb.t("settings.capsSeparator"));
         }
         if (typeof window._caps === "undefined" || !window._caps) {
-            return window.t("settings.capsProbing");
+            return window.wb.t("settings.capsProbing");
         }
         if (!window._caps.seshat) {
-            return window.t("settings.capsUnknown");
+            return window.wb.t("settings.capsUnknown");
         }
         const names = window.capLabels(window._caps.features);
         return names.length
-            ? names.join(window.t("settings.capsSeparator"))
-            : window.t("settings.capsNone");
+            ? names.join(window.wb.t("settings.capsSeparator"))
+            : window.wb.t("settings.capsNone");
     }
 
     function renderAbout(info) {
@@ -246,11 +251,11 @@
                 window.location.reload();
                 return;
             }
-            window.showSuccess(window.t("settings.saved"));
+            window.showSuccess(window.wb.t("settings.saved"));
             await loadSettings();
         } catch (e) {
             window.showError(
-                window.t("settings.saveFailed", {
+                window.wb.t("settings.saveFailed", {
                     detail: e && e.message ? e.message : String(e)
                 })
             );
@@ -305,14 +310,16 @@
             <div id="settings-form">
                 {#if !loaded}
                     <div class="text-center py-20 text-sub">
-                        <span class="spin"></span>{window.t("settings.loading")}
+                        <span class="spin"></span>{window.wb.t(
+                            "settings.loading"
+                        )}
                     </div>
                 {:else}
                     <h2 class="text-lg font-bold text-text mb-1">
-                        {window.t("settings.frontendSettings")}
+                        {window.wb.t("settings.frontendSettings")}
                     </h2>
                     <p class="text-xs text-sub mb-4">
-                        {window.t("settings.restartHint")}
+                        {window.wb.t("settings.restartHint")}
                     </p>
                     {#each sections as [section, defs]}
                         <SectionTitle
@@ -330,7 +337,7 @@
                         disabled={saving}
                         class="w-full mt-6 px-4 py-2.5 rounded-card bg-pink-solid text-white text-sm font-semibold cursor-pointer border-0 hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-default"
                     >
-                        {window.t("settings.save")}
+                        {window.wb.t("settings.save")}
                     </button>
                 {/if}
             </div>
@@ -343,10 +350,10 @@
         >
             <div id="settings-sidebar" class="sticky sticky-below-topbar">
                 <h2 class="text-lg font-bold text-text mb-1">
-                    {window.t("settings.backendParams")}
+                    {window.wb.t("settings.backendParams")}
                 </h2>
                 <p class="text-xs text-sub mb-4">
-                    {window.t("settings.configHint")}
+                    {window.wb.t("settings.configHint")}
                 </p>
                 {#each CONFIG_SECTIONS as sec}
                     <SectionTitle
@@ -393,7 +400,7 @@
                                     ) + "/data"}
                                 {:else}
                                     <span class="italic text-sub">
-                                        {window.t("settings.notSet")}
+                                        {window.wb.t("settings.notSet")}
                                     </span>
                                 {/if}
                             </div>
@@ -410,13 +417,13 @@
                 <div class="text-sm text-text">{about.name || "Seshat"}</div>
                 {#if about.version || about.license || about.repository}
                     <div class="text-xs text-sub mt-1">
-                        {#if about.version}{window.t("settings.version", {
+                        {#if about.version}{window.wb.t("settings.version", {
                                 version: about.version
                             })}{/if}
                         {#if about.version && (about.license || about.repository)}
                             ｜
                         {/if}
-                        {#if about.license}{window.t("settings.license", {
+                        {#if about.license}{window.wb.t("settings.license", {
                                 license: about.license
                             })}{/if}
                         {#if about.license && about.repository}
@@ -431,7 +438,7 @@
                                 }}
                                 class="text-pink hover:underline"
                             >
-                                {window.t("settings.repository")}
+                                {window.wb.t("settings.repository")}
                             </a>
                         {/if}
                         {#if about.version || about.license || about.repository}
@@ -442,16 +449,18 @@
                             onclick={() => window.openLicensesModal()}
                             class="text-pink hover:underline cursor-pointer border-0 bg-transparent p-0 text-xs"
                         >
-                            {window.t("settings.thirdPartyLicenses")}
+                            {window.wb.t("settings.thirdPartyLicenses")}
                         </button>
                     </div>
                 {/if}
                 <div class="text-xs text-sub mt-1 leading-relaxed">
                     {window.BACKEND_URL
-                        ? window.t("settings.remoteCapabilities", {
+                        ? window.wb.t("settings.remoteCapabilities", {
                               caps: capsText
                           })
-                        : window.t("settings.capabilities", { caps: capsText })}
+                        : window.wb.t("settings.capabilities", {
+                              caps: capsText
+                          })}
                 </div>
                 {#if about.copyright}
                     <div class="text-xs text-sub mt-1">{about.copyright}</div>

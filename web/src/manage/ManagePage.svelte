@@ -24,7 +24,7 @@
         setState({
             visible: true,
             id: id,
-            label: label || window.t("manage.taskInProgress"),
+            label: label || window.wb.t("manage.taskInProgress"),
             ...(same
                 ? {}
                 : {
@@ -49,7 +49,7 @@
 
         if (d.step === "complete" || d.step === "done") {
             setState({
-                phase: window.t("common.success"),
+                phase: window.wb.t("common.success"),
                 detail: "",
                 percent: 100,
                 color: "#22c55e"
@@ -62,7 +62,7 @@
         }
         if (d.step === "error") {
             setState({
-                phase: window.t("manage.taskFailed"),
+                phase: window.wb.t("manage.taskFailed"),
                 detail: d.status || "",
                 percent: 100,
                 color: "var(--c-toast-error)"
@@ -92,21 +92,21 @@
             if (typeof d.done === "number" && d.total) {
                 let count = d.done + "/" + d.total;
                 if (d.speed)
-                    count += window.t("common.listSeparator") + d.speed;
+                    count += window.wb.t("common.listSeparator") + d.speed;
                 parts.push(count);
             }
             if (d.status) parts.push(d.status);
             parts.push(d.percent + "%");
             setState({
                 percent: percent,
-                detail: parts.join(window.t("common.listSeparator"))
+                detail: parts.join(window.wb.t("common.listSeparator"))
             });
         } else if (typeof d.done === "number" && d.total) {
             const parts = [d.done + "/" + d.total];
             if (d.speed) parts.push(d.speed);
             setState({
                 percent: Math.round((d.done / d.total) * 100),
-                detail: parts.join(window.t("common.listSeparator"))
+                detail: parts.join(window.wb.t("common.listSeparator"))
             });
         } else if (d.status) {
             setState({ detail: d.status });
@@ -143,8 +143,8 @@
         function onError(e) {
             if (!activeId || e.detail.id !== activeId) return;
             setState({
-                phase: window.t("manage.progressDisconnected"),
-                detail: window.t("manage.progressClosed")
+                phase: window.wb.t("manage.progressDisconnected"),
+                detail: window.wb.t("manage.progressClosed")
             });
         }
         function onTrackers() {

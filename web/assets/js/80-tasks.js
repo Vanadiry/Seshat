@@ -13,7 +13,7 @@ function startProgress(taskId, label) {
   _dispatchTaskEvent("seshat:task-start", { id: taskId, label: taskLabel });
   var bodyHTML = '<div id="pb-detail" class="text-xs"></div>';
   var t = window.wb.createToast({
-    title: label || MSG.progressConnecting,
+    title: label || window.wb.t("progress.connect"),
     body: bodyHTML,
     titleClass: "bg-toast-progress",
     bodyClass: "bg-toast-progress/80",
@@ -30,7 +30,7 @@ function startProgress(taskId, label) {
   cancelBtn.type = "button";
   cancelBtn.className =
     "cursor-pointer text-white opacity-60 hover:opacity-100 text-xs font-normal leading-none shrink-0 -my-1 flex items-center justify-center border-0 bg-transparent p-0";
-  cancelBtn.textContent = window.t("manage.abort");
+  cancelBtn.textContent = window.wb.t("manage.abort");
   var detail = t.el.querySelector("#pb-detail");
   var evt = null;
 
@@ -62,7 +62,7 @@ function startProgress(taskId, label) {
   cancelBtn.onclick = function (e) {
     e.stopPropagation();
     confirmDialog(
-      window.t("manage.confirmAbortTask"),
+      window.wb.t("manage.confirmAbortTask"),
       function () {
         fetch(API + "/v0/task/cancel/" + encodeURIComponent(taskId), {
           method: "POST"
@@ -71,11 +71,11 @@ function startProgress(taskId, label) {
           id: taskId,
           data: { step: "cancelled" }
         });
-        finishTask("cancelled", window.t("manage.taskAborted"));
+        finishTask("cancelled", window.wb.t("manage.taskAborted"));
       },
       {
-        title: window.t("manage.abortTask"),
-        okText: window.t("manage.abort"),
+        title: window.wb.t("manage.abortTask"),
+        okText: window.wb.t("manage.abort"),
         danger: true
       }
     );
@@ -91,15 +91,15 @@ function startProgress(taskId, label) {
       taskLabel = d.label;
     }
     if (d.step === "error") {
-      finishTask("error", d.status || window.t("manage.taskFailed"));
+      finishTask("error", d.status || window.wb.t("manage.taskFailed"));
       return;
     }
     if (d.step === "cancelled") {
-      finishTask("cancelled", window.t("manage.taskAborted"));
+      finishTask("cancelled", window.wb.t("manage.taskAborted"));
       return;
     }
     if (d.step === "complete" || d.step === "done") {
-      finishTask("complete", MSG.progressDone, function () {
+      finishTask("complete", window.wb.t("progress.done"), function () {
         if (typeof onFetchDone === "function") onFetchDone();
       });
       return;

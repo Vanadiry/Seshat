@@ -13,7 +13,7 @@
 >
     {#if !items.length}
         <div class="col-span-full text-center py-20 text-sub">
-            {window.t("tag.noData")}
+            {window.wb.t("tag.noData")}
         </div>
     {:else}
         {#each visible as s}
@@ -44,7 +44,7 @@
                             <span
                                 class="bg-pink-solid text-white px-1.5 py-px rounded-chip text-[12px] font-bold"
                             >
-                                {window.t("home.scoreLabel")}
+                                {window.wb.t("home.scoreLabel")}
                                 {s.rating.score.toFixed(1)}
                             </span>
                         {/if}
@@ -65,11 +65,11 @@
 <div id="pager" class="mt-6 text-center">
     {#if items.length <= 100}
         <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-            {window.t("tag.total", { count: items.length })}
+            {window.wb.t("tag.total", { count: items.length })}
         </span>
     {:else}
         <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-            {window.t("tag.showing", {
+            {window.wb.t("tag.showing", {
                 shown: visible.length,
                 total: items.length
             })}
@@ -80,14 +80,14 @@
                 onclick={() => (showing += 100)}
                 class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
             >
-                {window.t("common.showMore")}
+                {window.wb.t("common.showMore")}
             </button>
             <button
                 type="button"
                 onclick={() => (showing = items.length)}
                 class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
             >
-                {window.t("common.showAll")}
+                {window.wb.t("common.showAll")}
             </button>
         {/if}
     {/if}

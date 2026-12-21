@@ -21,8 +21,10 @@
         if ((e.type || 0) === 0) {
             return String(Math.floor(e.sort || e.ep || 0)).padStart(2, "0");
         }
-        var types = (window.MSG && window.MSG.epTypes) || {};
-        return types[e.type] || "";
+        if (!(e.type >= 0 && e.type <= 6)) return "";
+        var key = "enum.ep" + e.type;
+        var label = window.wb.t(key);
+        return label === key ? "" : label;
     }
 
     function epDesc(e) {
@@ -57,9 +59,9 @@
             {/if}
             <div class="text-xs text-sub mt-1">
                 {e.airdate
-                    ? window.t("subject.airDate", { date: e.airdate })
+                    ? window.wb.t("subject.airDate", { date: e.airdate })
                     : ""}{e.airdate && e.duration ? "，" : ""}{e.duration
-                    ? window.t("subject.duration", { duration: e.duration })
+                    ? window.wb.t("subject.duration", { duration: e.duration })
                     : ""}
             </div>
             {#if e.desc}
@@ -74,13 +76,15 @@
 <div class="select-text fade-in">
     {#if !eps.length}
         <div class="text-center py-10 text-sub">
-            {window.t("subject.noEpisodes")}
+            {window.wb.t("subject.noEpisodes")}
         </div>
     {:else}
         {#if main.length}
             <div class="mb-6">
                 <div class="text-sm text-sub font-semibold mb-3">
-                    {window.t("subject.mainEpisodes", { count: main.length })}
+                    {window.wb.t("subject.mainEpisodes", {
+                        count: main.length
+                    })}
                 </div>
                 {#each epPairs(main) as pair}
                     <div class="flex flex-col md:flex-row md:gap-4">
@@ -98,7 +102,7 @@
         {#if sp.length}
             <div class="mb-6">
                 <div class="text-sm text-sub font-semibold mb-3">
-                    {window.t("subject.spEpisodes", { count: sp.length })}
+                    {window.wb.t("subject.spEpisodes", { count: sp.length })}
                 </div>
                 {#each epPairs(sp) as pair}
                     <div class="flex flex-col md:flex-row md:gap-4">

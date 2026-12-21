@@ -81,7 +81,7 @@
             href="/characters"
             onclick={(e) => window.backNav(e)}
             class="w-9 h-9 md:w-7 md:h-7 rounded-pill border border-bord-strong flex items-center justify-center text-sub hover:text-text hover:border-bord-xstrong shrink-0 no-underline text-xs"
-            title={window.t("common.back")}
+            title={window.wb.t("common.back")}
         >
             <img
                 src="/assets/svg/back.svg"
@@ -152,8 +152,8 @@
                         <div class="flex gap-2">
                             <span class="text-sub shrink-0">
                                 {window.PREFER_LANG === "chinese"
-                                    ? window.t("common.originalName")
-                                    : window.t("common.chineseName")}
+                                    ? window.wb.t("common.originalName")
+                                    : window.wb.t("common.chineseName")}
                             </span>
                             <span class="select-text break-all">{sub()}</span>
                         </div>

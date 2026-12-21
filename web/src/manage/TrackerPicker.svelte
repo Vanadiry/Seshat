@@ -19,12 +19,12 @@
     let statusText = $derived.by(() => {
         if (status) return status;
         if (!sorted.length) {
-            return window.t("tracker.none", { hint: emptyHint });
+            return window.wb.t("tracker.none", { hint: emptyHint });
         }
         if (!available) {
-            return window.t("tracker.noneAvailable", { hint: emptyHint });
+            return window.wb.t("tracker.noneAvailable", { hint: emptyHint });
         }
-        return window.t("tracker.selected", { count: count });
+        return window.wb.t("tracker.selected", { count: count });
     });
 </script>
 
@@ -55,13 +55,13 @@
             </span>
             <span class="ml-auto text-xs text-right shrink-0">
                 {t.count > 0
-                    ? window.t("tracker.entries", { count: t.count })
-                    : window.t("tracker.empty")}
+                    ? window.wb.t("tracker.entries", { count: t.count })
+                    : window.wb.t("tracker.empty")}
             </span>
             <span class="w-7 md:w-8 text-right text-xs shrink-0">
                 {t.type === "auto"
-                    ? window.t("tracker.auto")
-                    : window.t("tracker.manual")}
+                    ? window.wb.t("tracker.auto")
+                    : window.wb.t("tracker.manual")}
             </span>
         </label>
     {/each}

@@ -113,7 +113,7 @@
                 {#if hasElo}
                     <div class="min-[450px]:flex-1 md:flex-none">
                         <div class="text-xs text-sub text-center">
-                            {window.t("nav.rating")}
+                            {window.wb.t("nav.rating")}
                         </div>
                         <div class="flex items-baseline justify-center">
                             <span class="text-3xl font-bold">
@@ -139,7 +139,7 @@
                     <div class="min-[450px]:flex-1 md:flex-none">
                         <div class="flex items-center justify-center gap-2">
                             <span class="text-xs text-sub">
-                                {window.t("subject.myStatus")}
+                                {window.wb.t("subject.myStatus")}
                             </span>
                             {#if myType}
                                 <span class="text-xs text-sub">{myType}</span>
@@ -164,14 +164,14 @@
         >
             <div>
                 <div class="text-xs text-sub text-center">
-                    {window.t("subject.bangumiRating")}
+                    {window.wb.t("subject.bangumiRating")}
                 </div>
                 <div class="flex items-baseline justify-center">
                     <span class="text-3xl font-bold">{score}</span>
                     <span class="text-xs text-sub ml-1">/ 10</span>
                 </div>
                 <div class="text-xs text-sub text-center mt-1">
-                    {window.t("subject.ratingCount", {
+                    {window.wb.t("subject.ratingCount", {
                         total: total,
                         rank: rank
                     })}
@@ -180,7 +180,7 @@
                     <div
                         class="hidden min-[450px]:block md:hidden text-xs text-sub text-center mt-1"
                     >
-                        {window.t("subject.stddev", { stddev: stddev })}
+                        {window.wb.t("subject.stddev", { stddev: stddev })}
                     </div>
                 {/if}
             </div>
@@ -197,7 +197,7 @@
                                 data-bar={bar.score}
                                 role="button"
                                 tabindex="0"
-                                aria-label={window.t("subject.barLabel", {
+                                aria-label={window.wb.t("subject.barLabel", {
                                     score: bar.score,
                                     pct: bar.pct,
                                     value: bar.value
@@ -240,7 +240,7 @@
                                         <div
                                             class="bg-surface-raised border border-bord-strong rounded-control px-2 py-1 text-xs whitespace-nowrap shadow-overlay"
                                         >
-                                            {window.t("subject.barScore", {
+                                            {window.wb.t("subject.barScore", {
                                                 score: bar.score,
                                                 pct: bar.pct,
                                                 value: bar.value
@@ -263,7 +263,7 @@
                     <div
                         class="text-xs text-sub text-center mt-2 min-[450px]:hidden md:block"
                     >
-                        {window.t("subject.stddev", { stddev: stddev })}
+                        {window.wb.t("subject.stddev", { stddev: stddev })}
                     </div>
                 </div>
             {/if}

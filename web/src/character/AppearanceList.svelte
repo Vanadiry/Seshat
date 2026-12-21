@@ -24,6 +24,21 @@
         6: "bg-surface-alt text-sub"
     };
 
+    function subjectTypeLabel(type) {
+        if (
+            type !== 1 &&
+            type !== 2 &&
+            type !== 3 &&
+            type !== 4 &&
+            type !== 6
+        ) {
+            return "";
+        }
+        var key = "enum.subject" + type;
+        var label = window.wb.t(key);
+        return label === key ? "" : label;
+    }
+
     function pairs(list) {
         var out = [];
         for (var i = 0; i < list.length; i += 2) {
@@ -55,13 +70,13 @@
                     }}
                     class="w-full h-full object-cover"
                 />
-                {#if window.MSG.subjectTypes[item.type]}
+                {#if subjectTypeLabel(item.type)}
                     <span
                         class="absolute top-0.5 right-0.5 text-[9px] font-semibold {typeCls[
                             item.type
                         ]} px-1 py-px rounded"
                     >
-                        {window.MSG.subjectTypes[item.type]}
+                        {subjectTypeLabel(item.type)}
                     </span>
                 {/if}
             </a>
@@ -121,17 +136,17 @@
 {#if !items.length}
     <div>
         <SectionTitle
-            text={window.t("character.appearances")}
+            text={window.wb.t("character.appearances")}
             extra={remoteExtra}
         />
         <div class="text-center py-6 text-sub">
-            {window.t("character.noAppearances")}
+            {window.wb.t("character.noAppearances")}
         </div>
     </div>
 {:else}
     <div>
         <SectionTitle
-            text={window.t("character.appearances")}
+            text={window.wb.t("character.appearances")}
             extra={remoteExtra}
         />
         {#each pairs(visible) as pair}
@@ -147,7 +162,9 @@
         {#if items.length > 10}
             <div class="mt-3 text-center">
                 <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                    {window.t("common.totalEntries", { count: items.length })}
+                    {window.wb.t("common.totalEntries", {
+                        count: items.length
+                    })}
                 </span>
                 {#if visible.length < items.length}
                     <button
@@ -155,7 +172,7 @@
                         onclick={() => (showing += 10)}
                         class="md:ml-3 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                     >
-                        {window.t("common.showMore")}
+                        {window.wb.t("common.showMore")}
                     </button>
                     {#if items.length - visible.length > 10}
                         <button
@@ -163,7 +180,7 @@
                             onclick={() => (showing = items.length)}
                             class="md:ml-2 px-3 py-2.5 md:py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
-                            {window.t("common.showAll")}
+                            {window.wb.t("common.showAll")}
                         </button>
                     {/if}
                 {/if}

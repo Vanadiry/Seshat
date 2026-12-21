@@ -9,7 +9,11 @@ async function doImportCollections() {
     showError(errText(d, res.status));
     return;
   }
-  showSuccess(MSG.importCollDone(d.count));
+  showSuccess(
+    window.wb.t("manage.importCollDone", {
+      count: d.count
+    })
+  );
   window.dispatchEvent(new Event("seshat:trackers-changed"));
 }
 
@@ -17,17 +21,17 @@ async function doRebuildELO() {
   var res = await fetch(API + "/v0/elo/rebuild", { method: "POST" });
   var d = await readJSON(res);
   if (!res.ok || !d || d.status !== "ok") {
-    showError(window.t("manage.rebuildFailed"));
+    showError(window.wb.t("manage.rebuildFailed"));
     return;
   }
-  showSuccess(window.t("manage.rebuildEloDone", { count: d.count }));
+  showSuccess(window.wb.t("manage.rebuildEloDone", { count: d.count }));
 }
 
 async function doUserFetch() {
   var res = await fetch(API + "/v0/fetch/user", { method: "POST" });
   var d = await readJSON(res);
   if (!res.ok || !d) {
-    showError(MSG.errUserFetchFailed + errText(d, res.status));
+    showError(window.wb.t("errors.userFetchFailed") + errText(d, res.status));
     return;
   }
   if (d.task_id) startProgress(d.task_id);

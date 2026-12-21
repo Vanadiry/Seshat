@@ -28,13 +28,13 @@
             const data = await window.api("/v0/elo/pair");
             if (!data || data.length < 2) {
                 pair = null;
-                message = window.t("rating.needPair");
+                message = window.wb.t("rating.needPair");
             } else {
                 pair = data;
             }
         } catch (_) {
             pair = null;
-            message = window.t("common.loadFailed");
+            message = window.wb.t("common.loadFailed");
         }
         loading = false;
     }
@@ -170,7 +170,7 @@
     <a
         href={"/subject?id=" + id}
         class="history-side flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline transition-colors duration-150 md:px-2 {label ===
-        window.t('rating.lose')
+        window.wb.t('rating.lose')
             ? 'opacity-65 hover:opacity-100 md:opacity-100'
             : ''}"
     >
@@ -188,10 +188,10 @@
         <div class="min-w-0 flex-1">
             <div class="text-sm font-semibold truncate">
                 {entry === undefined
-                    ? window.t("common.loading")
+                    ? window.wb.t("common.loading")
                     : name
                       ? window.primaryName(name, nameCN)
-                      : window.t("rating.noTitle")}
+                      : window.wb.t("rating.noTitle")}
             </div>
             {#if entry !== undefined && name && window.subName(name, nameCN)}
                 <div class="text-xs text-sub truncate">
@@ -205,21 +205,26 @@
 
 {#if !blocked}
     <div class="fade-in">
-        <div class="wb-section-title mb-4" style="--wb-section-title-gap: 0.75rem">
+        <div
+            class="wb-section-title mb-4"
+            style="--wb-section-title-gap: 0.75rem"
+        >
             <span class="wb-section-bar" aria-hidden="true"></span>
-            <span class="wb-section-title-label">{window.t("rating.title")}</span>
+            <span class="wb-section-title-label">
+                {window.wb.t("rating.title")}
+            </span>
             <button
                 type="button"
                 onclick={loadPair}
                 class="ml-2 px-3 py-2.5 md:py-1 rounded-control text-xs cursor-pointer border border-bord bg-transparent text-sub hover:text-text"
             >
-                {window.t("rating.refresh")}
+                {window.wb.t("rating.refresh")}
             </button>
         </div>
 
         {#if loading}
             <div id="pk-loading" class="text-center py-20 text-sub">
-                {window.t("common.loading")}
+                {window.wb.t("common.loading")}
             </div>
         {:else if !pair}
             <div id="pk-loading" class="text-center py-20 text-sub">
@@ -249,11 +254,11 @@
                               (winner ? "1.2" : loser ? "0 0 200px" : "1")}
                         tabindex="0"
                         role="button"
-                        aria-label={window.t("rating.selectSide", {
+                        aria-label={window.wb.t("rating.selectSide", {
                             side:
                                 side === "left"
-                                    ? window.t("rating.left")
-                                    : window.t("rating.right")
+                                    ? window.wb.t("rating.left")
+                                    : window.wb.t("rating.right")
                         })}
                         onkeydown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
@@ -307,12 +312,12 @@
                         >
                             <span class="text-pink font-semibold text-sm">
                                 {narrow
-                                    ? window.t("rating.confirm")
-                                    : window.t("rating.confirmWinner")}
+                                    ? window.wb.t("rating.confirm")
+                                    : window.wb.t("rating.confirmWinner")}
                             </span>
                         </div>
                         <div class="cancel-hint">
-                            {window.t("rating.cancelHint")}
+                            {window.wb.t("rating.cancelHint")}
                         </div>
                     </div>
                 {/each}
@@ -322,13 +327,13 @@
         <div class="wb-section-title mb-3">
             <span class="wb-section-bar" aria-hidden="true"></span>
             <span class="wb-section-title-label">
-                {window.t("rating.history")}
+                {window.wb.t("rating.history")}
             </span>
         </div>
 
         {#if historyLoading}
             <div class="text-center py-10 text-sub">
-                <span class="spin"></span>{window.t("common.loading")}
+                <span class="spin"></span>{window.wb.t("common.loading")}
             </div>
         {:else if history.length}
             <div id="history-area" class="-mx-6 md:mx-0">
@@ -336,13 +341,13 @@
                     class="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_84px] md:items-center md:gap-2 px-2 pb-1 text-xs text-sub font-semibold border-b border-bord-light"
                 >
                     <div class="text-center">
-                        {window.t("rating.win")}
+                        {window.wb.t("rating.win")}
                     </div>
                     <div class="text-center">
-                        {window.t("rating.lose")}
+                        {window.wb.t("rating.lose")}
                     </div>
                     <div class="text-center">
-                        {window.t("rating.time")}
+                        {window.wb.t("rating.time")}
                     </div>
                 </div>
                 {#each history.slice(0, histShowing) as row, i}
@@ -363,8 +368,14 @@
                                 </span>
                             </div>
                         {/if}
-                        {@render sideCard(row.winner, window.t("rating.win"))}
-                        {@render sideCard(row.loser, window.t("rating.lose"))}
+                        {@render sideCard(
+                            row.winner,
+                            window.wb.t("rating.win")
+                        )}
+                        {@render sideCard(
+                            row.loser,
+                            window.wb.t("rating.lose")
+                        )}
                         {#if row.time}
                             <div
                                 class="hidden md:flex flex-col items-center justify-center py-1"
@@ -383,7 +394,7 @@
             <div id="history-pager" class="mt-3 text-center">
                 {#if history.length > 10}
                     <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        {window.t("rating.showingRecords", {
+                        {window.wb.t("rating.showingRecords", {
                             shown: Math.min(histShowing, history.length),
                             total: history.length
                         })}
@@ -394,12 +405,12 @@
                             onclick={showMoreHistory}
                             class="md:ml-3 px-3 py-1 rounded-control border border-bord bg-transparent text-sub text-xs cursor-pointer hover:bg-active hover:text-text"
                         >
-                            {window.t("rating.showMore")}
+                            {window.wb.t("rating.showMore")}
                         </button>
                     {/if}
                 {:else}
                     <span class="block mb-2 md:inline md:mb-0 text-xs text-sub">
-                        {window.t("rating.totalRecords", {
+                        {window.wb.t("rating.totalRecords", {
                             total: history.length
                         })}
                     </span>
@@ -408,7 +419,7 @@
         {:else}
             <div id="history-area">
                 <div class="text-center py-6 text-sub">
-                    {window.t("rating.noRecords")}
+                    {window.wb.t("rating.noRecords")}
                 </div>
             </div>
             <div id="history-pager"></div>

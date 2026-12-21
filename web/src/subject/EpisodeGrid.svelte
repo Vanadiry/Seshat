@@ -124,8 +124,10 @@
     }
 
     function epTypeLabel(type) {
-        var types = (window.MSG && window.MSG.epTypes) || {};
-        return types[type] || "";
+        if (!(type >= 0 && type <= 6)) return "";
+        var key = "enum.ep" + type;
+        var label = window.wb.t(key);
+        return label === key ? "" : label;
     }
 
     let rows = $derived.by(() => {
@@ -228,7 +230,7 @@
                                     class="flex items-start justify-between gap-2"
                                 >
                                     <div class="text-sub">
-                                        {window.t("subject.episodeTip", {
+                                        {window.wb.t("subject.episodeTip", {
                                             ep: row.epNum,
                                             type: row.typeLabel
                                         })}
@@ -236,7 +238,7 @@
                                     {#if pinned === index}
                                         <button
                                             type="button"
-                                            aria-label={window.t(
+                                            aria-label={window.wb.t(
                                                 "common.close"
                                             )}
                                             class="inline-flex items-center justify-center w-5 h-5 -my-1 -mr-1 shrink-0 rounded-control border-0 bg-transparent cursor-pointer hover:bg-active"
@@ -262,14 +264,14 @@
                                 {/if}
                                 {#if row.airdate}
                                     <div class="text-sub mt-1">
-                                        {window.t("subject.airDate", {
+                                        {window.wb.t("subject.airDate", {
                                             date: row.airdate
                                         })}
                                     </div>
                                 {/if}
                                 {#if row.duration}
                                     <div class="text-sub">
-                                        {window.t("subject.duration", {
+                                        {window.wb.t("subject.duration", {
                                             duration: row.duration
                                         })}
                                     </div>

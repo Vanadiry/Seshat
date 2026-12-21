@@ -48,19 +48,19 @@
                 stats.data_entries.characters +
                 stats.data_entries.persons;
             out.push({
-                label: window.t("stats.entriesLabel", { total: total }),
+                label: window.wb.t("stats.entriesLabel", { total: total }),
                 value:
                     stats.data_entries.subjects +
                     " / " +
                     stats.data_entries.characters +
                     " / " +
                     stats.data_entries.persons,
-                sub: window.t("stats.subEntries")
+                sub: window.wb.t("stats.subEntries")
             });
         }
         if (stats.images) {
             out.push({
-                label: window.t("stats.imagesLabel", {
+                label: window.wb.t("stats.imagesLabel", {
                     total: stats.images.total || 0
                 }),
                 value:
@@ -69,21 +69,21 @@
                     stats.images.unique_characters +
                     " / " +
                     stats.images.unique_persons,
-                sub: window.t("stats.subEntries")
+                sub: window.wb.t("stats.subEntries")
             });
         }
         if (stats.elo_scores != null) {
             out.push({
-                label: window.t("stats.eloLabel"),
+                label: window.wb.t("stats.eloLabel"),
                 value: stats.elo_scores + " / " + stats.elo_comparisons,
-                sub: window.t("stats.eloSub")
+                sub: window.wb.t("stats.eloSub")
             });
         }
         if (stats.trackers) {
             out.push({
                 label: "Tracker",
                 value: stats.trackers.length + " / " + stats.tracker_total,
-                sub: window.t("stats.trackerSub")
+                sub: window.wb.t("stats.trackerSub")
             });
         }
         return out;
@@ -229,7 +229,7 @@
                 } catch (_) {}
             }
         } catch (_) {
-            error = window.t("common.loadFailed");
+            error = window.wb.t("common.loadFailed");
         }
         loading = false;
         ensureOrphanNames();
@@ -268,7 +268,7 @@
             : ''}"
         style="order:{order}"
         data-sort-key={key}
-        title={window.t("stats.sortTip")}
+        title={window.wb.t("stats.sortTip")}
         role="button"
         tabindex="0"
         onkeydown={(e) => {
@@ -338,7 +338,7 @@
         >
             {#if loading}
                 <div class="text-center py-20 text-sub">
-                    <span class="spin"></span>{window.t("common.loading")}
+                    <span class="spin"></span>{window.wb.t("common.loading")}
                 </div>
             {:else if error}
                 <div class="text-center py-20 text-sub">{error}</div>
@@ -348,27 +348,27 @@
                 >
                     <div class="w-10 shrink-0"></div>
                     <div class="flex-1 min-w-0">
-                        {window.t("stats.entriesHeading")}
+                        {window.wb.t("stats.entriesHeading")}
                     </div>
                     {@render sortHeader(
-                        window.t("stats.eloLabel"),
+                        window.wb.t("stats.eloLabel"),
                         "elo",
                         COL_ELO,
                         "ELO",
                         colOrder.elo
                     )}
                     {@render sortHeader(
-                        window.t("stats.myRating"),
+                        window.wb.t("stats.myRating"),
                         "my",
                         COL_MY,
-                        window.t("stats.myShort"),
+                        window.wb.t("stats.myShort"),
                         colOrder.my
                     )}
                     {@render sortHeader(
-                        window.t("stats.bgmRating"),
+                        window.wb.t("stats.bgmRating"),
                         "score",
                         COL_BGM,
-                        window.t("stats.bgmShort"),
+                        window.wb.t("stats.bgmShort"),
                         colOrder.score
                     )}
                     <div
@@ -380,7 +380,7 @@
                 </div>
                 {#if !sorted.length}
                     <div class="text-center py-10 text-sub">
-                        {window.t("stats.noData")}
+                        {window.wb.t("stats.noData")}
                     </div>
                 {/if}
                 {#each sorted as it, i (it.id + (it._orphan ? "-o" : ""))}
@@ -429,14 +429,14 @@
                                         : 'text-sub'}"
                                 >
                                     {#if entry === undefined}
-                                        {window.t("stats.loadingEntry")}
+                                        {window.wb.t("stats.loadingEntry")}
                                     {:else if entry && entry.name}
                                         {window.primaryName(
                                             entry.name,
                                             entry.name_cn
                                         )}
                                     {:else}
-                                        {window.t("stats.noTitle")}
+                                        {window.wb.t("stats.noTitle")}
                                     {/if}
                                     {#if entry !== undefined && entry && entry.name}
                                         {#if window.subName(entry.name, entry.name_cn)}
@@ -451,7 +451,7 @@
                                         {/if}
                                     {:else if entry !== undefined}
                                         <div class="text-xs text-sub truncate">
-                                            {window.t("stats.readFailed")}
+                                            {window.wb.t("stats.readFailed")}
                                         </div>
                                     {/if}
                                 </div>
