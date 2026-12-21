@@ -1,5 +1,8 @@
-@import "tailwindcss";
+@layer theme, base, components, utilities;
+
+/* web-base 样式必须先于 Tailwind 导入，让两者工具类按同一顺序合并，避免覆盖响应式变体 */
 @import "@vanadiry/web-base/style.css";
+@import "tailwindcss";
 
 @source "../src";
 
