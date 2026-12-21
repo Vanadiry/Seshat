@@ -58,3 +58,8 @@ window.collapseAllTopbars = wb.collapseAllTopbars;
 window.expandAllTopbars = wb.expandAllTopbars;
 window.toggleAllTopbars = wb.toggleAllTopbars;
 window.isTopbarCollapsed = wb.isTopbarCollapsed;
+
+window.initLoadBar = wb.initLoadBar;
+window.beginLoading = wb.beginLoading;
+window.endLoading = wb.endLoading;
+window.withLoading = wb.withLoading;

@@ -76,29 +76,8 @@ function authOpts() {
   };
 })();
 
-// 加载条
-var _ldCount = 0,
-  _ldTimer = null;
-function _ldShow() {
-  clearTimeout(_ldTimer);
-  _ldTimer = setTimeout(function () {
-    var bar = document.getElementById("load-bar");
-    if (bar) bar.classList.add("active");
-  }, 200);
-}
-function _ldHide() {
-  _ldCount--;
-  if (_ldCount <= 0) {
-    _ldCount = 0;
-    clearTimeout(_ldTimer);
-    var bar = document.getElementById("load-bar");
-    if (bar) bar.classList.remove("active");
-  }
-}
-
 async function api(url) {
-  _ldCount++;
-  _ldShow();
+  window.beginLoading();
   try {
     var r = await fetch(API + url, API !== "/api" ? authOpts() : {});
     if (!r.ok && window.FALLBACK_URL) {
@@ -111,7 +90,7 @@ async function api(url) {
     if (!r.ok) return null;
     return r.json();
   } finally {
-    _ldHide();
+    window.endLoading();
   }
 }
 // apiLocal 始终请求本机后端，用于列表和索引数据

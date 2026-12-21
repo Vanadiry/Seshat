@@ -1,10 +1,4 @@
-// 加载条和顶栏
-(function () {
-  var bar = document.createElement("div");
-  bar.id = "load-bar";
-  document.body.appendChild(bar);
-})();
-
+// 顶栏
 window.i18nReady.then(function () {
   const tb = document.getElementById("topbar");
   if (!tb) return;
