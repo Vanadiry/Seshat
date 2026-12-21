@@ -46,8 +46,9 @@
     <div class="mt-1.5 px-0.5">
         <div
             class="text-[13px] font-semibold {lines > 1
-                ? 'line-clamp-3'
+                ? 'wb-card-clamp'
                 : 'truncate'}"
+            style={lines > 1 ? "--wb-card-lines:" + lines : ""}
         >
             {title}
         </div>
