@@ -30,8 +30,12 @@
             })
             .join("");
         return (
-            (header ? header + window.wb.tooltipDivider() : "") +
-            window.wb.tooltipBody(body)
+            (header
+                ? '<div class="select-text">' +
+                  header +
+                  "</div>" +
+                  window.wb.tooltipDivider()
+                : "") + window.wb.tooltipBody(body)
         );
     }
 
