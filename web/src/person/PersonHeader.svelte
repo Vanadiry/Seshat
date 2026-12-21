@@ -32,7 +32,9 @@
                 window.escapeHtml(String(state.person.id)) +
                 "</span></div>"
         );
-        return window.wb.tooltipBody(rows.join(""));
+        return window.wb.tooltipBody(
+            '<div class="detail-info-tooltip">' + rows.join("") + "</div>"
+        );
     }
 
     $effect(() => {

@@ -62,6 +62,7 @@ window.i18nReady.then(function () {
   }
   function mobileMenuContent() {
     return (
+      '<div class="topbar-mobile-menu flex flex-col gap-2">' +
       '<div class="flex flex-wrap gap-1">' +
       menuLink("/", window.wb.t("nav.anime")) +
       menuLink("/characters", window.wb.t("nav.characters")) +
@@ -74,6 +75,7 @@ window.i18nReady.then(function () {
       menuLink("/rating", window.wb.t("nav.rating"), "elo") +
       menuLink("/settings", window.wb.t("nav.settings")) +
       menuLink("/manage", window.wb.t("nav.manage")) +
+      "</div>" +
       "</div>"
     );
   }

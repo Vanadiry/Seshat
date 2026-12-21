@@ -307,6 +307,18 @@ html.light[data-theme-color="miku"] {
   transform: rotate(180deg);
 }
 
+.wb-floating-card:has(.topbar-mobile-menu) > .wb-floating-close,
+.wb-tooltip-pinned:has(.detail-info-tooltip) > .wb-floating-close {
+  display: none;
+}
+
+.wb-floating-card:has(.topbar-mobile-menu)
+  > .wb-card-content
+  > .topbar-mobile-menu,
+.wb-tooltip-pinned:has(.detail-info-tooltip) > .wb-tooltip-body:first-child {
+  padding-right: 0;
+}
+
 /* 吸顶高度，页面内容统一避开顶栏 */
 :root {
   --detail-header-h: calc(var(--topbar-h) * 2);

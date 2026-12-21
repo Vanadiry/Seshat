@@ -130,7 +130,11 @@
                     "</span></div>"
             );
         }
-        return rows.length ? window.wb.tooltipBody(rows.join("")) : "";
+        return rows.length
+            ? window.wb.tooltipBody(
+                  '<div class="detail-info-tooltip">' + rows.join("") + "</div>"
+              )
+            : "";
     }
 
     function showWideInfo(e) {
