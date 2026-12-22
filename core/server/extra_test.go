@@ -152,7 +152,26 @@ func TestUpdateELO(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(raw), "\n  {\n    \"winner\"") || !strings.HasSuffix(string(raw), "\n") {
-		t.Fatalf("历史文件应为格式化 JSON 且以换行结尾: %q", raw)
+	if !strings.Contains(string(raw), "\n  { \"winner\": 1, \"loser\": 2, \"time\": ") || !strings.HasSuffix(string(raw), "\n]\n") {
+		t.Fatalf("历史文件应为一行一条记录且以换行结尾: %q", raw)
+	}
+}
+
+func TestFormatELOHistory(t *testing.T) {
+	h := []eloHistory{
+		{Winner: 347887, Loser: 31531, Time: "2026-05-15T19:26:11+08:00"},
+		{Winner: 328609, Loser: 58033, Time: "2026-05-15T19:26:12+08:00"},
+	}
+	got, err := formatELOHistory(h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "[\n  { \"winner\": 347887, \"loser\": 31531, \"time\": \"2026-05-15T19:26:11+08:00\" },\n  { \"winner\": 328609, \"loser\": 58033, \"time\": \"2026-05-15T19:26:12+08:00\" }\n]\n"
+	if string(got) != want {
+		t.Fatalf("格式不对:\n%s\n期望:\n%s", got, want)
+	}
+	empty, err := formatELOHistory(nil)
+	if err != nil || string(empty) != "[]\n" {
+		t.Fatalf("空历史格式 = %q %v", empty, err)
 	}
 }

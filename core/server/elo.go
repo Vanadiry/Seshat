@@ -1,7 +1,9 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -175,15 +177,35 @@ func saveELOHistory(h []eloHistory) {
 		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 		return
 	}
-	data, err := json.MarshalIndent(h, "", "  ")
+	data, err := formatELOHistory(h)
 	if err != nil {
 		log.Error("saveELOHistory marshal", "err", err)
 		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 		return
 	}
-	data = append(data, '\n')
 	if err := store.WriteAtomic(eloHistoryPath(), data, 0o644); err != nil {
 		log.Error("saveELOHistory write", "err", err)
 		events.Bus.Error(locales.Get("events.eloHistorySaveFailed", nil))
 	}
+}
+
+// formatELOHistory 将历史格式化为一行一条记录，便于 git diff
+func formatELOHistory(h []eloHistory) ([]byte, error) {
+	if len(h) == 0 {
+		return []byte("[]\n"), nil
+	}
+	var buf bytes.Buffer
+	buf.WriteString("[\n")
+	for i, item := range h {
+		if i > 0 {
+			buf.WriteString(",\n")
+		}
+		timeJSON, err := json.Marshal(item.Time)
+		if err != nil {
+			return nil, err
+		}
+		fmt.Fprintf(&buf, `  { "winner": %d, "loser": %d, "time": %s }`, item.Winner, item.Loser, timeJSON)
+	}
+	buf.WriteString("\n]\n")
+	return buf.Bytes(), nil
 }
