@@ -22,7 +22,7 @@
     function epDesc(e) {
         if (!e.desc) return "";
         return window
-            .linkifyPerson(e.desc)
+            .linkifyURL(window.linkifyPerson(e.desc))
             .replace(/\r\n|\n|\\n|\\r\\n/g, "<br>");
     }
 </script>

@@ -58,8 +58,40 @@
         return images.grid || images.large || "";
     }
 
-    function isUrl(text) {
-        return /^https?:\/\//i.test(String(text || ""));
+    function createExternalLink(url) {
+        var link = document.createElement("a");
+        link.href = url;
+        link.className = "text-pink no-underline hover:underline break-all";
+        var icon = document.createElement("span");
+        icon.className =
+            "link-icon w-3.5 h-3.5 inline-block mr-0.5 align-text-bottom";
+        icon.setAttribute("aria-hidden", "true");
+        link.appendChild(icon);
+        link.appendChild(document.createTextNode(url));
+        link.onclick = function (e) {
+            e.preventDefault();
+            window.openExternalUrl(url);
+        };
+        return link;
+    }
+
+    function appendLinkedText(container, text) {
+        var value = String(text || "");
+        var re = /(https?:\/\/[^\s<]+)/gi;
+        var last = 0;
+        var match;
+        while ((match = re.exec(value))) {
+            if (match.index > last) {
+                container.appendChild(
+                    document.createTextNode(value.slice(last, match.index))
+                );
+            }
+            container.appendChild(createExternalLink(match[0]));
+            last = match.index + match[0].length;
+        }
+        if (last < value.length) {
+            container.appendChild(document.createTextNode(value.slice(last)));
+        }
     }
 
     function kvRow(label, content) {
@@ -88,23 +120,10 @@
         idValue.textContent = String(photo.id);
         body.appendChild(kvRow(window.wb.t("photo.imageId"), idValue));
         if (photo.comment) {
-            if (isUrl(photo.comment)) {
-                var link = document.createElement("a");
-                link.href = photo.comment;
-                link.className =
-                    "text-pink no-underline hover:underline break-all";
-                link.textContent = photo.comment;
-                link.onclick = function (e) {
-                    e.preventDefault();
-                    window.openExternalUrl(photo.comment);
-                };
-                body.appendChild(kvRow(window.wb.t("photo.source"), link));
-            } else {
-                var text = document.createElement("span");
-                text.className = "break-all";
-                text.textContent = photo.comment;
-                body.appendChild(kvRow(window.wb.t("photo.source"), text));
-            }
+            var comment = document.createElement("span");
+            comment.className = "break-all";
+            appendLinkedText(comment, photo.comment);
+            body.appendChild(kvRow(window.wb.t("photo.source"), comment));
         }
         return body;
     }

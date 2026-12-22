@@ -203,7 +203,7 @@ function linkifyURL(text) {
   for (var i = 0; i < parts.length; i++) {
     if (parts[i].indexOf("<a") === 0) continue;
     parts[i] = parts[i].replace(
-      /(https?:\/\/[^\s<]+)/g,
+      /(https?:\/\/[^\s<]+)/gi,
       '<a href="$1" target="_blank" rel="noopener" onclick="event.preventDefault();event.stopPropagation();openExternalUrl(this.href)" class="text-pink hover:underline break-all"><span class="link-icon w-3.5 h-3.5 inline-block mr-0.5 align-text-bottom" aria-hidden="true"></span>$1</a>'
     );
   }
@@ -214,8 +214,10 @@ function linkifyURL(text) {
 function linkifyBBCode(text) {
   if (!text) return text;
   return text.replace(
-    /\[url=(https?:\/\/[^\]]+)\](.+?)\[\/url\]/g,
+    /\[url(?:=(https?:\/\/[^\]]+))?\](.+?)\[\/url\]/gi,
     function (match, url, inner) {
+      url = url || inner;
+      if (!/^https?:\/\//i.test(url)) return match;
       var local = lookupLocalName(inner);
       if (local)
         return (
@@ -236,10 +238,10 @@ function linkifyBBCode(text) {
   );
 }
 
-// formatSummary：依次做 BBCode、名称匹配、换行
+// formatSummary：依次做 BBCode、名称匹配、URL 匹配、换行
 function formatSummary(text) {
   if (!text) return text;
-  return linkifyAllNames(linkifyBBCode(text)).replace(
+  return linkifyURL(linkifyAllNames(linkifyBBCode(text))).replace(
     /\r\n|\n/g,
     '<br><span style="display:block;height:0.5em"></span>'
   );
