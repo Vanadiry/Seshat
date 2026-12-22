@@ -1,12 +1,14 @@
 package fetch
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"github.com/vanadiry/seshat/core/bangumi"
 	"github.com/vanadiry/seshat/core/log"
@@ -26,18 +28,17 @@ type remotePhoto struct {
 	Images map[string]string
 }
 
-type albumPlan struct {
-	tasks []albumImageTask
-	prune bool
-	keep  map[int]bool
-}
-
 type albumImageTask struct {
 	Kind     string
 	EntityID int
 	PhotoID  int
 	Size     string
 	URL      string
+}
+
+type albumJob struct {
+	task albumImageTask
+	done func()
 }
 
 type nextAlbumPage struct {
@@ -122,122 +123,121 @@ func SyncAlbums(ids []int, kind string, bg *bangumi.Client, dd string, p Progres
 		p.SendPhaseProgress(0, len(ids), "")
 	}
 
-	plans := make([]albumPlan, len(ids))
-	sem := make(chan struct{}, maxInt(1, concurrencyInfo))
-	var wg sync.WaitGroup
-	var mu sync.Mutex
-	var done int
 	ctx := contextFor(p)
-	for i, id := range ids {
-		if ctx.Err() != nil {
-			break
+	var reportMu sync.Mutex
+	done := 0
+	reportDone := func() {
+		if p == nil {
+			return
 		}
-		wg.Add(1)
-		go func(idx, id int) {
-			defer func() {
-				if r := recover(); r != nil {
-					log.Error("goroutine panic", "panic", r)
-				}
-			}()
-			defer wg.Done()
-			select {
-			case sem <- struct{}{}:
-			case <-ctx.Done():
-				return
-			}
-			defer func() { <-sem }()
-			if ctx.Err() != nil {
-				return
-			}
-			plan, err := prepareAlbum(id, kind, bg, dd, mode)
-			if err != nil {
-				if !isCanceled(err) {
-					log.Warn("album fetch failed", "kind", kind, "id", id, "err", err)
-					if p != nil {
-						p.SetError(locales.Get("events.albumFailed", map[string]any{"kind": kind, "id": id, "detail": err}))
-					}
-				}
-			} else {
-				plans[idx] = plan
-			}
-			if p != nil {
-				mu.Lock()
-				done++
-				p.SendPhaseProgress(done, len(ids), "")
-				mu.Unlock()
-			}
-		}(i, id)
-	}
-	wg.Wait()
-	if taskCanceled(p) {
-		return
+		reportMu.Lock()
+		done++
+		p.SendPhaseProgress(done, len(ids), "")
+		reportMu.Unlock()
 	}
 
-	var tasks []albumImageTask
-	for _, plan := range plans {
-		tasks = append(tasks, plan.tasks...)
-	}
-	if p != nil {
-		p.BeginPhase(phaseBase + 1)
-		p.SendPhaseProgress(0, len(tasks), "")
-	}
-	if len(tasks) > 0 {
-		imgSem := make(chan struct{}, maxInt(1, concurrencyImage))
-		var imgWg sync.WaitGroup
-		var imgMu sync.Mutex
-		var imgDone int
-		for _, task := range tasks {
-			if ctx.Err() != nil {
-				break
-			}
-			imgWg.Add(1)
-			go func(task albumImageTask) {
-				defer func() {
-					if r := recover(); r != nil {
-						log.Error("goroutine panic", "panic", r)
-					}
-				}()
-				defer imgWg.Done()
-				select {
-				case imgSem <- struct{}{}:
-				case <-ctx.Done():
-					return
-				}
-				defer func() { <-imgSem }()
+	taskCh := make(chan albumJob)
+	imgWorkers := maxInt(1, concurrencyImage)
+	var imgWG sync.WaitGroup
+	for i := 0; i < imgWorkers; i++ {
+		imgWG.Add(1)
+		go func() {
+			defer imgWG.Done()
+			for job := range taskCh {
 				if ctx.Err() != nil {
 					return
 				}
-				if err := downloadAlbumImage(bg, dd, task); err != nil {
-					if !isCanceled(err) {
-						log.Warn("album image download failed", "kind", task.Kind, "id", task.EntityID, "photo", task.PhotoID, "size", task.Size, "err", err)
-						if p != nil {
-							p.SetError(locales.Get("events.albumImageFailed", map[string]any{
-								"kind": task.Kind, "id": task.EntityID, "size": task.Size, "detail": err,
-							}))
+				func() {
+					defer func() {
+						if r := recover(); r != nil {
+							log.Error("goroutine panic", "panic", r)
+						}
+					}()
+					if err := downloadAlbumImage(bg, dd, job.task); err != nil {
+						if !isCanceled(err) {
+							log.Warn("album image download failed", "kind", job.task.Kind, "id", job.task.EntityID, "photo", job.task.PhotoID, "size", job.task.Size, "err", err)
+							if p != nil {
+								p.SetError(locales.Get("events.albumImageFailed", map[string]any{
+									"kind": job.task.Kind, "id": job.task.EntityID, "size": job.task.Size, "detail": err,
+								}))
+							}
 						}
 					}
+				}()
+				job.done()
+			}
+		}()
+	}
+
+	metaJobs := make(chan int)
+	metaWorkers := maxInt(1, concurrencyInfo)
+	var metaWG sync.WaitGroup
+	for i := 0; i < metaWorkers; i++ {
+		metaWG.Add(1)
+		go func() {
+			defer metaWG.Done()
+			for id := range metaJobs {
+				if ctx.Err() != nil {
+					return
 				}
-				if p != nil {
-					imgMu.Lock()
-					imgDone++
-					p.SendPhaseProgress(imgDone, len(tasks), "")
-					imgMu.Unlock()
-				}
-			}(task)
-		}
-		imgWg.Wait()
+				func() {
+					defer func() {
+						if r := recover(); r != nil {
+							log.Error("goroutine panic", "panic", r)
+						}
+					}()
+					tasks, err := prepareAlbumEntity(id, kind, bg, dd, mode)
+					if err != nil {
+						if !isCanceled(err) {
+							log.Warn("album fetch failed", "kind", kind, "id", id, "err", err)
+							if p != nil {
+								p.SetError(locales.Get("events.albumFailed", map[string]any{"kind": kind, "id": id, "detail": err}))
+							}
+						}
+						reportDone()
+						return
+					}
+					if len(tasks) == 0 {
+						reportDone()
+						return
+					}
+					remaining := int32(len(tasks))
+					for _, task := range tasks {
+						if ctx.Err() != nil {
+							return
+						}
+						job := albumJob{
+							task: task,
+							done: func() {
+								if atomic.AddInt32(&remaining, -1) == 0 {
+									reportDone()
+								}
+							},
+						}
+						select {
+						case taskCh <- job:
+						case <-ctx.Done():
+							return
+						}
+					}
+				}()
+			}
+		}()
 	}
-	if taskCanceled(p) {
-		return
-	}
-	for i, plan := range plans {
-		if !plan.prune {
-			continue
+
+	for _, id := range ids {
+		if ctx.Err() != nil {
+			break
 		}
-		if err := photos.PruneEntity(dd, kind, ids[i], plan.keep); err != nil {
-			log.Warn("album prune failed", "kind", kind, "id", ids[i], "err", err)
+		select {
+		case metaJobs <- id:
+		case <-ctx.Done():
 		}
 	}
+	close(metaJobs)
+	metaWG.Wait()
+	close(taskCh)
+	imgWG.Wait()
 }
 
 func contextFor(p Progress) context.Context {
@@ -254,117 +254,112 @@ func maxInt(a, b int) int {
 	return b
 }
 
-func prepareAlbum(id int, kind string, bg *bangumi.Client, dd, mode string) (albumPlan, error) {
+func parseAlbumItems(raw []byte) ([]json.RawMessage, bool) {
+	var doc struct {
+		Data []json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, false
+	}
+	if doc.Data == nil {
+		return nil, false
+	}
+	return doc.Data, true
+}
+
+// mergeAlbumJSON 按 id 合并本地与上游相册 JSON，保留本地独有条目和原始字段
+func mergeAlbumJSON(localRaw, remoteRaw []byte) ([]byte, bool, error) {
+	remoteItems, ok := parseAlbumItems(remoteRaw)
+	if !ok || len(remoteItems) == 0 {
+		return nil, false, fmt.Errorf("invalid remote album json")
+	}
+	merged := make([]json.RawMessage, 0, len(remoteItems))
+	index := map[int]int{}
+	add := func(raw json.RawMessage) {
+		var item struct {
+			ID int `json:"id"`
+		}
+		if json.Unmarshal(raw, &item) != nil || item.ID <= 0 {
+			return
+		}
+		if idx, exists := index[item.ID]; exists {
+			merged[idx] = raw
+			return
+		}
+		index[item.ID] = len(merged)
+		merged = append(merged, raw)
+	}
+	localValid := false
+	if len(localRaw) > 0 {
+		if localItems, ok := parseAlbumItems(localRaw); ok && len(localItems) > 0 {
+			localValid = true
+			for _, raw := range localItems {
+				add(raw)
+			}
+		}
+	}
+	for _, raw := range remoteItems {
+		add(raw)
+	}
+	if len(merged) == 0 {
+		return nil, false, fmt.Errorf("invalid remote album entries")
+	}
+	out, err := json.Marshal(struct {
+		Total int               `json:"total"`
+		Data  []json.RawMessage `json:"data"`
+	}{Total: len(merged), Data: merged})
+	if err != nil {
+		return nil, false, err
+	}
+	changed := true
+	if localValid {
+		changed = !bytes.Equal(bytes.TrimSpace(localRaw), out)
+	}
+	return out, changed, nil
+}
+
+func prepareAlbumEntity(id int, kind string, bg *bangumi.Client, dd, mode string) ([]albumImageTask, error) {
 	metaKey := store.Key(photos.Domain(kind), id, "photos.json")
-	raw, err := store.Get(dd, metaKey)
-	hasJSON := err == nil
-	var metas []photos.Meta
-	validJSON := false
-	if hasJSON {
-		metas, validJSON = photos.ParseMetadata(raw)
-		if validJSON && len(metas) == 0 {
-			validJSON = false
+	remoteRaw, remote, err := fetchAlbumRemote(bg, kind, id)
+	if err != nil {
+		return nil, err
+	}
+	if len(remote) == 0 {
+		return nil, nil
+	}
+	localRaw, err := store.Get(dd, metaKey)
+	if err != nil {
+		localRaw = nil
+	}
+	merged, changed, err := mergeAlbumJSON(localRaw, remoteRaw)
+	if err != nil {
+		return nil, err
+	}
+	if mode == AlbumOverwrite || changed {
+		if err := store.Put(dd, metaKey, merged); err != nil {
+			return nil, err
 		}
 	}
 	localImages := photos.ScanEntity(dd, kind, id)
-
-	needRemote := mode == AlbumOverwrite || !validJSON
-	if !needRemote {
-		for _, meta := range metas {
-			sizes := localImages[meta.ID]
-			if !sizes.Large || !sizes.Grid {
-				needRemote = true
-				break
-			}
-		}
-		if len(metas) == 0 && len(localImages) > 0 {
-			needRemote = true
-		}
-	}
-	if mode == AlbumFill && !needRemote {
-		return albumPlan{}, nil
-	}
-
-	var remoteBytes []byte
-	var remote []remotePhoto
-	if needRemote {
-		remoteBytes, remote, err = fetchAlbumRemote(bg, kind, id)
-		if err != nil {
-			return albumPlan{}, err
-		}
-	}
-
-	if mode == AlbumOverwrite {
-		if len(remote) == 0 {
-			if err := os.Remove(filepath.Join(store.Dir(dd), metaKey)); err != nil && !os.IsNotExist(err) {
-				return albumPlan{}, err
-			}
-			return albumPlan{prune: true, keep: map[int]bool{}}, nil
-		}
-		if err := store.Put(dd, metaKey, remoteBytes); err != nil {
-			return albumPlan{}, err
-		}
-		keep := make(map[int]bool, len(remote))
-		var tasks []albumImageTask
-		for _, rp := range remote {
-			keep[rp.ID] = true
-			for _, size := range photos.Sizes {
-				url := rp.Images[size]
-				if url == "" {
-					continue
-				}
-				tasks = append(tasks, albumImageTask{
-					Kind: kind, EntityID: id, PhotoID: rp.ID, Size: size, URL: url,
-				})
-			}
-		}
-		return albumPlan{tasks: tasks, prune: true, keep: keep}, nil
-	}
-
-	// AlbumFill
-	if !needRemote {
-		return albumPlan{}, nil
-	}
-	if len(remote) == 0 {
-		return albumPlan{}, nil
-	}
-	remoteByID := make(map[int]remotePhoto, len(remote))
-	for _, rp := range remote {
-		remoteByID[rp.ID] = rp
-	}
-	var targetIDs []int
-	if !validJSON {
-		if err := store.Put(dd, metaKey, remoteBytes); err != nil {
-			return albumPlan{}, err
-		}
-		for _, rp := range remote {
-			targetIDs = append(targetIDs, rp.ID)
-		}
-	} else {
-		for _, meta := range metas {
-			if _, ok := remoteByID[meta.ID]; ok {
-				targetIDs = append(targetIDs, meta.ID)
-			}
-		}
-	}
 	var tasks []albumImageTask
-	for _, pid := range targetIDs {
-		sizes := localImages[pid]
-		rp := remoteByID[pid]
+	for _, rp := range remote {
+		sizes := localImages[rp.ID]
 		for _, size := range photos.Sizes {
-			if (size == photos.SizeLarge && sizes.Large) || (size == photos.SizeGrid && sizes.Grid) {
-				continue
-			}
 			url := rp.Images[size]
 			if url == "" {
 				continue
 			}
+			if mode == AlbumFill {
+				if (size == photos.SizeLarge && sizes.Large) || (size == photos.SizeGrid && sizes.Grid) {
+					continue
+				}
+			}
 			tasks = append(tasks, albumImageTask{
-				Kind: kind, EntityID: id, PhotoID: pid, Size: size, URL: url,
+				Kind: kind, EntityID: id, PhotoID: rp.ID, Size: size, URL: url,
 			})
 		}
 	}
-	return albumPlan{tasks: tasks}, nil
+	return tasks, nil
 }
 
 func fetchAlbumRemote(bg *bangumi.Client, kind string, id int) ([]byte, []remotePhoto, error) {
@@ -416,6 +411,9 @@ func fetchAlbumRemote(bg *bangumi.Client, kind string, id int) ([]byte, []remote
 			continue
 		}
 		remote = append(remote, remotePhoto{ID: item.ID, Images: item.Images})
+	}
+	if len(remote) == 0 {
+		return nil, nil, nil
 	}
 	return out, remote, nil
 }

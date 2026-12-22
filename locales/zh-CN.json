@@ -242,10 +242,8 @@
     "cleanupUnpack": "清理临时目录",
     "verifyFiles": "校验文件",
     "connect": "连接中",
-    "fetchCharacterAlbums": "拉取角色相册",
-    "downloadCharacterAlbums": "下载角色相册图片",
-    "fetchPersonAlbums": "拉取人物相册",
-    "downloadPersonAlbums": "下载人物相册图片",
+    "fetchCharacterAlbums": "同步角色相册",
+    "fetchPersonAlbums": "同步人物相册",
     "cleanOrphans": "清理孤立数据",
     "scanOrphans": "扫描孤立数据"
   },

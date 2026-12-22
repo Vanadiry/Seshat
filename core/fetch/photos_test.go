@@ -116,12 +116,15 @@ func TestSyncAlbumsFillRepairAndSkipComplete(t *testing.T) {
 
 	calls := atomic.LoadInt32(&srv.albumCalls)
 	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumFill, 1, 1, 1)
-	if atomic.LoadInt32(&srv.albumCalls) != calls {
-		t.Fatal("本地完整时 fill 不应请求 p1")
+	if atomic.LoadInt32(&srv.albumCalls) != calls+1 {
+		t.Fatal("fill 每次都应请求 p1 以发现上游新增")
+	}
+	if b, _ := os.ReadFile(largePath); string(b) != "MARK" {
+		t.Fatalf("已有图片不应被 fill 覆盖: %q", b)
 	}
 }
 
-func TestSyncAlbumsOverwriteAndCleanup(t *testing.T) {
+func TestSyncAlbumsOverwriteKeepsLocalAndAppendsRemote(t *testing.T) {
 	srv := newAlbumServer(t)
 	srv.photos = []map[string]any{
 		{"id": 1, "title": "旧", "images": map[string]string{"large": srv.srv.URL + "/img/one.jpg", "grid": srv.srv.URL + "/img/one.jpg"}},
@@ -130,7 +133,6 @@ func TestSyncAlbumsOverwriteAndCleanup(t *testing.T) {
 	dd := t.TempDir()
 	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumOverwrite, 1, 4, 4)
 
-	// 修改本地已有文件，随后上游变为只有 3
 	oldOne := photos.ImagePath(dd, photos.KindCharacter, 183280, 1, photos.SizeLarge)
 	if err := os.WriteFile(oldOne, []byte("OLD"), 0o644); err != nil {
 		t.Fatal(err)
@@ -139,28 +141,127 @@ func TestSyncAlbumsOverwriteAndCleanup(t *testing.T) {
 		{"id": 3, "title": "新", "images": map[string]string{"large": srv.srv.URL + "/img/three.jpg", "grid": srv.srv.URL + "/img/three.jpg"}},
 	}
 	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumOverwrite, 1, 4, 4)
-	if _, err := os.Stat(photos.ImagePath(dd, photos.KindCharacter, 183280, 1, photos.SizeLarge)); !os.IsNotExist(err) {
-		t.Fatal("旧图片应被清理")
+	if b, err := os.ReadFile(oldOne); err != nil || string(b) != "OLD" {
+		t.Fatalf("本地独有旧图片应保留原文件: %v %q", err, b)
 	}
-	if _, err := os.Stat(photos.ImagePath(dd, photos.KindCharacter, 183280, 2, photos.SizeGrid)); !os.IsNotExist(err) {
-		t.Fatal("旧图片 2 应被清理")
+	if _, err := os.Stat(photos.ImagePath(dd, photos.KindCharacter, 183280, 2, photos.SizeGrid)); err != nil {
+		t.Fatal("本地独有旧图片 2 应保留")
 	}
 	newPath := photos.ImagePath(dd, photos.KindCharacter, 183280, 3, photos.SizeGrid)
 	if b, err := os.ReadFile(newPath); err != nil || !strings.Contains(string(b), "IMG") {
 		t.Fatalf("新图片未下载: %v %q", err, b)
 	}
-	if raw, _ := store.Get(dd, store.Key("characters", 183280, "photos.json")); !strings.Contains(string(raw), `"新"`) {
-		t.Fatalf("JSON 未覆盖: %s", raw)
+	raw, err := store.Get(dd, store.Key("characters", 183280, "photos.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"旧"`, `"旧2"`, `"新"`, `"total":3`} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("合并 JSON 缺少 %s: %s", want, raw)
+		}
 	}
 
-	// 空相册覆盖：删除 JSON 和图片
+	before := append([]byte(nil), raw...)
+	calls := atomic.LoadInt32(&srv.albumCalls)
 	srv.photos = nil
 	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumOverwrite, 1, 4, 4)
-	if _, err := store.Get(dd, store.Key("characters", 183280, "photos.json")); err == nil {
-		t.Fatal("空相册覆盖后 JSON 应被删除")
+	if atomic.LoadInt32(&srv.albumCalls) != calls+1 {
+		t.Fatal("空相册仍应发起一次上游请求")
 	}
-	if _, err := os.Stat(photos.EntityDir(dd, photos.KindCharacter, 183280)); !os.IsNotExist(err) {
-		t.Fatal("空相册覆盖后图片目录应被删除")
+	after, err := store.Get(dd, store.Key("characters", 183280, "photos.json"))
+	if err != nil || string(after) != string(before) {
+		t.Fatalf("空相册不应改写本地 JSON: %v %s", err, after)
+	}
+	if _, err := os.Stat(photos.ImagePath(dd, photos.KindCharacter, 183280, 3, photos.SizeGrid)); err != nil {
+		t.Fatal("空相册不应删除本地图片")
+	}
+}
+
+func TestSyncAlbumsFillFindsNewAndKeepsDeleted(t *testing.T) {
+	srv := newAlbumServer(t)
+	srv.photos = []map[string]any{
+		{"id": 1, "title": "一", "images": map[string]string{"large": srv.srv.URL + "/img/one.jpg", "grid": srv.srv.URL + "/img/one.jpg"}},
+	}
+	dd := t.TempDir()
+	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumFill, 1, 2, 2)
+	oneLarge := photos.ImagePath(dd, photos.KindCharacter, 183280, 1, photos.SizeLarge)
+	if err := os.WriteFile(oneLarge, []byte("MARK"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	srv.photos = []map[string]any{
+		{"id": 1, "title": "一", "images": map[string]string{"large": srv.srv.URL + "/img/one.jpg", "grid": srv.srv.URL + "/img/one.jpg"}},
+		{"id": 2, "title": "二", "images": map[string]string{"large": srv.srv.URL + "/img/two.jpg", "grid": srv.srv.URL + "/img/two.jpg"}},
+	}
+	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumFill, 1, 2, 2)
+	if b, err := os.ReadFile(oneLarge); err != nil || string(b) != "MARK" {
+		t.Fatalf("fill 不应覆盖已有图片: %v %q", err, b)
+	}
+	if _, err := os.Stat(photos.ImagePath(dd, photos.KindCharacter, 183280, 2, photos.SizeLarge)); err != nil {
+		t.Fatalf("fill 应下载上游新增图片: %v", err)
+	}
+	raw, _ := store.Get(dd, store.Key("characters", 183280, "photos.json"))
+	if !strings.Contains(string(raw), `"二"`) || !strings.Contains(string(raw), `"total":2`) {
+		t.Fatalf("fill 应合并新增条目并重算 total: %s", raw)
+	}
+
+	// 上游删除照片 1：本地 JSON 与图片保留，不回删
+	srv.photos = []map[string]any{
+		{"id": 2, "title": "二", "images": map[string]string{"large": srv.srv.URL + "/img/two.jpg", "grid": srv.srv.URL + "/img/two.jpg"}},
+	}
+	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumFill, 1, 2, 2)
+	raw, _ = store.Get(dd, store.Key("characters", 183280, "photos.json"))
+	if !strings.Contains(string(raw), `"一"`) || !strings.Contains(string(raw), `"total":2`) {
+		t.Fatalf("上游删除后本地条目应保留: %s", raw)
+	}
+	if _, err := os.Stat(oneLarge); err != nil {
+		t.Fatalf("上游删除后本地图片应保留: %v", err)
+	}
+	_ = os.Remove(photos.ImagePath(dd, photos.KindCharacter, 183280, 1, photos.SizeGrid))
+	SyncAlbums([]int{183280}, photos.KindCharacter, srv.client(), dd, nil, AlbumFill, 1, 2, 2)
+	if _, err := os.Stat(photos.ImagePath(dd, photos.KindCharacter, 183280, 1, photos.SizeGrid)); !os.IsNotExist(err) {
+		t.Fatal("fill 不应为上游已删除照片补缺失尺寸")
+	}
+}
+
+func TestMergeAlbumJSON(t *testing.T) {
+	local := []byte(`{"total":2,"data":[{"id":1,"title":"本地一","extra":"keep"},{"id":2,"title":"旧二"}]}`)
+	remote := []byte(`{"total":2,"data":[{"id":2,"title":"新二"},{"id":3,"title":"新三"}]}`)
+	merged, changed, err := mergeAlbumJSON(local, remote)
+	if err != nil || !changed {
+		t.Fatalf("合并失败: %v changed=%v", err, changed)
+	}
+	var doc struct {
+		Total int               `json:"total"`
+		Data  []json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal(merged, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if doc.Total != 3 || len(doc.Data) != 3 {
+		t.Fatalf("合并后 total/data 不对: %s", merged)
+	}
+	if !strings.Contains(string(merged), `"extra":"keep"`) || !strings.Contains(string(merged), `"新二"`) || !strings.Contains(string(merged), `"新三"`) {
+		t.Fatalf("合并内容不对: %s", merged)
+	}
+	if _, changed, err := mergeAlbumJSON(merged, remote); err != nil || changed {
+		t.Fatalf("相同数据不应视为变化: %v changed=%v", err, changed)
+	}
+
+	for _, bad := range [][]byte{[]byte(`{bad`), []byte(`{"total":0,"data":[]}`), nil} {
+		out, changed, err := mergeAlbumJSON(bad, remote)
+		if err != nil || !changed || !strings.Contains(string(out), `"新二"`) || strings.Contains(string(out), `"本地一"`) {
+			t.Fatalf("无效本地 JSON 应直接用上游: %v %v %s", err, changed, out)
+		}
+	}
+
+	dup := []byte(`{"total":2,"data":[{"id":5,"title":"先"},{"id":5,"title":"后"}]}`)
+	out, _, err := mergeAlbumJSON(nil, dup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), `"先"`) || !strings.Contains(string(out), `"后"`) || !strings.Contains(string(out), `"total":1`) {
+		t.Fatalf("重复 ID 应后者覆盖前者: %s", out)
 	}
 }
 

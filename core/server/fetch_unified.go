@@ -173,16 +173,10 @@ func fetchPhasePlan(withImages, withCharacterAlbums, withPersonAlbums bool) []ph
 		)
 	}
 	if withCharacterAlbums {
-		names = append(names,
-			locales.Get("progress.fetchCharacterAlbums", nil),
-			locales.Get("progress.downloadCharacterAlbums", nil),
-		)
+		names = append(names, locales.Get("progress.fetchCharacterAlbums", nil))
 	}
 	if withPersonAlbums {
-		names = append(names,
-			locales.Get("progress.fetchPersonAlbums", nil),
-			locales.Get("progress.downloadPersonAlbums", nil),
-		)
+		names = append(names, locales.Get("progress.fetchPersonAlbums", nil))
 	}
 	specs := splitPhaseRanges(0, 95, names...)
 	return append(specs, phaseSpec{Name: locales.Get("progress.rebuildIndex", nil), Start: 95, End: 100})
@@ -260,7 +254,7 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 			if withCharacterAlbums {
 				charIDs := fetch.CollectCharacterIDs(dd, ids)
 				fetch.SyncAlbums(charIDs, photos.KindCharacter, nextBg, dd, p, req.CharacterAlbum, albumBase, cfg.Server.ConcurrencyInfo, cfg.Server.ConcurrencyImage)
-				albumBase += 2
+				albumBase++
 			}
 			if withPersonAlbums && !taskCanceled(p) {
 				personIDs := fetch.CollectPersonIDs(dd, ids)

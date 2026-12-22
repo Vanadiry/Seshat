@@ -242,10 +242,8 @@
     "cleanupUnpack": "Cleaning temporary directory",
     "verifyFiles": "Verifying files",
     "connect": "Connecting",
-    "fetchCharacterAlbums": "Fetching character albums",
-    "downloadCharacterAlbums": "Downloading character album images",
-    "fetchPersonAlbums": "Fetching person albums",
-    "downloadPersonAlbums": "Downloading person album images",
+    "fetchCharacterAlbums": "Syncing character albums",
+    "fetchPersonAlbums": "Syncing person albums",
     "cleanOrphans": "Clean Orphaned Data",
     "scanOrphans": "Scanning orphaned data"
   },
