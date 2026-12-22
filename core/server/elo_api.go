@@ -45,7 +45,7 @@ func handleELOHistory(dd string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) { writeList(w, loadELOHistory()) }
 }
 
-func rebuildELO() {
+func rebuildELO(dd string) {
 	data := eloData{Subjects: map[int]eloSubjectData{}}
 	history := loadELOHistory()
 	for _, h := range history {
@@ -71,11 +71,12 @@ func rebuildELO() {
 		data.GlobalCompareCount++
 	}
 	saveEloData(data)
+	updateStatsELO(dd)
 }
 
 func handleELORebuild(dd string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		rebuildELO()
+		rebuildELO(dd)
 		writeJSON(w, map[string]any{"status": "ok", "count": len(loadEloData().Subjects)})
 	}
 }

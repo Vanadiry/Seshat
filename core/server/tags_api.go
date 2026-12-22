@@ -16,6 +16,9 @@ func buildIndexes(dd string, p *Progress) {
 			p.SendPhaseStep(step, total, name)
 		}
 	}, func() bool { return taskCanceled(p) })
+	if !taskCanceled(p) {
+		buildStatsReport(dd)
+	}
 }
 
 // buildIndexesPhased 把索引重建的每个步骤作为独立阶段上报
@@ -25,6 +28,9 @@ func buildIndexesPhased(dd string, p *Progress) {
 			p.BeginPhase(step + 1)
 		}
 	}, func() bool { return taskCanceled(p) })
+	if !taskCanceled(p) {
+		buildStatsReport(dd)
+	}
 }
 
 func handleTags(dd string) http.HandlerFunc {

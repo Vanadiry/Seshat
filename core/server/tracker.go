@@ -436,6 +436,7 @@ func handleTrackerCreate(cfg *config.Config) http.HandlerFunc {
 			writeError(w, r, 500, locales.Get("errors.writeTrackerFailed", nil))
 			return
 		}
+		updateStatsTrackers(cfg.DataDir())
 		writeJSON(w, map[string]string{"status": "created", "id": id, "name": name})
 	}
 }
@@ -489,6 +490,7 @@ func handleImportCollections(dd string) http.HandlerFunc {
 			writeError(w, r, 500, locales.Get("errors.writeTrackerFailed", nil))
 			return
 		}
+		updateStatsTrackers(dd)
 		writeJSON(w, map[string]any{"status": "ok", "count": len(ids)})
 	}
 }

@@ -274,6 +274,9 @@ func dispatchFetch(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, re
 			for _, sid := range success {
 				addToSeshatTracker(sid)
 			}
+			if len(success) > 0 {
+				updateStatsTrackers(dd)
+			}
 		}
 	}()
 	return map[string]any{"status": "fetching", "count": len(ids), "task_id": p.ID}, http.StatusOK, nil

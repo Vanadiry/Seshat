@@ -40,6 +40,7 @@ func updateELO(dd string, winnerID, loserID int) {
 	history := loadELOHistory()
 	history = append(history, eloHistory{Winner: winnerID, Loser: loserID, Time: time.Now().Format(time.RFC3339)})
 	saveELOHistory(history)
+	updateStatsELO(dd)
 }
 
 // loadSubjectIndex 读取条目索引
