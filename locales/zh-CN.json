@@ -107,7 +107,6 @@
     "jsonInvalid": "json 不合法",
     "imagesInvalid": "images 不合法",
     "baseURLMissing": "base_url 未配置",
-    "rebuildConfirm": "重建全部需要确认",
     "upstreamNotConfigured": "未配置上游地址",
     "keywordEmpty": "关键词不能为空",
     "upstreamSearchFailed": "上游搜索失败",
@@ -220,7 +219,6 @@
     "albumImageFailed": "相册图片 {kind} #{id} {size}：{detail}"
   },
   "progress": {
-    "rebuildAll": "重建全部",
     "fetchUserData": "拉取用户数据",
     "fetchUserInfo": "拉取用户信息",
     "fetchUserAvatar": "拉取用户头像",
@@ -315,7 +313,6 @@
   "manage": {
     "importCollDone": "已同步 {count} 个条目到 tracker/user.json",
     "confirmUserFetch": "会拉取 {user} 的用户数据与收藏列表。",
-    "confirmRebuildAll": "会删除 {home}/data 的全部数据，并完整重建。",
     "rebuildFailed": "重建失败",
     "rebuildEloDone": "已重建 {count} 条 ELO 分数和计数",
     "confirmAbortTask": "会中止当前任务，已完成的数据保留。",
@@ -580,8 +577,6 @@
     "confirmRebuildIndex": "会从本地 JSON 重建全部索引。",
     "rebuildElo": "重建 ELO",
     "confirmRebuildElo": "会清空当前 ELO 分数并从对战历史完整重建。",
-    "trackerCount": "，Tracker 数量：{count}",
-    "irreversible": "，此操作不可恢复。",
     "heading": "危险区",
     "hint": "这些操作会影响大量数据。",
     "cleanOrphansOk": "清理",

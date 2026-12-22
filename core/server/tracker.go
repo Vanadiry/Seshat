@@ -211,44 +211,9 @@ func countTrackerNames(cfg *config.Config, names []string) int {
 	return len(trackerIDsByNames(cfg, names))
 }
 
-// clearContentData 删除内容数据，保留 data/user
-func clearContentData(dd string) {
-	for _, name := range []string{"api", "images", "index"} {
-		if err := os.RemoveAll(filepath.Join(dd, name)); err != nil {
-			log.Error("clear content data failed", "dir", name, "err", err)
-		}
-	}
-}
-
-// forceRefresh 删除全部内容数据后完整重建
-func forceRefresh(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, p *Progress) {
-	log.Info("force refresh: clearing content data")
-	clearContentData(dd)
-	log.Info("force refresh: content data cleared, starting rebuild")
-	refreshAllTrackers(cfg, bg, dd, imgDir, p)
-}
-
 func trackerPhasePlan() []phaseSpec {
 	specs := splitPhaseRanges(0, 95, locales.Get("progress.fetchAnimeData", nil), locales.Get("progress.downloadSubjectImages", nil), locales.Get("progress.downloadCharacterImages", nil), locales.Get("progress.downloadPersonImages", nil))
 	return append(specs, phaseSpec{Name: locales.Get("progress.buildIndex", nil), Start: 95, End: 100})
-}
-
-// refreshAllTrackers 刷新全部 Tracker 列表
-func refreshAllTrackers(cfg *config.Config, bg *bangumi.Client, dd, imgDir string, p *Progress) {
-	allIDs := allTrackerIDs(cfg)
-	p.SetPlan(trackerPhasePlan())
-	p.BeginPhase(1)
-	fetch.SubjectList(allIDs, bg, dd, imgDir, p, cfg.Server.ConcurrencyInfo)
-	if taskCanceled(p) {
-		return
-	}
-	log.Info("all trackers refreshed", "subjects", len(allIDs))
-	fetch.DownloadImages(dd, bg, p, 2, cfg.Server.ConcurrencyImage)
-	if taskCanceled(p) {
-		return
-	}
-	p.BeginPhase(5)
-	buildIndexes(dd, p)
 }
 
 // refreshTrackers 刷新指定 Tracker 列表

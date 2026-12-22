@@ -1056,37 +1056,6 @@ paths:
                 properties:
                   status: { type: string, example: "rebuilding" }
                   task_id: { type: string, example: "ae8687f0" }
-  /api/v0/fetch/deep: # 重建全部
-    post:
-      tags: [拉取]
-      summary: 重建全部
-      description: 清空data目录，重新拉取全部Tracker数据。返回task_id。
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [confirm_clean]
-              properties:
-                confirm_clean:
-                  type: boolean
-                  description: 必须为 `true`，否则返回 400。
-            example: { confirm_clean: true }
-      responses:
-        "200":
-          description: 后台执行
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status: { type: string }
-                  task_id: { type: string, example: "ae8687f0" }
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "409":
-          $ref: "#/components/responses/Conflict"
   /api/v0/task/{task_id}: # 任务状态｜SSE
     get:
       tags: [拉取]

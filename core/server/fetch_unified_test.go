@@ -145,18 +145,6 @@ func TestFetchUnifiedValidatesBeforeTask(t *testing.T) {
 	}
 }
 
-func TestFetchDeepRequiresConfirm(t *testing.T) {
-	cfg := &config.Config{}
-	cfg.Upstream.BaseURL = "http://127.0.0.1:1"
-	dd := t.TempDir()
-	h := handleFetchDeep(cfg, nil, dd, filepath.Join(dd, "images"))
-	w := httptest.NewRecorder()
-	h(w, httptest.NewRequest(http.MethodPost, "/api/v0/fetch/deep", strings.NewReader(`{}`)))
-	if w.Code != http.StatusBadRequest {
-		t.Fatalf("未确认时状态码 = %d", w.Code)
-	}
-}
-
 func TestLegacyFetchWrappers(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("SESHAT_HOME", home)

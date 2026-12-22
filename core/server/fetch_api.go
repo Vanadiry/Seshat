@@ -24,42 +24,6 @@ func handleFetchAll(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) h
 	}
 }
 
-func handleFetchDeep(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		if cfg.Upstream.BaseURL == "" {
-			writeError(w, r, 400, "base_url not configured")
-			return
-		}
-		var req struct {
-			ConfirmClean bool `json:"confirm_clean"`
-		}
-		limitBody(w, r)
-		if !decodeJSON(w, r, &req) {
-			return
-		}
-		if !req.ConfirmClean {
-			writeError(w, r, http.StatusBadRequest, locales.Get("errors.rebuildConfirm", nil))
-			return
-		}
-		if taskLocked() {
-			writeError(w, r, 409, locales.Get("errors.taskRunning", nil))
-			return
-		}
-		p := newProgress(100, "rebuild_all", locales.Get("progress.rebuildAll", nil))
-		go func() {
-			defer p.Finish()
-			defer func() {
-				if r := recover(); r != nil {
-					log.Error("goroutine panic", "panic", r)
-					events.Bus.Error(locales.Get("events.taskPanic", map[string]any{"detail": r}))
-				}
-			}()
-			forceRefresh(cfg, bg.WithContext(p.Context()), dd, imgDir, p)
-		}()
-		writeJSON(w, map[string]any{"status": "deep refresh", "task_id": p.ID})
-	}
-}
-
 func handleFetchTracker(cfg *config.Config, bg *bangumi.Client, dd, imgDir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req struct {

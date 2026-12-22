@@ -75,7 +75,6 @@ Sync Collections to Tracker creates a Tracker named `user.json` from the current
 - Rebuild Index: read local JSON and rebuild the index directory and image index
 - Rebuild ELO: recalculate ratings from local ELO match history
 - Clean Orphaned Data: scan and remove local data not referenced by Trackers or retained entries
-- Rebuild All: delete everything in `data` except `user`, then rebuild completely from Trackers (your ELO data is not deleted)
 
 ### Task Progress
 

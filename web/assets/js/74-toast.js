@@ -37,20 +37,6 @@ async function doUserFetch() {
   if (d.task_id) startProgress(d.task_id);
 }
 
-async function doDeepRebuild() {
-  var res = await fetch(API + "/v0/fetch/deep", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ confirm_clean: true })
-  });
-  var d = await readJSON(res);
-  if (!res.ok || !d) {
-    showError(errText(d, res.status));
-    return;
-  }
-  if (d.task_id) startProgress(d.task_id);
-}
-
 async function doFetchIndex() {
   var res = await fetch(API + "/v0/fetch/index", { method: "POST" });
   var d = await readJSON(res);

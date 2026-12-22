@@ -107,7 +107,6 @@
     "jsonInvalid": "Invalid json",
     "imagesInvalid": "Invalid images",
     "baseURLMissing": "base_url is not configured",
-    "rebuildConfirm": "Rebuilding all requires confirmation",
     "upstreamNotConfigured": "Upstream URL is not configured",
     "keywordEmpty": "Keyword cannot be empty",
     "upstreamSearchFailed": "Upstream search failed",
@@ -220,7 +219,6 @@
     "albumImageFailed": "Album image {kind} #{id} {size}: {detail}"
   },
   "progress": {
-    "rebuildAll": "Rebuild All",
     "fetchUserData": "Fetch User Data",
     "fetchUserInfo": "Fetch User Information",
     "fetchUserAvatar": "Fetch User Avatar",
@@ -315,7 +313,6 @@
   "manage": {
     "importCollDone": "Synced {count} entries to tracker/user.json",
     "confirmUserFetch": "User data and collections for {user} will be fetched.",
-    "confirmRebuildAll": "All data in {home}/data will be deleted and rebuilt.",
     "rebuildFailed": "Rebuild failed",
     "rebuildEloDone": "Rebuilt ELO ratings and counts for {count} entries",
     "confirmAbortTask": "The current task will be aborted; completed data is kept.",
@@ -580,8 +577,6 @@
     "confirmRebuildIndex": "All indexes will be rebuilt from local JSON.",
     "rebuildElo": "Rebuild ELO",
     "confirmRebuildElo": "Current ELO ratings will be cleared and rebuilt from match history.",
-    "trackerCount": ", Trackers: {count}",
-    "irreversible": ". This action cannot be undone.",
     "heading": "Danger Zone",
     "hint": "These actions affect large amounts of data.",
     "cleanOrphansOk": "Clean",

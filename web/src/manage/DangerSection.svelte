@@ -37,12 +37,6 @@
         clearTimeout(orphanTimer);
     });
 
-    function confirmRebuildAllText() {
-        return window.wb.t("manage.confirmRebuildAll", {
-            home: window.SESHAT_HOME || "~/.vSoft/Seshat"
-        });
-    }
-
     function rebuildIndex() {
         window.confirmDialog(
             window.wb.t("danger.confirmRebuildIndex"),
@@ -156,33 +150,6 @@
             window.showError(e && e.message ? e.message : String(e));
         }
     }
-
-    async function rebuildAll() {
-        try {
-            const d = await window.api("/v0/tracker");
-            let msg = confirmRebuildAllText().replace(/。$/, "");
-            if (d && typeof d.total === "number") {
-                msg += window.wb.t("danger.trackerCount", { count: d.total });
-            }
-            msg += window.wb.t("danger.irreversible");
-            window.confirmDialog(msg, window.doDeepRebuild, {
-                title: window.wb.t("progress.rebuildAll"),
-                okText: window.wb.t("progress.rebuildAll"),
-                danger: true
-            });
-        } catch (_) {
-            window.confirmDialog(
-                confirmRebuildAllText().replace(/[.。]$/, "") +
-                    window.wb.t("danger.irreversible"),
-                window.doDeepRebuild,
-                {
-                    title: window.wb.t("progress.rebuildAll"),
-                    okText: window.wb.t("progress.rebuildAll"),
-                    danger: true
-                }
-            );
-        }
-    }
 </script>
 
 <section class="mb-8">
@@ -213,10 +180,6 @@
                 onConfirm={cleanOrphans}
             />
         {/if}
-        <DangerButton
-            label={window.wb.t("progress.rebuildAll")}
-            onConfirm={rebuildAll}
-        />
     </div>
 </section>
 

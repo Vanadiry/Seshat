@@ -113,7 +113,7 @@ data/index/*.json
 
 `info.json`、`characters.json`、`persons.json`、`episodes.json`、`subjects.json` 任一失败或写入失败，整个条目失败，不进入 `_seshat.json`。`fetch/gap` 检查核心文件，缺失时重拉。
 
-图片只补缺失的尺寸。“重建全部”删除 `data/api`、`data/images`、`data/index`，保留 `data/user`。
+图片只补缺失的尺寸。
 
 ## 本地搜索
 
