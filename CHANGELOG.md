@@ -1,5 +1,26 @@
 # Changelog
 
+## [v3.0.0] - 2026-12-22
+
+### Added
+
+- 新增对角色和人物的相册拉取、展示、导出
+- 新增 Next API 相关配置项
+- 新增孤立数据清理
+- 新增中英文多语言界面
+- 新增主题色配置
+- 新增 Bangumi 评分上传脚本 `scripts/upload-ratings.py`
+
+### Changed
+
+- 首页海报墙优先展示用户 Bangumi 评分
+- ELO 对战历史改为格式化 JSON 保存
+- 前端迁移到 web-base，桌面端接入 vDesktop
+
+### Fixed
+
+- 许多前端显示瑕疵
+
 ## [v2.0.2] - 2026-11-14
 
 ### Changed
