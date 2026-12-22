@@ -506,3 +506,50 @@ a:hover > .icon-svg-muted,
 a:focus-visible > .icon-svg-muted {
   opacity: 0.95;
 }
+
+/* 统计占用空间块点击固定 tooltip 时不要焦点外框 */
+.stats-storage-tile:focus,
+.stats-storage-tile:focus-visible {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 占用空间 tooltip 内的文本不可选中 */
+.stats-storage-tip,
+.stats-storage-tip * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.stats-footer-outer {
+  position: relative;
+}
+
+.stats-footer-line {
+  display: none;
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  width: 1px;
+  background: var(--wb-border-subtle);
+  pointer-events: none;
+}
+
+@media (min-width: 860px) {
+  .stats-footer-row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-left: var(--footer-gap, 0px);
+    padding-right: var(--footer-gap, 0px);
+  }
+  .stats-footer-line {
+    display: block;
+  }
+  .stats-footer-line-1 {
+    left: var(--footer-line-1, 0px);
+  }
+  .stats-footer-line-2 {
+    left: var(--footer-line-2, 0px);
+  }
+}
