@@ -80,6 +80,9 @@ func TestBuildContentStats(t *testing.T) {
 		c.Subjects.Images.BySize.Large != 1 || c.Subjects.Images.BySize.Grid != 2 || c.Subjects.Images.BySize.Small != 1 {
 		t.Fatalf("subject images = %+v", c.Subjects.Images)
 	}
+	if c.Subjects.Images.BySizeBytes.Large <= 0 || c.Subjects.Images.BySizeBytes.Grid <= 0 || c.Subjects.Images.BySizeBytes.Small <= 0 {
+		t.Fatalf("subject image size bytes = %+v", c.Subjects.Images.BySizeBytes)
+	}
 	if c.Subjects.Albums != nil {
 		t.Fatal("subject 不应有相册统计")
 	}
@@ -94,6 +97,9 @@ func TestBuildContentStats(t *testing.T) {
 		c.Characters.Albums.Photos.IDs != 2 || c.Characters.Albums.Photos.Files != 3 ||
 		c.Characters.Albums.Photos.BySize.Large != 2 || c.Characters.Albums.Photos.BySize.Grid != 1 {
 		t.Fatalf("character albums = %+v", c.Characters.Albums)
+	}
+	if c.Characters.Albums.Photos.BySizeBytes.Large <= 0 || c.Characters.Albums.Photos.BySizeBytes.Grid <= 0 {
+		t.Fatalf("character album size bytes = %+v", c.Characters.Albums.Photos.BySizeBytes)
 	}
 
 	if c.Persons.Count != 1 || c.Persons.Relations != 1 {

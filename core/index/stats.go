@@ -21,10 +21,18 @@ type StatsBySize struct {
 	Small int `json:"small"`
 }
 
+type StatsSizeBytes struct {
+	Large int64 `json:"large"`
+	Grid  int64 `json:"grid"`
+	Small int64 `json:"small"`
+}
+
 type StatsImages struct {
-	IDs    int         `json:"ids"`
-	Files  int         `json:"files"`
-	BySize StatsBySize `json:"by_size"`
+	IDs          int            `json:"ids"`
+	Files        int            `json:"files"`
+	BySize       StatsBySize    `json:"by_size"`
+	BySizeBytes  StatsSizeBytes `json:"by_size_bytes"`
+	StorageBytes int64          `json:"storage_bytes"`
 }
 
 type StatsAlbums struct {
@@ -33,12 +41,13 @@ type StatsAlbums struct {
 }
 
 type StatsDomain struct {
-	Count        int          `json:"count"`
-	Relations    int          `json:"relations"`
-	Images       StatsImages  `json:"images"`
-	Albums       *StatsAlbums `json:"albums,omitempty"`
-	StorageBytes int64        `json:"storage_bytes"`
-	Storage      string       `json:"storage"`
+	Count            int          `json:"count"`
+	Relations        int          `json:"relations"`
+	Images           StatsImages  `json:"images"`
+	Albums           *StatsAlbums `json:"albums,omitempty"`
+	JSONStorageBytes int64        `json:"json_storage_bytes"`
+	StorageBytes     int64        `json:"storage_bytes"`
+	Storage          string       `json:"storage"`
 }
 
 type ContentStats struct {
@@ -70,27 +79,30 @@ func BuildContentStats(dd string) ContentStats {
 		Version:     StatsVersion,
 		GeneratedAt: time.Now().Format(time.RFC3339),
 		Subjects: StatsDomain{
-			Count:        subjCount,
-			Relations:    subjRel,
-			Images:       subjImages,
-			StorageBytes: subjStorage,
-			Storage:      formatStorageSize(subjStorage),
+			Count:            subjCount,
+			Relations:        subjRel,
+			Images:           subjImages,
+			JSONStorageBytes: subjJSONBytes,
+			StorageBytes:     subjStorage,
+			Storage:          formatStorageSize(subjStorage),
 		},
 		Characters: StatsDomain{
-			Count:        charCount,
-			Relations:    charRel,
-			Images:       charImages,
-			Albums:       &charAlbums,
-			StorageBytes: charStorage,
-			Storage:      formatStorageSize(charStorage),
+			Count:            charCount,
+			Relations:        charRel,
+			Images:           charImages,
+			Albums:           &charAlbums,
+			JSONStorageBytes: charJSONBytes,
+			StorageBytes:     charStorage,
+			Storage:          formatStorageSize(charStorage),
 		},
 		Persons: StatsDomain{
-			Count:        persCount,
-			Relations:    persRel,
-			Images:       persImages,
-			Albums:       &persAlbums,
-			StorageBytes: persStorage,
-			Storage:      formatStorageSize(persStorage),
+			Count:            persCount,
+			Relations:        persRel,
+			Images:           persImages,
+			Albums:           &persAlbums,
+			JSONStorageBytes: persJSONBytes,
+			StorageBytes:     persStorage,
+			Storage:          formatStorageSize(persStorage),
 		},
 	}
 }
@@ -191,6 +203,7 @@ func scanImageStats(dd, kind string) (StatsImages, int64) {
 	}
 	seen := map[int]*sizes{}
 	var storageBytes int64
+	var sizeBytes StatsSizeBytes
 	for _, size := range []string{"large", "grid", "small"} {
 		dir := filepath.Join(dd, "images", kind+"s_"+size)
 		buckets, err := os.ReadDir(dir)
@@ -211,6 +224,14 @@ func scanImageStats(dd, kind string) (StatsImages, int64) {
 				}
 				if info, err := f.Info(); err == nil {
 					storageBytes += info.Size()
+					switch size {
+					case "large":
+						sizeBytes.Large += info.Size()
+					case "grid":
+						sizeBytes.Grid += info.Size()
+					case "small":
+						sizeBytes.Small += info.Size()
+					}
 				}
 				if filepath.Ext(f.Name()) != ".jpg" {
 					continue
@@ -254,12 +275,15 @@ func scanImageStats(dd, kind string) (StatsImages, int64) {
 			out.Files++
 		}
 	}
+	out.BySizeBytes = sizeBytes
+	out.StorageBytes = storageBytes
 	return out, storageBytes
 }
 
 func scanAlbumStats(dd, kind string) (StatsAlbums, int64) {
 	var out StatsAlbums
 	var storageBytes int64
+	var sizeBytes StatsSizeBytes
 	root := photos.KindDir(dd, kind)
 	buckets, err := os.ReadDir(root)
 	if err != nil {
@@ -290,8 +314,10 @@ func scanAlbumStats(dd, kind string) (StatsAlbums, int64) {
 				if !f.Type().IsRegular() {
 					continue
 				}
+				var fileSize int64
 				if info, err := f.Info(); err == nil {
-					storageBytes += info.Size()
+					fileSize = info.Size()
+					storageBytes += fileSize
 				}
 				photoID, size, ok := photos.ParseFileName(f.Name())
 				if !ok {
@@ -302,8 +328,10 @@ func scanAlbumStats(dd, kind string) (StatsAlbums, int64) {
 				switch size {
 				case photos.SizeLarge:
 					out.Photos.BySize.Large++
+					sizeBytes.Large += fileSize
 				case photos.SizeGrid:
 					out.Photos.BySize.Grid++
+					sizeBytes.Grid += fileSize
 				}
 			}
 			if len(photoIDs) > 0 {
@@ -312,5 +340,7 @@ func scanAlbumStats(dd, kind string) (StatsAlbums, int64) {
 			}
 		}
 	}
+	out.Photos.BySizeBytes = sizeBytes
+	out.Photos.StorageBytes = storageBytes
 	return out, storageBytes
 }
