@@ -8,7 +8,8 @@
 
 ## 对接 Seshat
 
-[docs/api/openapi.yaml](/docs/api/openapi.yaml) 与 [docs/api/design.md](/docs/api/design.md) 面向对接 Seshat 的开发者。
+[docs/api/openapi.yaml](/docs/api/openapi.yaml) 与 [docs/api/design.md](/docs/api/design.md) 面向对接 Seshat 的开发者。  
+对于和“番组计划”相同返回值的 Seshat API，均在 [docs/api/openapi.yaml](/docs/api/openapi.yaml) 标注了“兼容”。
 
 ## 构建
 

@@ -51,10 +51,10 @@ paths:
               schema:
                 type: object
                 additionalProperties: { type: integer }
-  /api/v0/subjects/{id}: # 条目详情
+  /api/v0/subjects/{id}: # 条目详情（兼容）
     get:
       tags: [条目]
-      summary: 条目详情
+      summary: 条目详情（兼容）
       operationId: getSubject
       parameters:
         - name: id
@@ -71,10 +71,10 @@ paths:
                 $ref: "#/components/schemas/Subject"
         "404":
           $ref: "#/components/responses/NotFound"
-  /api/v0/subjects/{id}/image: # 条目图像
+  /api/v0/subjects/{id}/image: # 条目图像（兼容）
     get:
       tags: [条目]
-      summary: 条目图像
+      summary: 条目图像（兼容）
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - {
@@ -85,10 +85,10 @@ paths:
       responses:
         "200": { description: 图像文件 }
         "404": { description: 图片不存在 }
-  /api/v0/subjects/{id}/characters: # 条目关联的角色
+  /api/v0/subjects/{id}/characters: # 条目关联的角色（兼容）
     get:
       tags: [条目]
-      summary: 条目关联的角色
+      summary: 条目关联的角色（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -100,10 +100,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/RelatedCharacter"
-  /api/v0/subjects/{id}/persons: # 条目关联的人物
+  /api/v0/subjects/{id}/persons: # 条目关联的人物（兼容）
     get:
       tags: [条目]
-      summary: 条目关联的人物
+      summary: 条目关联的人物（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -115,10 +115,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/RelatedPerson"
-  /api/v0/subjects/{id}/subjects: # 条目关联的条目
+  /api/v0/subjects/{id}/subjects: # 条目关联的条目（兼容）
     get:
       tags: [条目]
-      summary: 条目关联的条目
+      summary: 条目关联的条目（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -130,10 +130,10 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/SubjectRelation"
-  /api/v0/search/subjects: # 搜索条目
+  /api/v0/search/subjects: # 搜索条目（兼容）
     post:
       tags: [条目]
-      summary: 搜索条目
+      summary: 搜索条目（兼容）
       requestBody:
         content:
           application/json:
@@ -149,10 +149,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Paged_SearchItem"
-  /api/v0/episodes: # 条目关联的剧集
+  /api/v0/episodes: # 条目关联的剧集（兼容）
     get:
       tags: [条目]
-      summary: 条目关联的剧集列表
+      summary: 条目关联的剧集列表（兼容）
       parameters:
         - {
             name: subject_id,
@@ -216,10 +216,10 @@ paths:
               schema:
                 type: object
                 additionalProperties: { type: integer }
-  /api/v0/characters/{id}: # 角色详情
+  /api/v0/characters/{id}: # 角色详情（兼容）
     get:
       tags: [角色]
-      summary: 角色详情
+      summary: 角色详情（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -229,10 +229,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Character"
-  /api/v0/characters/{id}/image: # 角色图像
+  /api/v0/characters/{id}/image: # 角色图像（兼容）
     get:
       tags: [角色]
-      summary: 角色图像
+      summary: 角色图像（兼容）
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - {
@@ -243,10 +243,10 @@ paths:
       responses:
         "200": { description: 图片文件 }
         "404": { description: 图片不存在 }
-  /api/p1/characters/{id}/photos: # 角色相册
+  /api/p1/characters/{id}/photos: # 角色相册（兼容）
     get:
       tags: [相册]
-      summary: 角色相册
+      summary: 角色相册（兼容）
       operationId: getCharacterPhotos
       description: 返回角色相册中有本地图片的照片列表，带标题、出处或评论、剧透标记和图片地址。没有相册或没有图片时返回 404。
       parameters:
@@ -260,10 +260,10 @@ paths:
                 $ref: "#/components/schemas/PhotoAlbum"
         "404":
           $ref: "#/components/responses/NotFound"
-  /api/p1/characters/{id}/photos/{photoID}: # 角色相册照片
+  /api/p1/characters/{id}/photos/{photoID}: # 角色相册照片（兼容）
     get:
       tags: [相册]
-      summary: 角色相册照片
+      summary: 角色相册照片（兼容）
       operationId: getCharacterPhoto
       description: 返回角色相册中的单张照片。
       parameters:
@@ -300,10 +300,10 @@ paths:
       responses:
         "200": { description: 图片文件 }
         "404": { description: 图片不存在 }
-  /api/v0/characters/{id}/persons: # 角色关联的人物
+  /api/v0/characters/{id}/persons: # 角色关联的人物（兼容）
     get:
       tags: [角色]
-      summary: 角色关联的人物
+      summary: 角色关联的人物（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -321,10 +321,10 @@ paths:
                     id: { type: integer }
                     subject_id: { type: integer }
                     subject_name: { type: string }
-  /api/v0/characters/{id}/subjects: # 角色关联的条目
+  /api/v0/characters/{id}/subjects: # 角色关联的条目（兼容）
     get:
       tags: [角色]
-      summary: 角色关联的条目
+      summary: 角色关联的条目（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -341,10 +341,10 @@ paths:
                     name: { type: string, example: "CLANNAD" }
                     name_cn: { type: string }
                     id: { type: integer }
-  /api/v0/search/characters: # 搜索角色
+  /api/v0/search/characters: # 搜索角色（兼容）
     post:
       tags: [角色]
-      summary: 搜索角色
+      summary: 搜索角色（兼容）
       requestBody:
         content:
           application/json:
@@ -385,10 +385,10 @@ paths:
               schema:
                 type: object
                 additionalProperties: { type: integer }
-  /api/v0/persons/{id}: # 人物详情
+  /api/v0/persons/{id}: # 人物详情（兼容）
     get:
       tags: [人物]
-      summary: 人物详情
+      summary: 人物详情（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -398,10 +398,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Person"
-  /api/v0/persons/{id}/image: # 人物图像
+  /api/v0/persons/{id}/image: # 人物图像（兼容）
     get:
       tags: [人物]
-      summary: 人物图像
+      summary: 人物图像（兼容）
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer } }
         - {
@@ -412,10 +412,10 @@ paths:
       responses:
         "200": { description: 图片文件 }
         "404": { description: 图片不存在 }
-  /api/p1/persons/{id}/photos: # 人物相册
+  /api/p1/persons/{id}/photos: # 人物相册（兼容）
     get:
       tags: [相册]
-      summary: 人物相册
+      summary: 人物相册（兼容）
       operationId: getPersonPhotos
       description: 返回人物相册中有本地图片的照片列表，带标题、出处或评论、剧透标记和图片地址。没有相册或没有图片时返回 404。
       parameters:
@@ -429,10 +429,10 @@ paths:
                 $ref: "#/components/schemas/PhotoAlbum"
         "404":
           $ref: "#/components/responses/NotFound"
-  /api/p1/persons/{id}/photos/{photoID}: # 人物相册照片
+  /api/p1/persons/{id}/photos/{photoID}: # 人物相册照片（兼容）
     get:
       tags: [相册]
-      summary: 人物相册照片
+      summary: 人物相册照片（兼容）
       operationId: getPersonPhoto
       description: 返回人物相册中的单张照片。
       parameters:
@@ -469,10 +469,10 @@ paths:
       responses:
         "200": { description: 图片文件 }
         "404": { description: 图片不存在 }
-  /api/v0/persons/{id}/characters: # 人物关联的角色
+  /api/v0/persons/{id}/characters: # 人物关联的角色（兼容）
     get:
       tags: [人物]
-      summary: 人物关联的角色
+      summary: 人物关联的角色（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -490,10 +490,10 @@ paths:
                     id: { type: integer }
                     subject_id: { type: integer }
                     subject_name: { type: string }
-  /api/v0/persons/{id}/subjects: # 人物关联的条目
+  /api/v0/persons/{id}/subjects: # 人物关联的条目（兼容）
     get:
       tags: [人物]
-      summary: 人物关联的条目
+      summary: 人物关联的条目（兼容）
       parameters:
         [{ name: id, in: path, required: true, schema: { type: integer } }]
       responses:
@@ -510,10 +510,10 @@ paths:
                     name: { type: string, example: "CLANNAD" }
                     name_cn: { type: string }
                     id: { type: integer }
-  /api/v0/search/persons: # 搜索人物
+  /api/v0/search/persons: # 搜索人物（兼容）
     post:
       tags: [人物]
-      summary: 搜索人物
+      summary: 搜索人物（兼容）
       requestBody:
         content:
           application/json:
@@ -529,10 +529,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/Paged_SearchItem"
   # 用户
-  /api/v0/users/{username}: # 用户信息
+  /api/v0/users/{username}: # 用户信息（兼容）
     get:
       tags: [用户]
-      summary: 用户信息
+      summary: 用户信息（兼容）
       parameters:
         - {
             name: username,
@@ -550,10 +550,10 @@ paths:
                 $ref: "#/components/schemas/User"
         "404":
           $ref: "#/components/responses/NotFound"
-  /api/v0/users/{username}/collections: # 用户收藏
+  /api/v0/users/{username}/collections: # 用户收藏（兼容）
     get:
       tags: [用户]
-      summary: 用户收藏
+      summary: 用户收藏（兼容）
       parameters:
         - {
             name: username,
@@ -600,10 +600,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
-  /api/v0/users/{username}/avatar: # 用户头像
+  /api/v0/users/{username}/avatar: # 用户头像（兼容）
     get:
       tags: [用户]
-      summary: 用户头像
+      summary: 用户头像（兼容）
       parameters:
         - {
             name: username,
@@ -1393,7 +1393,7 @@ paths:
                 type: object
                 properties:
                   name: { type: string, example: "Seshat" }
-                  version: { type: string, example: "2.0.2" }
+                  version: { type: string, example: "3.0.0" }
                   license: { type: string, example: "AGPL-3.0" }
                   repository:
                     {
