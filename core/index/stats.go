@@ -2,6 +2,7 @@ package index
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -32,10 +33,12 @@ type StatsAlbums struct {
 }
 
 type StatsDomain struct {
-	Count     int          `json:"count"`
-	Relations int          `json:"relations"`
-	Images    StatsImages  `json:"images"`
-	Albums    *StatsAlbums `json:"albums,omitempty"`
+	Count        int          `json:"count"`
+	Relations    int          `json:"relations"`
+	Images       StatsImages  `json:"images"`
+	Albums       *StatsAlbums `json:"albums,omitempty"`
+	StorageBytes int64        `json:"storage_bytes"`
+	Storage      string       `json:"storage"`
 }
 
 type ContentStats struct {
@@ -48,41 +51,67 @@ type ContentStats struct {
 
 // BuildContentStats 扫描 data/api、data/images、data/photos 生成本地内容统计
 func BuildContentStats(dd string) ContentStats {
-	subjCount, subjRel := scanDomainStats(dd, "subjects")
-	charCount, charRel := scanDomainStats(dd, "characters")
-	persCount, persRel := scanDomainStats(dd, "persons")
+	subjCount, subjRel, subjJSONBytes := scanDomainStats(dd, "subjects")
+	charCount, charRel, charJSONBytes := scanDomainStats(dd, "characters")
+	persCount, persRel, persJSONBytes := scanDomainStats(dd, "persons")
 
-	charAlbums := scanAlbumStats(dd, photos.KindCharacter)
-	persAlbums := scanAlbumStats(dd, photos.KindPerson)
+	subjImages, subjImageBytes := scanImageStats(dd, "subject")
+	charImages, charImageBytes := scanImageStats(dd, "character")
+	persImages, persImageBytes := scanImageStats(dd, "person")
+
+	charAlbums, charAlbumBytes := scanAlbumStats(dd, photos.KindCharacter)
+	persAlbums, persAlbumBytes := scanAlbumStats(dd, photos.KindPerson)
+
+	subjStorage := subjJSONBytes + subjImageBytes
+	charStorage := charJSONBytes + charImageBytes + charAlbumBytes
+	persStorage := persJSONBytes + persImageBytes + persAlbumBytes
 
 	return ContentStats{
 		Version:     StatsVersion,
 		GeneratedAt: time.Now().Format(time.RFC3339),
 		Subjects: StatsDomain{
-			Count:     subjCount,
-			Relations: subjRel,
-			Images:    scanImageStats(dd, "subject"),
+			Count:        subjCount,
+			Relations:    subjRel,
+			Images:       subjImages,
+			StorageBytes: subjStorage,
+			Storage:      formatStorageSize(subjStorage),
 		},
 		Characters: StatsDomain{
-			Count:     charCount,
-			Relations: charRel,
-			Images:    scanImageStats(dd, "character"),
-			Albums:    &charAlbums,
+			Count:        charCount,
+			Relations:    charRel,
+			Images:       charImages,
+			Albums:       &charAlbums,
+			StorageBytes: charStorage,
+			Storage:      formatStorageSize(charStorage),
 		},
 		Persons: StatsDomain{
-			Count:     persCount,
-			Relations: persRel,
-			Images:    scanImageStats(dd, "person"),
-			Albums:    &persAlbums,
+			Count:        persCount,
+			Relations:    persRel,
+			Images:       persImages,
+			Albums:       &persAlbums,
+			StorageBytes: persStorage,
+			Storage:      formatStorageSize(persStorage),
 		},
 	}
 }
 
-func scanDomainStats(dd, domain string) (count, relations int) {
+func formatStorageSize(bytes int64) string {
+	if bytes <= 0 {
+		return "0 MB"
+	}
+	const mb = 1000 * 1000
+	const gb = 1000 * 1000 * 1000
+	if bytes >= gb {
+		return fmt.Sprintf("%.2f GB", float64(bytes)/float64(gb))
+	}
+	return fmt.Sprintf("%.2f MB", float64(bytes)/float64(mb))
+}
+
+func scanDomainStats(dd, domain string) (count, relations int, storageBytes int64) {
 	base := filepath.Join(store.Dir(dd), domain)
 	buckets, err := os.ReadDir(base)
 	if err != nil {
-		return 0, 0
+		return 0, 0, 0
 	}
 	for _, bucket := range buckets {
 		if !bucket.IsDir() {
@@ -106,7 +135,13 @@ func scanDomainStats(dd, domain string) (count, relations int) {
 			}
 			hasInfo := false
 			for _, f := range files {
-				if f.IsDir() || filepath.Ext(f.Name()) != ".json" {
+				if f.IsDir() {
+					continue
+				}
+				if info, err := f.Info(); err == nil && info.Mode().IsRegular() {
+					storageBytes += info.Size()
+				}
+				if filepath.Ext(f.Name()) != ".json" {
 					continue
 				}
 				path := filepath.Join(dir, f.Name())
@@ -131,7 +166,7 @@ func scanDomainStats(dd, domain string) (count, relations int) {
 			}
 		}
 	}
-	return count, relations
+	return count, relations, storageBytes
 }
 
 func countJSONRecords(path string) int {
@@ -150,11 +185,12 @@ func countJSONRecords(path string) int {
 	return 1
 }
 
-func scanImageStats(dd, kind string) StatsImages {
+func scanImageStats(dd, kind string) (StatsImages, int64) {
 	type sizes struct {
 		large, grid, small bool
 	}
 	seen := map[int]*sizes{}
+	var storageBytes int64
 	for _, size := range []string{"large", "grid", "small"} {
 		dir := filepath.Join(dd, "images", kind+"s_"+size)
 		buckets, err := os.ReadDir(dir)
@@ -170,7 +206,13 @@ func scanImageStats(dd, kind string) StatsImages {
 				continue
 			}
 			for _, f := range files {
-				if !f.Type().IsRegular() || filepath.Ext(f.Name()) != ".jpg" {
+				if !f.Type().IsRegular() {
+					continue
+				}
+				if info, err := f.Info(); err == nil {
+					storageBytes += info.Size()
+				}
+				if filepath.Ext(f.Name()) != ".jpg" {
 					continue
 				}
 				id, err := strconv.Atoi(strings.TrimSuffix(f.Name(), ".jpg"))
@@ -212,15 +254,16 @@ func scanImageStats(dd, kind string) StatsImages {
 			out.Files++
 		}
 	}
-	return out
+	return out, storageBytes
 }
 
-func scanAlbumStats(dd, kind string) StatsAlbums {
+func scanAlbumStats(dd, kind string) (StatsAlbums, int64) {
 	var out StatsAlbums
+	var storageBytes int64
 	root := photos.KindDir(dd, kind)
 	buckets, err := os.ReadDir(root)
 	if err != nil {
-		return out
+		return out, 0
 	}
 	for _, bucket := range buckets {
 		if !bucket.IsDir() {
@@ -247,6 +290,9 @@ func scanAlbumStats(dd, kind string) StatsAlbums {
 				if !f.Type().IsRegular() {
 					continue
 				}
+				if info, err := f.Info(); err == nil {
+					storageBytes += info.Size()
+				}
 				photoID, size, ok := photos.ParseFileName(f.Name())
 				if !ok {
 					continue
@@ -266,5 +312,5 @@ func scanAlbumStats(dd, kind string) StatsAlbums {
 			}
 		}
 	}
-	return out
+	return out, storageBytes
 }

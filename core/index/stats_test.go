@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/vanadiry/seshat/core/photos"
@@ -109,6 +110,13 @@ func TestBuildContentStats(t *testing.T) {
 	if c.Version != StatsVersion || c.GeneratedAt == "" {
 		t.Fatalf("version/time 不对: %+v", c)
 	}
+	for name, d := range map[string]StatsDomain{
+		"subjects": c.Subjects, "characters": c.Characters, "persons": c.Persons,
+	} {
+		if d.StorageBytes <= 0 || !strings.HasSuffix(d.Storage, " MB") {
+			t.Fatalf("%s 空间统计不对: bytes=%d storage=%q", name, d.StorageBytes, d.Storage)
+		}
+	}
 
 	raw, err := json.Marshal(c)
 	if err != nil || len(raw) == 0 {
@@ -123,5 +131,23 @@ func TestBuildContentStatsEmpty(t *testing.T) {
 	}
 	if c.Characters.Albums == nil || c.Characters.Albums.Count != 0 {
 		t.Fatalf("空角色相册统计不对: %+v", c.Characters.Albums)
+	}
+}
+
+func TestFormatStorageSize(t *testing.T) {
+	cases := []struct {
+		bytes int64
+		want  string
+	}{
+		{0, "0 MB"},
+		{1_500_000, "1.50 MB"},
+		{123_456_789, "123.46 MB"},
+		{1_000_000_000, "1.00 GB"},
+		{2_340_000_000, "2.34 GB"},
+	}
+	for _, c := range cases {
+		if got := formatStorageSize(c.bytes); got != c.want {
+			t.Errorf("formatStorageSize(%d) = %q, want %q", c.bytes, got, c.want)
+		}
 	}
 }
