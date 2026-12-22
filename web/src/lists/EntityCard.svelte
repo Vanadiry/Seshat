@@ -22,11 +22,11 @@
                 alt=""
                 src={window.img(kind, item.id, "grid")}
                 loading="lazy"
-                use:imgFallback={{
+                {@attach imgFallback({
                     kind: kind,
                     id: item.id,
                     size: "grid"
-                }}
+                })}
             />
         </span>
         <div class="wb-card-main">

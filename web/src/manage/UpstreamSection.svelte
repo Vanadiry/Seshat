@@ -148,14 +148,19 @@
             class="thin-scroll flex flex-col gap-1.5 mt-2 max-h-80 overflow-y-auto pr-1"
         >
             {#each items as item}
-                {@const primary =
+                {const primary = $derived(
                     window.primaryName(item.name, item.name_cn) ||
-                    "ID " + item.id}
-                {@const secondary = window.subName(item.name, item.name_cn)}
-                {@const meta = ["ID " + item.id]
-                    .concat(item.date ? [year(item.date)] : [])
-                    .concat(item.platform ? [item.platform] : [])
-                    .join("，")}
+                        "ID " + item.id
+                )}
+                {const secondary = $derived(
+                    window.subName(item.name, item.name_cn)
+                )}
+                {const meta = $derived(
+                    ["ID " + item.id]
+                        .concat(item.date ? [year(item.date)] : [])
+                        .concat(item.platform ? [item.platform] : [])
+                        .join("，")
+                )}
                 <div
                     class="wb-card wb-card-row wb-card-bordered {flashId ===
                     item.id

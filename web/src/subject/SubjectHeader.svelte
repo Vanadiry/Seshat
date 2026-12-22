@@ -194,7 +194,7 @@
 
 {#snippet tabItems(withId)}
     {#each tabs as [key, label]}
-        {@const count = $subjectState.counts[key] || 0}
+        {const count = $derived($subjectState.counts[key] || 0)}
         <a
             href={"?id=" + $subjectState.sid + "&tab=" + key}
             id={withId ? "tab-" + key : undefined}
@@ -210,8 +210,8 @@
 {/snippet}
 
 {#if $subjectState.subject}
-    {@const subject = $subjectState.subject}
-    {@const sub = window.subName(subject.name, subject.name_cn)}
+    {const subject = $derived($subjectState.subject)}
+    {const sub = $derived(window.subName(subject.name, subject.name_cn))}
     <div class="relative">
         <div class="wb-topbar-inner">
             <a

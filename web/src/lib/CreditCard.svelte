@@ -34,11 +34,11 @@
             <img
                 alt=""
                 src={window.img("subject", subjectId, "grid")}
-                use:imgFallback={{
+                {@attach imgFallback({
                     kind: "subject",
                     id: subjectId,
                     size: "grid"
-                }}
+                })}
                 class="w-full h-full object-cover"
             />
             <span
@@ -97,11 +97,11 @@
                     <img
                         alt=""
                         src={window.img(creditKind, creditId, "grid")}
-                        use:imgFallback={{
+                        {@attach imgFallback({
                             kind: creditKind,
                             id: creditId,
                             size: "grid"
-                        }}
+                        })}
                     />
                     <span
                         aria-hidden="true"

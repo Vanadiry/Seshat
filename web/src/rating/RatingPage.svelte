@@ -187,10 +187,11 @@
 </script>
 
 {#snippet sideCard(id, label)}
-    {@const entry = names[id]}
-    {@const name =
-        entry === undefined ? "" : entry && entry.name ? entry.name : ""}
-    {@const nameCN = entry && entry.name_cn ? entry.name_cn : ""}
+    {const entry = $derived(names[id])}
+    {const name = $derived(
+        entry === undefined ? "" : entry && entry.name ? entry.name : ""
+    )}
+    {const nameCN = $derived(entry && entry.name_cn ? entry.name_cn : "")}
     <a
         href={"/subject?id=" + id}
         class="wb-hover-highlight flex min-w-0 items-center gap-3 overflow-hidden rounded-control py-1 px-3 no-underline md:self-stretch md:px-2 {label ===
@@ -207,7 +208,7 @@
             <img
                 alt=""
                 src={window.img("subject", id, "grid")}
-                use:imgFallback={{ kind: "subject", id: id, size: "grid" }}
+                {@attach imgFallback({ kind: "subject", id: id, size: "grid" })}
             />
         </span>
         <div class="wb-card-main">
@@ -260,25 +261,27 @@
         {:else}
             <div
                 id="pk-area"
-                class="flex gap-2 mb-6 transition-opacity duration-150 {switching
-                    ? 'opacity-0'
-                    : refreshing
-                      ? 'opacity-60'
-                      : ''}"
-                class:pk-picked={pkState !== "idle"}
+                class={[
+                    "flex gap-2 mb-6 transition-opacity duration-150",
+                    switching ? "opacity-0" : refreshing ? "opacity-60" : "",
+                    { "pk-picked": pkState !== "idle" }
+                ]}
                 style="min-height: 240px"
             >
                 {#each ["left", "right"] as side, i (pair[i].id + ":" + side)}
-                    {@const item = pair[i]}
-                    {@const winner = pkState === side}
-                    {@const loser = pkState !== "idle" && pkState !== side}
+                    {const item = $derived(pair[i])}
+                    {const winner = $derived(pkState === side)}
+                    {const loser = $derived(
+                        pkState !== "idle" && pkState !== side
+                    )}
                     <div
                         id={"pk-" + side}
-                        class="wb-card wb-card-bordered flex-1 min-w-0 flex flex-col items-center justify-center cursor-pointer relative h-[298px] {narrow &&
-                        winner
-                            ? 'pk-glow'
-                            : ''} {narrow && loser ? 'pk-loser' : ''}"
-                        class:shrunk={!narrow && loser}
+                        class={[
+                            "wb-card wb-card-bordered flex-1 min-w-0 flex flex-col items-center justify-center cursor-pointer relative h-[298px]",
+                            narrow && winner && "pk-glow",
+                            narrow && loser && "pk-loser",
+                            { shrunk: !narrow && loser }
+                        ]}
                         style="--wb-card-bg:var(--wb-surface);{narrow
                             ? ''
                             : 'flex: ' +
@@ -308,11 +311,11 @@
                                 alt=""
                                 id={"pk-" + side + "-img-el"}
                                 src={window.img("subject", item.id, "medium")}
-                                use:imgFallback={{
+                                {@attach imgFallback({
                                     kind: "subject",
                                     id: item.id,
                                     size: "grid"
-                                }}
+                                })}
                                 class="w-full h-full object-cover"
                             />
                             <Badge
@@ -338,8 +341,10 @@
                         {/if}
                         <div
                             id={"pk-" + side + "-confirm"}
-                            class="confirm-bar absolute top-0 left-0 right-0 h-[40%] flex items-start justify-center"
-                            class:show={winner}
+                            class={[
+                                "confirm-bar absolute top-0 left-0 right-0 h-[40%] flex items-start justify-center",
+                                { show: winner }
+                            ]}
                         >
                             <span class="text-pink font-semibold text-sm">
                                 {narrow

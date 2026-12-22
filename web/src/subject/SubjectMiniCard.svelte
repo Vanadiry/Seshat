@@ -33,7 +33,7 @@
         <img
             alt=""
             src={window.img(kind, id, "small")}
-            use:imgFallback={{ kind: kind, id: id, size: "small" }}
+            {@attach imgFallback({ kind: kind, id: id, size: "small" })}
             class="w-full h-full {imgClass}"
         />
         {#if relation}

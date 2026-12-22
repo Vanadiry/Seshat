@@ -57,11 +57,11 @@
         <img
             alt=""
             src={window.img("subject", it.id, "grid")}
-            use:imgFallback={{
+            {@attach imgFallback({
                 kind: "subject",
                 id: it.id,
                 size: "grid"
-            }}
+            })}
         />
     </span>
     <div class="wb-card-main">

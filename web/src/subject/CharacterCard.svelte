@@ -36,11 +36,11 @@
             <img
                 alt=""
                 src={window.img("character", c.id, "small")}
-                use:imgFallback={{
+                {@attach imgFallback({
                     kind: "character",
                     id: c.id,
                     size: "small"
-                }}
+                })}
                 class="w-full h-full object-cover object-top bg-surface"
             />
             <span

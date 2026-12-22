@@ -155,10 +155,8 @@
         run();
         const observer = new MutationObserver(run);
         observer.observe(node, { childList: true, subtree: true });
-        return {
-            destroy() {
-                observer.disconnect();
-            }
+        return function () {
+            observer.disconnect();
         };
     }
 
@@ -270,7 +268,7 @@
     </div>
 </div>
 
-<div id="results" class="mt-6" use:bindResultImages>
+<div id="results" class="mt-6" {@attach bindResultImages}>
     {#if searching}
         <div class="text-center py-10 text-sub">
             <span class="spin"></span>{window.wb.t("common.searching")}

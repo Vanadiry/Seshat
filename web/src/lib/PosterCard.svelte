@@ -42,11 +42,11 @@
             alt=""
             src={window.img("subject", item.id, "small")}
             loading="lazy"
-            use:imgFallback={{
+            {@attach imgFallback({
                 kind: "subject",
                 id: item.id,
                 size: "small"
-            }}
+            })}
             class="w-full object-cover bg-surface"
             style="aspect-ratio:1/1.414"
         />

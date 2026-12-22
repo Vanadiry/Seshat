@@ -22,11 +22,11 @@
         <img
             alt=""
             src={window.img("person", actor.id, "grid")}
-            use:imgFallback={{
+            {@attach imgFallback({
                 kind: "person",
                 id: actor.id,
                 size: "grid"
-            }}
+            })}
         />
         <span
             aria-hidden="true"
